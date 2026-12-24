@@ -12,6 +12,6 @@ for (const name of process.argv.slice(2)) {
   const score = scorer(() => false);
   for (const sentence of sentences) score.add(sentence, split(model, sentence.text));
   const r = score.result();
-  const line = ["f1", "reading", "base", "names"].map((k) => `${k} ${(100 * r[k]).toFixed(2)}`).join("  ");
+  const line = ["f1", "reading", "either", "base", "names"].map((k) => `${k} ${(100 * r[k]).toFixed(2)}`).join("  ");
   console.log(`${name} ${statSync(file).size} bytes  ${line}`);
 }

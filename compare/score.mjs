@@ -5,6 +5,22 @@ const katakana = /^[ァ-ヺー]+$/u;
 const wide = (s) => s.normalize("NFKC");
 const sound = (s) => longVowels(toKatakana(s ?? ""));
 
+// Words with a formal and an everyday reading, both right: for a second reading figure that takes either, from any
+// package. The corpora write the formal one.
+const pairs = [
+  [/私/u, "ワタクシ", "ワタシ"],
+  [/日本/u, "ニッポン", "ニホン"],
+  [/明日/u, "アス", "アシタ"],
+  [/明後日/u, "ミョウゴニチ", "アサッテ"],
+  [/今日/u, "コンニチ", "キョウ"],
+  [/^他$/u, "タ", "ホカ"],
+];
+const either = (surface, reading) => {
+  let out = toKatakana(reading ?? "");
+  for (const [word, formal, everyday] of pairs) if (word.test(surface)) out = out.replace(formal, everyday);
+  return longVowels(out);
+};
+
 /**
  * Words as spans of the squeezed text. A system gives surfaces in order (start and end are used when it has them);
  * each surface is found again in the text, so a system that drops white space or marks still lines up.
@@ -81,6 +97,7 @@ export function scorer(isUnknown) {
         if (isUnknown(word.surface)) count("unknown", !!same);
         if (kanji.test(word.surface) && word.reading) {
           count("reading", !!same && sound(same.reading) === sound(word.reading));
+          count("either", !!same && either(word.surface, same.reading) === either(word.surface, word.reading));
           if (same) count("readingWhenCut", sound(same.reading) === sound(word.reading));
         }
         if (/^(動詞|形容詞|助動詞)/u.test(word.xpos ?? "") && word.base) {
