@@ -1,0 +1,262 @@
+import type { Word } from "./split.js";
+
+// Numbers and what they count are read by rule: the sounds at the join change (一本 is イッポン, 三本 サンボン), and a
+// dictionary of short words cannot say so. Words keep their borders, and each gets its part of the reading; the one
+// change to the words is that the digits of one number become one word.
+
+const digits = /^[0-9０-９]+(?:[,.，．][0-9０-９]+)*$/u;
+const kanjiNumber = /^[〇一二三四五六七八九十百千万億兆]+$/u;
+const one = ["ゼロ", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュウ"];
+const kanjiDigit = "〇一二三四五六七八九";
+const places: Record<string, string> = { 十: "ジュウ", 百: "ヒャク", 千: "セン", 万: "マン", 億: "オク", 兆: "チョウ" };
+
+// A place word changes after some digits, and changes them: 六百 is ロッピャク.
+const joins: Record<string, Record<string, [string, string]>> = {
+  百: { サン: ["サン", "ビャク"], ロク: ["ロッ", "ピャク"], ハチ: ["ハッ", "ピャク"] },
+  千: { イチ: ["イッ", "セン"], サン: ["サン", "ゼン"], ハチ: ["ハッ", "セン"] },
+  兆: { イチ: ["イッ", "チョウ"], ハチ: ["ハッ", "チョウ"], ジュウ: ["ジュッ", "チョウ"] },
+};
+
+/** The reading of each character of a number written in kanji, with the sound changes between them. */
+function readKanji(text: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] as string;
+    const digit = kanjiDigit.indexOf(c);
+    if (digit >= 0) {
+      out.push(one[digit] as string);
+      continue;
+    }
+    let place = places[c] as string;
+    const changed = joins[c]?.[out[i - 1] ?? ""];
+    if (changed) [out[i - 1], place] = changed;
+    out.push(place);
+  }
+  return out;
+}
+
+/** A number written in digits, as it is said: 1,500 is センゴヒャク, 3.5 サンテンゴ. */
+function readDigits(written: string): string {
+  const plain = written.normalize("NFKC").replace(/,/g, "");
+  const [whole = "", ...rest] = plain.split(".");
+  const spelled = (s: string): string => [...s].map((d) => one[Number(d)]).join("");
+  let out = "";
+  // Codes and telephone numbers, which start with 0 or are very long, are said digit by digit.
+  if (whole.length > 16 || (whole.length > 1 && whole.startsWith("0"))) out = spelled(whole);
+  else if (/^0$/.test(whole)) out = "ゼロ";
+  else {
+    let kanji = "";
+    const padded = whole.padStart(16, "0");
+    for (const [i, unit] of [..."兆億万 "].entries()) {
+      const group = padded.slice(i * 4, i * 4 + 4);
+      if (group === "0000") continue;
+      for (const [j, d] of [...group].entries()) {
+        const place = ["千", "百", "十", ""][j] as string;
+        if (d === "0") continue;
+        // 十, 百 and 千 are said without イチ.
+        kanji += d === "1" && place ? place : (kanjiDigit[Number(d)] as string) + place;
+      }
+      kanji += unit.trim();
+    }
+    out = readKanji(kanji).join("");
+  }
+  for (const part of rest) out += `テン${spelled(part)}`;
+  return out;
+}
+
+// What a counter does to the number before it. `stop` lists the last sounds of a number that become a small ッ
+// (イチ to イッ); `voiced` and `half` give the counter's other forms and the numbers that call for them.
+interface Counter {
+  reading: string;
+  stop?: string;
+  half?: [string, string];
+  voiced?: [string, string];
+  /** How 4, 7 and 9 are said before it, where that is not ヨン, ナナ and キュウ. */
+  four?: string;
+  seven?: string;
+  nine?: string;
+}
+// Last sounds, by name: 1, 6, 8, 10 and 100.
+const hk = "1 6 8 10 100";
+const s = "1 8 10";
+const counters: Record<string, Counter> = {
+  本: { reading: "ホン", stop: hk, half: ["ポン", "1 6 8 10 100"], voiced: ["ボン", "3 1000 10000"] },
+  匹: { reading: "ヒキ", stop: hk, half: ["ピキ", "1 6 8 10 100"], voiced: ["ビキ", "3 1000 10000"] },
+  杯: { reading: "ハイ", stop: hk, half: ["パイ", "1 6 8 10 100"], voiced: ["バイ", "3 1000 10000"] },
+  分: { reading: "フン", stop: hk, half: ["プン", "1 3 4 6 8 10 100"] },
+  個: { reading: "コ", stop: hk },
+  回: { reading: "カイ", stop: hk },
+  階: { reading: "カイ", stop: hk, voiced: ["ガイ", "3"] },
+  軒: { reading: "ケン", stop: hk, voiced: ["ゲン", "3 1000"] },
+  件: { reading: "ケン", stop: hk },
+  ヶ月: { reading: "カゲツ", stop: hk },
+  か月: { reading: "カゲツ", stop: hk },
+  カ月: { reading: "カゲツ", stop: hk },
+  足: { reading: "ソク", stop: s, voiced: ["ゾク", "3 1000"] },
+  冊: { reading: "サツ", stop: s },
+  歳: { reading: "サイ", stop: s },
+  才: { reading: "サイ", stop: s },
+  点: { reading: "テン", stop: s },
+  週: { reading: "シュウ", stop: s },
+  週間: { reading: "シュウカン", stop: s },
+  頭: { reading: "トウ", stop: s },
+  秒: { reading: "ビョウ" },
+  枚: { reading: "マイ" },
+  台: { reading: "ダイ" },
+  番: { reading: "バン" },
+  円: { reading: "エン", four: "ヨ" },
+  年: { reading: "ネン", four: "ヨ" },
+  人: { reading: "ニン", four: "ヨ" },
+  時: { reading: "ジ", four: "ヨ", seven: "シチ", nine: "ク" },
+  時間: { reading: "ジカン", four: "ヨ", nine: "ク" },
+  月: { reading: "ガツ", four: "シ", seven: "シチ", nine: "ク" },
+};
+
+// The days of the month, and the counts of days, that are said in the old way.
+const days: Record<number, string> = {
+  2: "フツ",
+  3: "ミッ",
+  4: "ヨッ",
+  5: "イツ",
+  6: "ムイ",
+  7: "ナノ",
+  8: "ヨウ",
+  9: "ココノ",
+  10: "トオ",
+  14: "ジュウヨッ",
+  20: "ハツ",
+  24: "ニジュウヨッ",
+};
+const things = ["", "ヒト", "フタ", "ミッ", "ヨッ", "イツ", "ムッ", "ナナ", "ヤッ", "ココノ"];
+const stopped: Record<string, string> = { チ: "ッ", ク: "ッ", ウ: "ッ" };
+
+function valueOf(written: string): number {
+  const plain = written.normalize("NFKC").replace(/,/g, "");
+  if (/^[0-9.]+$/.test(plain)) return Number(plain);
+  let total = 0;
+  let group = 0;
+  let digit = 0;
+  for (const c of plain) {
+    const d = kanjiDigit.indexOf(c);
+    if (d >= 0) digit = digit * 10 + d;
+    else if (c === "十" || c === "百" || c === "千") {
+      group += (digit || 1) * (c === "十" ? 10 : c === "百" ? 100 : 1000);
+      digit = 0;
+    } else {
+      total += (group + digit || 1) * (c === "万" ? 1e4 : c === "億" ? 1e8 : 1e12);
+      group = 0;
+      digit = 0;
+    }
+  }
+  return total + group + digit;
+}
+
+/** The name the tables give the last sound of a number: 16 ends in 6, 30 in 10, 300 in 100. */
+function ending(value: number): string {
+  if (!Number.isInteger(value)) return "";
+  for (const place of [10000, 1000, 100, 10]) {
+    if (value % (place * 10) === 0) continue;
+    if (value % place === 0) return String(place);
+  }
+  return String(value % 10);
+}
+
+/** Changes the last of a number's readings, and the counter's, for each other. */
+function join(readings: string[], value: number, counter: Word, surface: string): void {
+  const form = counters[surface] as Counter;
+  const last = ending(value);
+  const has = (list: string | undefined): boolean => !!list && list.split(" ").includes(last);
+  let tail = readings[readings.length - 1] as string;
+  if (last === "4" && form.four) tail = tail.replace(/ヨン$/, form.four);
+  if (last === "7" && form.seven) tail = tail.replace(/ナナ$/, form.seven);
+  if (last === "9" && form.nine) tail = tail.replace(/キュウ$/, form.nine);
+  if (has(form.stop)) tail = tail.replace(/.$/u, (c) => stopped[c] ?? c);
+  readings[readings.length - 1] = tail;
+  counter.reading = has(form.half?.[1])
+    ? (form.half as [string, string])[0]
+    : has(form.voiced?.[1])
+      ? (form.voiced as [string, string])[0]
+      : form.reading;
+}
+
+/** Joins the digits of one number into one word, and reads numbers and their counters. */
+export function readNumbers(input: string, words: Word[]): Word[] {
+  const out: Word[] = [];
+  for (const word of words) {
+    const last = out[out.length - 1];
+    // A point or comma joins only when digits are on both sides of it.
+    if (last && last.end === word.start && digits.test(word.surface)) {
+      if (digits.test(last.surface)) {
+        extend(last, word, input);
+        continue;
+      }
+      const before = out[out.length - 2];
+      if (/^[,.，．]$/u.test(last.surface) && before && before.end === last.start && digits.test(before.surface)) {
+        out.pop();
+        extend(before, word, input);
+        continue;
+      }
+    }
+    out.push(word);
+  }
+
+  for (let i = 0; i < out.length; i++) {
+    const first = out[i] as Word;
+    const inDigits = digits.test(first.surface);
+    if (!inDigits && !kanjiNumber.test(first.surface)) continue;
+    let end = i + 1;
+    let written = first.surface;
+    while (!inDigits && end < out.length) {
+      const next = out[end] as Word;
+      if (next.start !== (out[end - 1] as Word).end || !kanjiNumber.test(next.surface)) break;
+      written += next.surface;
+      end++;
+    }
+    const number = out.slice(i, end);
+    let readings: string[];
+    if (inDigits) readings = [readDigits(written)];
+    else {
+      const each = readKanji(written);
+      let at = 0;
+      readings = number.map((word) => each.slice(at, (at += word.surface.length)).join(""));
+    }
+    const value = valueOf(written);
+    const next = out[end];
+    const counter = next && next.start === (number[number.length - 1] as Word).end ? next : undefined;
+    const tail = readings.length - 1;
+    if (counter?.surface === "日") {
+      const month = out[i - 1]?.surface === "月";
+      const old = value === 1 && month ? "ツイタ" : days[value];
+      if (old) {
+        readings = readings.map((_, n) => (n === 0 ? old : ""));
+        counter.reading = value === 1 ? "チ" : "カ";
+      } else {
+        if (value % 10 === 7) readings[tail] = (readings[tail] as string).replace(/ナナ$/, "シチ");
+        if (value % 10 === 9) readings[tail] = (readings[tail] as string).replace(/キュウ$/, "ク");
+        counter.reading = "ニチ";
+      }
+    } else if (counter?.surface === "人" && (value === 1 || value === 2)) {
+      readings = [value === 1 ? "ヒト" : "フタ"];
+      counter.reading = "リ";
+    } else if (counter?.surface === "つ" && value >= 1 && value <= 9) {
+      readings = [things[value] as string];
+    } else if (counter && (counter.surface === "歳" || counter.surface === "才") && value === 20) {
+      readings = readings.map((_, n) => (n === 0 ? "ハタ" : ""));
+      counter.reading = "チ";
+    } else if (counter && Object.hasOwn(counters, counter.surface)) {
+      join(readings, value, counter, counter.surface);
+    }
+    number.forEach((word, n) => {
+      word.reading = readings[n] as string;
+    });
+    i = end - 1;
+  }
+  return out;
+}
+
+function extend(word: Word, next: Word, input: string): void {
+  word.end = next.end;
+  word.surface = input.slice(word.start, word.end);
+  word.base = word.surface;
+  word.known = word.known && next.known;
+}

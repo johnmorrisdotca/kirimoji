@@ -1,5 +1,6 @@
 import type { Model, UnknownWord } from "./model.js";
 import { normalize } from "./normalize.js";
+import { readNumbers } from "./numbers.js";
 
 /** One word of a text. `text.slice(start, end)` is `surface`. */
 export interface Word {
@@ -219,5 +220,5 @@ export function split(model: Model, input: string): Word[] {
       });
     }
   }
-  return words.reverse();
+  return readNumbers(input, words.reverse());
 }
