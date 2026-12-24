@@ -6,6 +6,8 @@
     "@sglkc/kuromoji": "^1.1.0",
     "budoux": "^0.11.0",
     "kuromoji": "^0.1.2",
+    "kuroshiro": "1.2.0",
+    "kuroshiro-analyzer-kuromoji": "1.1.0",
     "lindera": "^7.4.3",
     "lindera-wasm": "^7.4.3",
     "mecab-wasm": "^1.0.3",

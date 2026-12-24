@@ -66,7 +66,7 @@ function joint(before: Word, word: Word): string | undefined {
   if (before.pos.startsWith("補助記号")) return undefined;
   const { pos, surface, base } = word;
   if (before.pos.startsWith("接頭辞")) return "";
-  if (isNumber(before.surface) && (isNumber(surface) || isCounter(surface))) return "";
+  if (isNumber(before.surface) && (isNumber(surface) || (isCounter(surface) && surface !== "円"))) return "";
   if (inflecting.test(before.pos)) {
     if (pos.startsWith("助動詞") && !standsApart.has(base)) return "";
     if (pos.startsWith("助詞") && /^(て|で|ば|ちゃ|じゃ|たり|だり)$/.test(surface) && !pos.endsWith("格助詞")) return "";
