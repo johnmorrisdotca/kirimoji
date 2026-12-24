@@ -49,6 +49,23 @@ describe.skipIf(!existsSync(file))("everyday readings", () => {
     check("背中を蹴られた:せなかをけられた 沈もう:しずもう 喋らない:しゃべらない");
   });
 
+  it("reads fixed phrases, people and places by what stands beside them", () => {
+    check("つかの間:つかのま 間もなく:まもなく 間に合う:まにあう あっという間に:あっというまに その間:そのあいだ");
+    check("こちらの方はどなた:こちらのかたはどなた こちらの方へ:こちらのほうへ どの方ですか:どのかたですか");
+    check("係の方に:かかりのかたに 女の方が来た:おんなのかたがきた どの方がいい:どのほうがいい");
+    check("電車が空く:でんしゃがすく 席が空く:せきがあく お腹が空いた:おなかがすいた");
+    check("寒気がする:さむけがする 寒気が南下する:かんきがなんかする 既読:きどく 既読する:きどくする");
+    check("着替え:きがえ 味噌汁:みそしる 桜島:さくらじま 淡路島:あわじしま 硫黄島:いおうとう 屋久島:やくしま");
+    check("惑わされる:まどわされる 掃いている:はいている 揺るがない:ゆるがない 慕われる:したわれる");
+  });
+
+  it("says a percentage, and writes 中 onto its word in Latin letters", () => {
+    expect(kana("10%と5％")).toBe("じゅっぱーせんととごぱーせんと");
+    const latin = (text: string): string => read(text, split(model, text), "latin");
+    expect(latin("一日中")).toBe("ichinichijū");
+    expect(latin("世界中")).toBe("sekaijū");
+  });
+
   // Every counter after 1 to 10, 20 and 何.
   it.each([
     ["人", "ひとり ふたり さんにん よにん ごにん ろくにん ななにん はちにん きゅうにん じゅうにん にじゅうにん なんにん"],

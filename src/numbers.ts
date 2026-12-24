@@ -119,6 +119,8 @@ const counters: Record<string, Counter> = {
   キロメートル: { reading: "キロメートル", stop: hk },
   センチ: { reading: "センチ", stop: s },
   パーセント: { reading: "パーセント", stop: s },
+  "%": { reading: "パーセント", stop: s },
+  "％": { reading: "パーセント", stop: s },
   ポイント: { reading: "ポイント", stop: s },
   ページ: { reading: "ページ", stop: s },
   トン: { reading: "トン", stop: s },

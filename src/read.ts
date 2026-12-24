@@ -47,7 +47,8 @@ const ascii = /^[!-~]+$/;
 
 /** A word in kana where it is known how it is read, and as it is written where it is not. */
 function kanaOf(word: Word): string {
-  if (!spoken.test(word.surface)) return word.surface;
+  // A sign that counts is said: 5% is ごパーセント.
+  if (!spoken.test(word.surface)) return word.counted ? word.reading : word.surface;
   if (isKana(word.surface)) return word.surface.normalize("NFKC");
   return word.reading || word.surface;
 }
@@ -103,6 +104,8 @@ function joint(before: Word, word: Word): string | undefined {
   if (before.pos.startsWith("補助記号")) return undefined;
   const { pos, surface, base } = word;
   if (before.pos.startsWith("接頭辞")) return "";
+  // 中 that means all through is one word with what stands before it: ichinichijū, sekaijū.
+  if (surface === "中" && word.reading === "ジュウ") return "";
   if (isNumber(before.surface) && (isNumber(surface) || (isCounter(surface) && surface !== "円"))) return "";
   // The past and te forms that sound だ and で are part of their verb, as た and て are: 読んだ yonda.
   if (before.pos.startsWith("動詞") && /^[ンイ]$/.test(before.reading.slice(-1)) && /^(だ|だら|だり)$/.test(surface)) {

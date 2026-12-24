@@ -2,6 +2,7 @@ import type { Model, UnknownWord } from "./model.js";
 import { normalize } from "./normalize.js";
 import { everyday } from "./everyday.js";
 import { readNumbers } from "./numbers.js";
+import { readStems } from "./stems.js";
 
 /** One word of a text. `text.slice(start, end)` is `surface`. */
 export interface Word {
@@ -9,7 +10,7 @@ export interface Word {
   /** Offsets into the text given, in UTF-16 units, as `String.prototype.slice` counts. */
   start: number;
   end: number;
-  /** How the word is read, in katakana as kana spells it (ツヅク); empty when the dictionary lacks the word. */
+  /** How the word is read, in katakana as kana spells it (ツヅク); empty when it cannot be told. */
   reading: string;
   /**
    * Places in the reading where two vowels are said apart and are no long vowel: ミズウミ (湖) has 2, before ウ.
@@ -302,5 +303,5 @@ export function split(model: Model, input: string): Word[] {
       words.push(made);
     }
   }
-  return everyday(input, readNumbers(input, words.reverse()));
+  return everyday(input, readNumbers(input, readStems(model, input, words.reverse())));
 }

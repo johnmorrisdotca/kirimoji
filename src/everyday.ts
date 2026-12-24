@@ -34,6 +34,26 @@ const spoken: Record<string, [string, string]> = {
   何時: ["ナンドキ", "ナンジ"],
 };
 
+/** Pairs of a name and how it is read, each before 島. */
+function islands(island: string, list: string): [string, string, string, string][] {
+  const each = list.split(" ");
+  const out: [string, string, string, string][] = [];
+  for (let i = 0; i < each.length; i += 2) out.push([each[i] as string, "島", each[i + 1] as string, island]);
+  return out;
+}
+
+// The on readings of kanji that make a new word of two, such as 既読 きどく.
+const on: Record<string, string> = Object.fromEntries(
+  "既キ 未ミ 再サイ 読ドク 書ショ 出シュツ 入ニュウ 送ソウ 消ショウ 選セン 投トウ 追ツイ 返ヘン 着チャク 発ハツ 買バイ 売バイ 聞ブン 開カイ 閉ヘイ"
+    .split(" ")
+    .map((pair) => [pair[0], pair.slice(1)]),
+);
+// Words for a person before 方 (かた), and for what one rides in or through before 空く (すく).
+const pointed = /^(こちら|そちら|あちら|どちら|この|その|あの|どの)$/;
+const people = /^(係|女|男|担当|受付|外国|お連れ|近所|地元)$/;
+const crowded = /^(電車|バス|車内|店内|道|道路|車両|地下鉄|高速)$/;
+const weather = /南下|寒波|上空|流れ込|予報|気圧|大陸|列島|北極|冬型|寒気が強/u;
+
 // Words said another way only together: 一昨日 is おととい, この間 このあいだ.
 const together: [string, string, string, string][] = [
   ["一昨", "日", "オトト", "イ"],
@@ -45,6 +65,11 @@ const together: [string, string, string, string][] = [
   ["綿", "菓子", "ワタ", "ガシ"],
   ["数", "多", "アマ", "タ"],
   ["清水", "寺", "キヨミズ", "デラ"],
+  // Islands the dictionary has in two words: 島 is しま, じま or とう by the name.
+  ...islands("シマ", "淡路 アワジ 屋久 ヤク 佐渡 サド 直 ナオ"),
+  ...islands("ジマ", "桜 サクラ 宮 ミヤ 石垣 イシガキ 宮古 ミヤコ 久米 クメ 西表 イリオモテ 与那国 ヨナグニ 波照間 ハテルマ"),
+  ...islands("ジマ", "八丈 ハチジョウ 三宅 ミヤケ 軍艦 グンカン 父 チチ 母 ハハ"),
+  ...islands("トウ", "硫黄 イオウ 利尻 リシリ 礼文 レブン 択捉 エトロフ 国後 クナシリ 色丹 シコタン"),
 ];
 
 // The last part of a compound, when it is a word of its own in the dictionary: what it says after a name or a noun.
@@ -122,7 +147,7 @@ const cared = new Set(
     ...Object.keys(adjectives),
     ...Object.keys(family),
     ...Object.keys(afterName),
-    ..."辛金深通不沿強物大山下恋家込何中人者入行今群額方市身角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁",
+    ..."辛金深通不沿強物大山下恋家込何中人者入行今群額方市身角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
   ].map((word) => word[0]),
 );
 
@@ -262,14 +287,40 @@ export function everyday(input: string, words: Word[]): Word[] {
 
     const tail = afterName[surface];
     if (tail && before?.pos === "名詞-固有名詞" && tail[0].test(reading)) say(word, tail[1]);
-    // 記念日 and 誕生日 are び; 買い物 is もの; 豚汁 and its kind じる.
+    // 記念日 and 誕生日 are び; 買い物 is もの.
     if (before?.pos.startsWith("名詞-普通名詞") && [...last].length > 1) {
       if (surface === "日" && (reading === "ニチ" || reading === "ヒ") && !word.counted) say(word, "ビ");
-      if (surface === "汁" && reading === "シル") say(word, "ジル");
     }
+    // けんちん汁 and 粕汁 are じる; 味噌汁 stays しる.
+    if (surface === "汁" && reading === "シル" && /^(けんちん|粕|かす|のっぺい)$/.test(last)) say(word, "ジル");
     if (surface === "物" && reading === "ブツ" && before?.pos.startsWith("動詞")) say(word, "モノ");
 
     // 方: ほう for a side or a choice (行った方がいい), かた for a person (あの方は).
+    // 既読 and 未読 are read by their on readings.
+    if (/^[既未再]$/.test(surface) && after && on[next]) {
+      say(word, on[surface] as string);
+      say(after, on[next] as string);
+    }
+    // 方 after a word that points at someone is かた, unless it points the way or compares: こちらの方へ, その方がいい.
+    const whom = pointed.test(last) || (last === "の" && (people.test(words[i - 2]?.surface ?? "") || pointed.test(words[i - 2]?.surface ?? "")));
+    if (surface === "方" && (reading === "カタ" || reading === "ホウ") && whom) {
+      const then = second?.surface ?? "";
+      const way = next === "へ" || (next === "が" && !/^(来|いら|お|参)/.test(then)) || (next === "に" && /^(行|進|向|曲)/.test(then));
+      say(word, way ? "ホウ" : "カタ");
+      continue;
+    }
+    // あっという間 and いつの間にか are ま; その間 あいだ.
+    if (surface === "間" && (reading === "アイダ" || reading === "マ")) {
+      if (last === "いう" || last === "ぬ" || (last === "の" && words[i - 2]?.surface === "いつ")) say(word, "マ");
+      else if (last === "その") say(word, "アイダ");
+    }
+    // A train or a road that empties is すく; a seat is あく.
+    if (surface.startsWith("空") && reading.startsWith("ア") && /^(が|は)$/.test(last) && crowded.test(words[i - 2]?.surface ?? "")) {
+      say(word, `ス${reading.slice(1)}`);
+    }
+    // Cold air over a country is かんき.
+    if (surface === "寒気" && reading === "サムケ" && second?.base !== "する" && weather.test(input)) say(word, "カンキ");
+
     // 話し方 and 扱い方 are かた: how a thing is done.
     const stem = surface === "方" && before?.pos.startsWith("動詞") && last !== before.base && !/[ただ]$/.test(last);
     if (stem) say(word, "カタ");
