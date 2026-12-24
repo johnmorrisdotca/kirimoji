@@ -5,13 +5,15 @@ order: 10
 description: "Errors you may see, and what to do about them."
 ---
 
-**"No DecompressionStream here".** The browser or runtime is too old to unpack the model. Unpack the `.bin.gz` file on
-the server, or in your build, and give `openModel` the bytes.
+Every error this package raises is a `KirimojiError`. Its `code` says what went wrong, so that a page can act on it:
 
-**"these words are not of this text".** `read`, `readings` or `furigana` was given the words of another text. Give the
-same text that was split, or give the model and the text and let the function split it.
-
-**"not a model file this version reads".** The bytes are not a model, or are from another version. Import the model from
-the same package as the code.
+| `code` | What to do |
+| --- | --- |
+| `not-a-model` | The bytes are no model of this version, often an error page in place of the file. Import the model from the same package as the code. |
+| `model-cut-short` | The download stopped early, or something was added to the file. Get it again. |
+| `model-damaged` | The file is whole and its bytes have changed. Get it again. |
+| `model-newer` | The model comes from a later version. Update the package. |
+| `no-decompression` | The browser or runtime is too old to unpack the model. Unpack the `.bin.gz` file on the server, or in your build, and give `openModel` the bytes. |
+| `bad-argument` | A function was given something it does not take. The message names it. For example, "these words are not of this text": `read`, `readings` or `furigana` was given the words of another text. |
 
 **A word is read wrongly.** See [Limits](notes-and-limits.md). A report with the whole sentence helps most.

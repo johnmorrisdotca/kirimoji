@@ -13,12 +13,12 @@ import data from "@johnmorrisdotca/kirimoji/models/m";
 
 const model = await openModel(data);
 
-console.log(read(model, "東京へ行きました。", "hiragana"));
-console.log(read(model, "東京へ行きました。", "katakana"));
-console.log(read(model, "東京へ行きました。", "latin"));
+console.log(read(model, "東京へ行きました。"));
+console.log(read(model, "東京へ行きました。", { script: "katakana" }));
+console.log(read(model, "東京へ行きました。", { script: "latin" }));
 console.log(rubyHtml(model, "食べる"));
 console.log(furigana(model, "食べる").map((part) => [part.text, part.reading ?? "-"].join(":")).join(" "));
-console.log(readings(model, "雨が降る", "hiragana").map((piece) => piece.text).join(" "));
+console.log(readings(model, "雨が降る", { script: "hiragana" }).map((piece) => piece.text).join(" "));
 //> とうきょうへいきました。
 //> トウキョウヘイキマシタ。
 //> tōkyō e ikimashita.

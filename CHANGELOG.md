@@ -19,3 +19,7 @@ Corrected before the first release:
 - A clue for a reading counts only near its word. / 読みの手がかりは、その語の近くだけを見ます。
 - Unknown script and unit names, and words out of order, are refused. / 知らない指定や順番の違う語はエラーにします。
 - A circle typed for 〇 stays as written. / 〇の代わりに打った丸は、そのまま返します。
+- `openModel` and `readModel` open a model; `read` and `readings` take the script in their options. / モデルは `openModel` と `readModel` で開き、`read` と `readings` は文字の種類をオプションで指定します。
+- Errors are `KirimojiError`, with a code. / エラーはコードの付いた `KirimojiError` です。
+- The dictionary form of Latin letters is as wide as what was typed. / ローマ字の辞書の形は、入力と同じ幅になります。
+- A damaged model is found by a sum in the file, and the models are the same however often they are made. / ファイルの中の検査値で壊れたモデルを見つけます。モデルは何度作っても同じになります。

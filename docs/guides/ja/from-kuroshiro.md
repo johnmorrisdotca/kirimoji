@@ -30,9 +30,9 @@ const model = await openModel(data);
 ```js no-run
 const text = "東京へ行きました。";
 console.log(await kuroshiro.convert(text, { to: "hiragana" }));
-console.log(read(model, text, "hiragana"));
+console.log(read(model, text, { script: "hiragana" }));
 console.log(await kuroshiro.convert(text, { to: "katakana" }));
-console.log(read(model, text, "katakana"));
+console.log(read(model, text, { script: "katakana" }));
 //> とうきょうへいきました。
 //> とうきょうへいきました。
 //> トウキョウヘイキマシタ。
@@ -46,7 +46,7 @@ console.log(read(model, text, "katakana"));
 ```js no-run
 const trip = "友達と京都へ行きました。";
 console.log(await kuroshiro.convert(trip, { to: "romaji", mode: "spaced", romajiSystem: "hepburn" }));
-console.log(read(model, trip, "latin"));
+console.log(read(model, trip, { script: "latin" }));
 //> tomodachi to kyōto e iki mashi ta .
 //> tomodachi to kyōto e ikimashita.
 ```
@@ -81,7 +81,7 @@ console.log(parts.map((part) => (part.reading ? `${part.text}(${part.reading})` 
 ```js no-run
 const short = "雨が降っています";
 console.log(await kuroshiro.convert(short, { to: "hiragana", mode: "spaced" }));
-console.log(readings(model, short, "hiragana").map((piece) => piece.text).join(" "));
+console.log(readings(model, short, { script: "hiragana" }).map((piece) => piece.text).join(" "));
 //> あめ が ふって い ます
 //> あめ が ふっ て い ます
 ```
@@ -116,7 +116,7 @@ console.log(readings(model, short, "hiragana").map((piece) => piece.text).join("
   import data from "@johnmorrisdotca/kirimoji/models/m";
 
   const model = await openModel(data);
-  document.body.textContent = read(model, "東京へ行く", "hiragana");
+  document.body.textContent = read(model, "東京へ行く", { script: "hiragana" });
 </script>
 ```
 
@@ -126,7 +126,7 @@ console.log(readings(model, short, "hiragana").map((piece) => piece.text).join("
 
 | `kuroshiro` | このパッケージ |
 | --- | --- |
-| `to: "hiragana"`、`"katakana"` | `read` と `readings` の三番目の引数（モデルと文章のあと） |
+| `to: "hiragana"`、`"katakana"` | `read` と `readings` のオプションの `script`（`{ script: "katakana" }`）。指定しなければひらがなです |
 | `to: "romaji"` | `"latin"` |
 | `mode: "normal"` | `read` |
 | `mode: "spaced"` | `readings` |

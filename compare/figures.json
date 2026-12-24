@@ -186,41 +186,41 @@
    "gsd-test": {
     "words": 59.9,
     "joined": 59.9,
-    "reading": 24.8,
-    "base": 56.3,
+    "reading": 24.9,
+    "base": 56.8,
     "names": 49.2,
     "unknown": 73.5
    },
    "pud": {
-    "words": 65.6,
-    "joined": 65.6,
+    "words": 65.7,
+    "joined": 65.7,
     "reading": 28.3,
-    "base": 61.8,
+    "base": 62.5,
     "names": 88,
     "unknown": 89.2
    },
    "knbc": {
-    "words": 51,
-    "joined": 51,
+    "words": 51.1,
+    "joined": 51.1,
     "reading": 23.9,
-    "base": 13.5,
+    "base": 13.6,
     "names": null,
     "unknown": 3.9
    }
   },
   "kirimoji s": {
    "gsd-test": {
-    "words": 90,
-    "joined": 90,
-    "reading": 82,
-    "base": 89.4,
+    "words": 90.1,
+    "joined": 90.1,
+    "reading": 82.1,
+    "base": 89.8,
     "names": 68.4,
     "unknown": 73.5
    },
    "pud": {
     "words": 94.4,
     "joined": 94.4,
-    "reading": 89.2,
+    "reading": 89.4,
     "base": 93.2,
     "names": 94.6,
     "unknown": 87.6
@@ -228,8 +228,8 @@
    "knbc": {
     "words": 72.7,
     "joined": 72.7,
-    "reading": 68.1,
-    "base": 38.8,
+    "reading": 68.2,
+    "base": 38.7,
     "names": null,
     "unknown": 3.2
    }
@@ -239,7 +239,7 @@
     "words": 97.2,
     "joined": 97.2,
     "reading": 94.5,
-    "base": 95.9,
+    "base": 95.7,
     "names": 90.1,
     "unknown": 75
    },
@@ -265,7 +265,7 @@
     "words": 98.4,
     "joined": 98.4,
     "reading": 96.3,
-    "base": 97.7,
+    "base": 97.5,
     "names": 93.9,
     "unknown": 75
    },
@@ -280,7 +280,7 @@
    "knbc": {
     "words": 78.5,
     "joined": 78.5,
-    "reading": 77.2,
+    "reading": 77.1,
     "base": 46.1,
     "names": null,
     "unknown": 3.2
@@ -320,93 +320,98 @@
   "lindera (IPADIC)": 11389523,
   "lindera (UniDic)": 47229604,
   "sudachi (mode C)": 69575936,
-  "kirimoji xs": 95197,
-  "kirimoji s": 236981,
-  "kirimoji m1": 1131359,
-  "kirimoji m": 1504014,
+  "kirimoji xs": 97975,
+  "kirimoji s": 239658,
+  "kirimoji m1": 1133884,
+  "kirimoji m": 1506123,
   "@sglkc/kuromoji": 17859288
  },
  "speed": {
   "Intl.Segmenter": {
-   "longCharsPerSecond": 7903940,
-   "shortCharsPerSecond": 5892778,
+   "longCharsPerSecond": 7917016,
+   "shortCharsPerSecond": 6189389,
    "firstResultMs": 6
   },
   "tiny-segmenter": {
-   "longCharsPerSecond": 681341,
-   "shortCharsPerSecond": 701685,
-   "firstResultMs": 2
+   "longCharsPerSecond": 753624,
+   "shortCharsPerSecond": 803085,
+   "firstResultMs": 1
   },
   "budoux": {
-   "longCharsPerSecond": 1931467,
-   "shortCharsPerSecond": 2078569,
-   "firstResultMs": 43
+   "longCharsPerSecond": 2231647,
+   "shortCharsPerSecond": 2352218,
+   "firstResultMs": 40
   },
   "kuromoji": {
-   "longCharsPerSecond": 763201,
-   "shortCharsPerSecond": 818377,
-   "firstResultMs": 87
+   "longCharsPerSecond": 880579,
+   "shortCharsPerSecond": 959084,
+   "firstResultMs": 74
+  },
+  "@sglkc/kuromoji": {
+   "longCharsPerSecond": 885512,
+   "shortCharsPerSecond": 944937,
+   "firstResultMs": 78
   },
   "lindera (IPADIC)": {
-   "longCharsPerSecond": 1517384,
-   "shortCharsPerSecond": 1226292,
+   "longCharsPerSecond": 1609678,
+   "shortCharsPerSecond": 1314636,
    "firstResultMs": 4
   },
   "lindera (UniDic)": {
-   "longCharsPerSecond": 673555,
-   "shortCharsPerSecond": 601957,
-   "firstResultMs": 5
+   "longCharsPerSecond": 733814,
+   "shortCharsPerSecond": 653887,
+   "firstResultMs": 4
   },
   "sudachi (mode C)": {
-   "longCharsPerSecond": 17544,
-   "shortCharsPerSecond": 278,
-   "firstResultMs": 1898
+   "longCharsPerSecond": 18930,
+   "shortCharsPerSecond": 298,
+   "firstResultMs": 1745
   },
   "kirimoji xs": {
-   "longCharsPerSecond": 1487180,
-   "shortCharsPerSecond": 1360563,
+   "longCharsPerSecond": 1494030,
+   "shortCharsPerSecond": 1400131,
    "firstResultMs": 7
   },
   "kirimoji s": {
-   "longCharsPerSecond": 1227243,
-   "shortCharsPerSecond": 1089610,
-   "firstResultMs": 10
+   "longCharsPerSecond": 1241295,
+   "shortCharsPerSecond": 1175790,
+   "firstResultMs": 11
   },
   "kirimoji m1": {
-   "longCharsPerSecond": 1032809,
-   "shortCharsPerSecond": 944959,
-   "firstResultMs": 22
+   "longCharsPerSecond": 1081843,
+   "shortCharsPerSecond": 1035181,
+   "firstResultMs": 23
   },
   "kirimoji m": {
-   "longCharsPerSecond": 991806,
-   "shortCharsPerSecond": 924902,
+   "longCharsPerSecond": 1033428,
+   "shortCharsPerSecond": 1002211,
    "firstResultMs": 29
   }
  },
  "furiganaSpeed": {
   "kuroshiro, html": {
-   "long": 690576,
-   "short": 663407
+   "long": 720646,
+   "short": 685626
   },
   "kuroshiro, hiragana": {
-   "long": 749789,
-   "short": 778414
+   "long": 759346,
+   "short": 777570
   },
   "kuroshiro, latin": {
-   "long": 344342,
-   "short": 347701
+   "long": 348327,
+   "short": 354266
   },
   "kirimoji m, html": {
-   "long": 972342,
-   "short": 884234
+   "long": 954499,
+   "short": 866359
   },
   "kirimoji m, hiragana": {
-   "long": 1067788,
-   "short": 963119
+   "long": 1043404,
+   "short": 918218
   },
   "kirimoji m, latin": {
-   "long": 767146,
-   "short": 691457
+   "long": 741533,
+   "short": 666733
   }
  },
  "whole": {
@@ -418,9 +423,9 @@
     "plain": 6408
    },
    "kirimoji m": {
-    "all": 6427,
+    "all": 6426,
     "of": 6757,
-    "without": 6118,
+    "without": 6117,
     "plain": 6408
    },
    "lindera (IPADIC)": {
@@ -450,9 +455,9 @@
     "plain": 6466
    },
    "kirimoji m": {
-    "all": 6470,
+    "all": 6463,
     "of": 6779,
-    "without": 6189,
+    "without": 6182,
     "plain": 6466
    }
   }
@@ -492,6 +497,19 @@
   "everyday long": {
    "same": 9233,
    "all": 9921
+  }
+ },
+ "models": {
+  "words": {
+   "s": 30000,
+   "m1": 150000,
+   "m": 214000
+  },
+  "costs": {
+   "東京": 2816,
+   "都": 2944,
+   "東": 4672,
+   "京都": 5312
   }
  }
 }

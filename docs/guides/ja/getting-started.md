@@ -5,6 +5,8 @@ order: 2
 description: "インストールして、モデルを開き、文を分けて読みます。"
 ---
 
+`openModel` はどの形のモデルも受け付けます。展開した `.bin` ファイルのバイト列がすでにあるなら、`readModel` で待たずに読み込めます。
+
 ## インストール
 
 このパッケージは、まだnpmにありません。公開後は次の一行です。
@@ -24,8 +26,8 @@ import data from "@johnmorrisdotca/kirimoji/models/m";
 const model = await openModel(data);
 
 for (const word of split(model, "東京に行った")) console.log(word.surface, word.reading, word.base);
-console.log(read(model, "東京に行った", "hiragana"));
-console.log(read(model, "東京に行った", "latin"));
+console.log(read(model, "東京に行った", { script: "hiragana" }));
+console.log(read(model, "東京に行った", { script: "latin" }));
 //> 東京 トウキョウ 東京
 //> に ニ に
 //> 行っ イッ 行く
@@ -49,6 +51,6 @@ console.log(read(model, "東京に行った", "latin"));
 
 | モデル | 語の数 | コードを含むダウンロード | 使う場面 |
 | --- | ---: | ---: | --- |
-| `models/m` | 214,000 | 1.50 MB | ふつうはこれです。 |
-| `models/m1` | 150,000 | 1.13 MB | めずらしい語や名前より、ダウンロードの小ささが大事なとき。 |
-| `models/s` | 30,000 | 237 kB | とても小さく、大まかに分けるとき。[比較](comparison.md)を見てください。 |
+| `models/m` | <!--f:words.m-->214,000<!--/f--> | <!--f:download.m-->1.51 MB<!--/f--> | ふつうはこれです。 |
+| `models/m1` | <!--f:words.m1-->150,000<!--/f--> | <!--f:download.m1-->1.13 MB<!--/f--> | めずらしい語や名前より、ダウンロードの小ささが大事なとき。 |
+| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->240 kB<!--/f--> | とても小さく、大まかに分けるとき。[比較](comparison.md)を見てください。 |

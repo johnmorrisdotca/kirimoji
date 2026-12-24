@@ -21,6 +21,8 @@ The dictionary is asked, at each character, which words begin there. Several do,
 
 So 東京都 can be cut as 東京 + 都 or as 東 + 京都. Both are made of real words.
 
+`wordsAt(model, text, start)` gives the dictionary words that start at one place, with their costs.
+
 ## 2. Costs
 
 Each word has a cost: the commoner it is, the less it costs. Each pair of neighbours has a cost too: how likely a word
@@ -28,8 +30,8 @@ of one kind is to follow a word of the other. The costs come from the UniDic dic
 
 | Cut | Word costs | Sum |
 | --- | --- | ---: |
-| 東京 + 都 | 2,816 + 2,944 | 5,760 |
-| 東 + 京都 | 4,672 + 5,312 | 9,984 |
+| 東京 + 都 | <!--f:cost.東京-->2,816<!--/f--> + <!--f:cost.都-->2,944<!--/f--> | <!--f:cost.東京+都-->5,760<!--/f--> |
+| 東 + 京都 | <!--f:cost.東-->4,672<!--/f--> + <!--f:cost.京都-->5,312<!--/f--> | <!--f:cost.東+京都-->9,984<!--/f--> |
 
 The costs of the neighbouring pairs are added to these sums. Trying every whole cut of a long sentence would take far
 too long, so the method of Viterbi (1967) is used: going from left to right, only the cheapest way to reach each word

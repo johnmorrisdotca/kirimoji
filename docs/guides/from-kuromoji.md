@@ -56,8 +56,8 @@ console.log(split(model, "図書館で勉強した", { units: "long" }).map((wor
 
 Long units are not IPADIC's words either. They take 人, 者, 性 and 的 into the word before, which `kuromoji` often leaves
 apart; honorifics, plurals and place endings stay apart, and so do two nouns such as 腕 and 時計. Of 1,000 news
-sentences, 94.0% of `kuromoji`'s words come out the same in short units and 89.8% in long ones; of 1,000 everyday
-sentences, 94.4% and 93.1%. That is why short units are the default.
+sentences, <!--f:units.news.short-->94.0%<!--/f--> of `kuromoji`'s words come out the same in short units and <!--f:units.news.long-->89.8%<!--/f--> in long ones; of 1,000 everyday
+sentences, <!--f:units.everyday.short-->94.4%<!--/f--> and <!--f:units.everyday.long-->93.1%<!--/f-->. That is why short units are the default.
 
 White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as
 `start` and `end` (from 0, ready for `slice`); `kuromoji` gives `word_position`, the start counted from 1.
@@ -89,7 +89,7 @@ A mark has the mark itself as its reading in `kuromoji` and an empty string here
 ```js no-run
 const counted = "3本の鉛筆を1人で使った。";
 console.log(tokenizer.tokenize(counted).map((token) => token.reading ?? token.surface_form).join(""));
-console.log(read(model, counted, "katakana"));
+console.log(read(model, counted, { script: "katakana" }));
 //> 3ホンノエンピツヲ1ニンデツカッタ。
 //> サンボンノエンピツヲヒトリデツカッタ。
 ```
@@ -187,7 +187,7 @@ addresses are those of a local copy.
 | --- | --- | --- |
 | `surface_form` | `surface` | |
 | `reading` | `reading` | Katakana. Empty here for marks and Latin letters. |
-| `pronunciation` | none | For the sound, `read(model, text, "latin")` writes it in Latin letters. |
+| `pronunciation` | none | For the sound, `read(model, text, { script: "latin" })` writes it in Latin letters. |
 | `basic_form` | `base` | The surface itself where there is nothing else, not `*`. |
 | `pos`, `pos_detail_1` | `pos` | UniDic's names, joined with `-`. |
 | `pos_detail_2`, `pos_detail_3` | none | |
@@ -225,5 +225,5 @@ The two dictionaries cut and name words by different rules, so the table is a gu
 - **No pronunciation, conjugation type or conjugation form.** If you need them, stay with `kuromoji`.
 - **No word list of your own.** Neither program as shown here takes one.
 - **Some words are read and cut differently.** Everyday readings are chosen (私 is ワタシ), a few by their neighbours.
-- **The model holds 214,000 words.** A rare word may be missing, and then has no reading.
+- **The model holds <!--f:words.m-->214,000<!--/f--> words.** A rare word may be missing, and then has no reading.
 - **Numbers** written in digits are one word and are read by rule.

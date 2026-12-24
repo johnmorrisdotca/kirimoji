@@ -24,8 +24,8 @@ import data from "@johnmorrisdotca/kirimoji/models/m";
 const model = await openModel(data);
 
 for (const word of split(model, "東京に行った")) console.log(word.surface, word.reading, word.base);
-console.log(read(model, "東京に行った", "hiragana"));
-console.log(read(model, "東京に行った", "latin"));
+console.log(read(model, "東京に行った", { script: "hiragana" }));
+console.log(read(model, "東京に行った", { script: "latin" }));
 //> 東京 トウキョウ 東京
 //> に ニ に
 //> 行っ イッ 行く
@@ -33,6 +33,9 @@ console.log(read(model, "東京に行った", "latin"));
 //> とうきょうにいった
 //> tōkyō ni itta
 ```
+
+`openModel` takes a model in any form it comes in. If you already have the bytes of a `.bin` file, unpacked,
+`readModel` reads them at once, with nothing to wait for.
 
 ## What a word holds
 
@@ -49,6 +52,6 @@ console.log(read(model, "東京に行った", "latin"));
 
 | Model | Words | Download with the code | Use it when |
 | --- | ---: | ---: | --- |
-| `models/m` | 214,000 | 1.50 MB | As a rule. |
-| `models/m1` | 150,000 | 1.13 MB | The download matters more than rare words and names. |
-| `models/s` | 30,000 | 237 kB | Very small, for rough splitting: see [the comparison](comparison.md). |
+| `models/m` | <!--f:words.m-->214,000<!--/f--> | <!--f:download.m-->1.51 MB<!--/f--> | As a rule. |
+| `models/m1` | <!--f:words.m1-->150,000<!--/f--> | <!--f:download.m1-->1.13 MB<!--/f--> | The download matters more than rare words and names. |
+| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->240 kB<!--/f--> | Very small, for rough splitting: see [the comparison](comparison.md). |

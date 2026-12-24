@@ -51,7 +51,7 @@ console.log(split(model, "図書館で勉強した", { units: "long" }).map((wor
 //> 図書館 | で | 勉強 | し | た
 ```
 
-長い語もIPADICの語と同じではありません。人、者、性、的 は前の語にまとめます。`kuromoji` はこれらを分けることがよくあります。敬称、複数を表す語、地名の終わりは分けたままで、腕と時計のような二つの名詞も分けたままです。ニュース1,000文では、`kuromoji` の語と同じになる割合は短い語で94.0%、長い語で89.8%でした。日常の1,000文では94.4%と93.1%です。そのため、短い語を標準にしています。
+長い語もIPADICの語と同じではありません。人、者、性、的 は前の語にまとめます。`kuromoji` はこれらを分けることがよくあります。敬称、複数を表す語、地名の終わりは分けたままで、腕と時計のような二つの名詞も分けたままです。ニュース1,000文では、`kuromoji` の語と同じになる割合は短い語で<!--f:units.news.short-->94.0%<!--/f-->、長い語で<!--f:units.news.long-->89.8%<!--/f-->でした。日常の1,000文では<!--f:units.everyday.short-->94.4%<!--/f-->と<!--f:units.everyday.long-->93.1%<!--/f-->です。そのため、短い語を標準にしています。
 
 空白は、`kuromoji` では一つのトークンになり、このパッケージでは語と語の間に残ります。どの語にも位置 `start` と `end`（0から数え、そのまま `slice` に使えます）があります。`kuromoji` の `word_position` は1から数えた始まりの位置です。
 
@@ -80,7 +80,7 @@ console.log(split(model, sentence).map((word) => word.reading).join(" "));
 ```js no-run
 const counted = "3本の鉛筆を1人で使った。";
 console.log(tokenizer.tokenize(counted).map((token) => token.reading ?? token.surface_form).join(""));
-console.log(read(model, counted, "katakana"));
+console.log(read(model, counted, { script: "katakana" }));
 //> 3ホンノエンピツヲ1ニンデツカッタ。
 //> サンボンノエンピツヲヒトリデツカッタ。
 ```
@@ -173,7 +173,7 @@ console.log(rubyHtml(model, shop));
 | --- | --- | --- |
 | `surface_form` | `surface` | |
 | `reading` | `reading` | カタカナ。記号とローマ字では空です。 |
-| `pronunciation` | なし | 音を表すには、`read(model, text, "latin")` でローマ字にします。 |
+| `pronunciation` | なし | 音を表すには、`read(model, text, { script: "latin" })` でローマ字にします。 |
 | `basic_form` | `base` | ほかに形がないときは `*` ではなく表記そのものです。 |
 | `pos`, `pos_detail_1` | `pos` | UniDicの名前を `-` でつなぎます。 |
 | `pos_detail_2`, `pos_detail_3` | なし | |
@@ -211,5 +211,5 @@ console.log(rubyHtml(model, shop));
 - **発音、活用の型、活用形はありません。** 必要な場合は `kuromoji` を使ってください。
 - **自分の単語リストは追加できません。** ここに示した使い方では、どちらも追加していません。
 - **読みや区切りが違う語があります。** ふだんの読みを選びます（私は ワタシ）。となりの語で決めるものもあります。
-- **モデルの語は214,000語です。** めずらしい語はないことがあり、その場合は読みがありません。
+- **モデルの語は<!--f:words.m-->214,000<!--/f-->語です。** めずらしい語はないことがあり、その場合は読みがありません。
 - **算用数字の数**は一語にし、きまりで読みます。

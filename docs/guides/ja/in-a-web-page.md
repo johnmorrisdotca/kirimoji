@@ -41,9 +41,9 @@ const model = await openModel(data);
 型定義はパッケージに入っています。
 
 ```ts
-import { loadModel, split, type Word } from "@johnmorrisdotca/kirimoji";
+import { type Model, split, type Word } from "@johnmorrisdotca/kirimoji";
 
-export const nouns = (model: ReturnType<typeof loadModel>, text: string): Word[] =>
+export const nouns = (model: Model, text: string): Word[] =>
   split(model, text, { units: "long" }).filter((word) => word.pos.startsWith("名詞"));
 ```
 

@@ -14,7 +14,7 @@ part of speech. It runs in Node, Bun, Deno and current browsers, needs no other 
 - **Words, readings and dictionary forms.** 行きました is 行き, まし and た, read イキマシタ, from 行く.
 - **Furigana and Latin letters** from one call: [readings and furigana](readings.md).
 - **Short or long words.** 図書 and 館, or 図書館: [how long a word is](readings.md#long-words).
-- **A small download.** The model with 214,000 words and the code are 1.5 MB.
+- **A small download.** The model with <!--f:words.m-->214,000<!--/f--> words and the code are <!--f:download.m.short-->1.5 MB<!--/f-->.
 - **Offsets into your text.** Every word says where it starts and ends.
 
 ## How it compares

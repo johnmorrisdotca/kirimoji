@@ -3,10 +3,10 @@
 [Demo](https://johnmorrisdotca.github.io/kirimoji/) · [Documentation / ドキュメント](https://johnmorrisdotca.github.io/kirimoji/docs/)
 
 Japanese words and readings: split a text into words, and get the reading, dictionary form and part of speech of each,
-with furigana and Latin letters. A 1.5 MB download, no other packages, and nothing is sent anywhere. It is not
+with furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f--> download, no other packages, and nothing is sent anywhere. It is not
 published yet.
 
-日本語の語と読み。文章を語に分け、それぞれの読み、辞書の形、品詞を出します。ふりがなとローマ字も出せます。ダウンロードは1.5 MBで、ほかのパッケージは要らず、文章はどこにも送りません。まだ公開していません。
+日本語の語と読み。文章を語に分け、それぞれの読み、辞書の形、品詞を出します。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->で、ほかのパッケージは要らず、文章はどこにも送りません。まだ公開していません。
 
 ![Graph: how large a download each package needs.](docs/images/size.svg)
 
@@ -29,8 +29,8 @@ import data from "@johnmorrisdotca/kirimoji/models/m";
 const model = await openModel(data);
 
 split(model, "東京に行った").map((word) => word.surface); // ["東京", "に", "行っ", "た"]
-read(model, "東京へ行きました。", "hiragana"); // とうきょうへいきました。
-read(model, "東京へ行きました。", "latin"); // tōkyō e ikimashita.
+read(model, "東京へ行きました。"); // とうきょうへいきました。
+read(model, "東京へ行きました。", { script: "latin" }); // tōkyō e ikimashita.
 rubyHtml(model, "食べる"); // <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby>べる
 ```
 
@@ -62,16 +62,16 @@ Every package side by side, then an overall ranking, then each measure where ano
 
 ★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Accuracy is in percent, averaged over three public texts marked by hand: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). Whole sentences are Tatoeba's unseen ones; kuromoji reads them through kuroshiro, and lindera and sudachi by joining the readings of their words. — means the package gives no such thing, or was not measured. Intl.Segmenter is part of the browser, so it downloads nothing.
 
-| Package | Word borders | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First result, ms | Download |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| sudachi (mode C) | 90.9 | 89.4 | 75.2 | 81.8 ★ | 17,544 | 1,898 | 69.58 MB |
-| lindera (UniDic) | 90.4 | 88.9 | 78.3 | 81.8 ★ | 673,555 | 5 | 47.23 MB |
-| kuromoji | 87.8 | 84.0 | 87.3 | 72.9 | 763,201 | 87 | 17.86 MB |
-| lindera (IPADIC) | 88.2 | 84.0 | 88.8 | 72.9 | 1,517,384 | 4 | 11.39 MB |
-| **Kirimoji (m)** | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.8 ▾ | 991,806 ▾ | 29 ▾ | 1.50 MB ▾ |
-| budoux | 6.8 | — | — | — | 1,931,467 | 43 | 11 kB |
-| tiny-segmenter | 82.6 | — | — | — | 681,341 | 2 ★ | 9 kB ★ |
-| Intl.Segmenter | 78.8 | — | — | — | 7,903,940 ★ | 6 | 0 |
+| Package | Rank | Word borders | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First result, ms | Download |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
+| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
+| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 733,814 | 4 | 47.23 MB |
+| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 880,579 | 74 | 17.86 MB |
+| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 18,930 | 1,745 | 69.58 MB |
+| budoux | — | 6.8 | — | — | — | 2,231,647 | 40 | 11 kB |
+| tiny-segmenter | — | 82.6 | — | — | — | 753,624 | 1 ★ | 9 kB ★ |
+| Intl.Segmenter | — | 78.8 | — | — | — | 7,917,016 ★ | 6 | 0 |
 
 <!-- /bench:summary -->
 
@@ -79,16 +79,16 @@ Every package side by side, then an overall ranking, then each measure where ano
 
 ★は列の中でいちばん良い値、▾はKirimojiより良いパッケージがある値です。正確さは、人が手で印を付けた三つの公開の文章GSD（ウェブ）、PUD（ニュースとWikipedia）、KNBC（ブログ）の平均（％）です。文全体はTatoebaの未使用の文で、kuromojiはkuroshiroを通し、linderaとsudachiは語の読みをつなげて読みます。—はその機能がないか、測っていないことを示します。Intl.Segmenterはブラウザの一部なので、ダウンロードはありません。
 
-| パッケージ | 語の区切り | 読み | 文全体 | 辞書の形 | 長い文章（字/秒） | 最初の結果（ミリ秒） | ダウンロード |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| sudachi (mode C) | 90.9 | 89.4 | 75.2 | 81.8 ★ | 17,544 | 1,898 | 69.58 MB |
-| lindera (UniDic) | 90.4 | 88.9 | 78.3 | 81.8 ★ | 673,555 | 5 | 47.23 MB |
-| kuromoji | 87.8 | 84.0 | 87.3 | 72.9 | 763,201 | 87 | 17.86 MB |
-| lindera (IPADIC) | 88.2 | 84.0 | 88.8 | 72.9 | 1,517,384 | 4 | 11.39 MB |
-| **Kirimoji (m)** | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.8 ▾ | 991,806 ▾ | 29 ▾ | 1.50 MB ▾ |
-| budoux | 6.8 | — | — | — | 1,931,467 | 43 | 11 kB |
-| tiny-segmenter | 82.6 | — | — | — | 681,341 | 2 ★ | 9 kB ★ |
-| Intl.Segmenter | 78.8 | — | — | — | 7,903,940 ★ | 6 | 0 |
+| パッケージ | 順位 | 語の区切り | 読み | 文全体 | 辞書の形 | 長い文章（字/秒） | 最初の結果（ミリ秒） | ダウンロード |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
+| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
+| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 733,814 | 4 | 47.23 MB |
+| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 880,579 | 74 | 17.86 MB |
+| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 18,930 | 1,745 | 69.58 MB |
+| budoux | — | 6.8 | — | — | — | 2,231,647 | 40 | 11 kB |
+| tiny-segmenter | — | 82.6 | — | — | — | 753,624 | 1 ★ | 9 kB ★ |
+| Intl.Segmenter | — | 78.8 | — | — | — | 7,917,016 ★ | 6 | 0 |
 
 <!-- /bench:summary:ja -->
 
@@ -98,11 +98,11 @@ Only the packages that give readings are ranked. In each column of the summary, 
 
 | Place | Package | Score | First with random weights, % | Place, simple ratios |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | Kirimoji (m) | 0.84 | 74.8 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 23.1 | 2 |
-| 3 | lindera (UniDic) | 0.43 | 2.2 | 3 |
-| 4 | kuromoji | 0.36 | 0.0 | 4 |
-| 5 | sudachi (mode C) | 0.20 | 0.0 | 5 |
+| **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
+| 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
+| 3 | lindera (UniDic) | 0.44 | 4.6 | 3 |
+| 4 | kuromoji | 0.37 | 0.0 | 4 |
+| 5 | sudachi (mode C) | 0.21 | 0.0 | 5 |
 
 <!-- /bench:ranking -->
 
@@ -112,11 +112,11 @@ Only the packages that give readings are ranked. In each column of the summary, 
 
 | 順位 | パッケージ | 得点 | 無作為の重みで一位（％） | 単純な比の順位 |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | Kirimoji (m) | 0.84 | 74.8 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 23.1 | 2 |
-| 3 | lindera (UniDic) | 0.43 | 2.2 | 3 |
-| 4 | kuromoji | 0.36 | 0.0 | 4 |
-| 5 | sudachi (mode C) | 0.20 | 0.0 | 5 |
+| **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
+| 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
+| 3 | lindera (UniDic) | 0.44 | 4.6 | 3 |
+| 4 | kuromoji | 0.37 | 0.0 | 4 |
+| 5 | sudachi (mode C) | 0.21 | 0.0 | 5 |
 
 <!-- /bench:ranking:ja -->
 
@@ -124,11 +124,11 @@ Only the packages that give readings are ranked. In each column of the summary, 
 
 One row for every measure on these pages where another package does better than the 1.5 MB model, found from the figures: the best such package, and how many are ahead. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand.
 
-| Measure | Best other package | Its figure | Kirimoji (m) | Packages ahead |
+| Measure | Best other package | Its figure | kirimoji (m) | Packages ahead |
 | --- | --- | ---: | ---: | ---: |
 | Word borders, digits joined, GSD (%) | sudachi (mode C) | 99.0 | 98.4 | 2 |
 | Readings, GSD (%) | sudachi (mode C) | 96.4 | 96.3 | 1 |
-| Dictionary forms, GSD (%) | sudachi (mode C) | 99.1 | 97.7 | 2 |
+| Dictionary forms, GSD (%) | sudachi (mode C) | 99.1 | 97.5 | 2 |
 | Names, GSD (%) | sudachi (mode C) | 94.2 | 93.9 | 1 |
 | Words not in UniDic, GSD (%) | lindera (IPADIC) | 77.2 | 75.0 | 2 |
 | Dictionary forms, PUD (%) | sudachi (mode C) | 99.5 | 98.6 | 2 |
@@ -137,10 +137,10 @@ One row for every measure on these pages where another package does better than 
 | Word borders, digits joined, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 4 |
 | Dictionary forms, KNBC (%) | sudachi (mode C) | 46.8 | 46.1 | 2 |
 | Words not in UniDic, KNBC (%) | budoux | 23.7 | 3.2 | 5 |
-| Speed, long text (characters/s) | Intl.Segmenter | 7,903,940 | 991,806 | 3 |
-| Speed, short messages (characters/s) | Intl.Segmenter | 5,892,778 | 924,902 | 3 |
-| First result (ms, lower is better) | tiny-segmenter | 2 | 29 | 4 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,504,014 | 2 |
+| Speed, long text (characters/s) | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
+| Speed, short messages (characters/s) | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| First result (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,506,123 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -148,11 +148,11 @@ One row for every measure on these pages where another package does better than 
 
 このページの測定のうち、ほかのパッケージが1.5 MBのモデルより良い項目を、一項目一行で並べています。いちばん良いパッケージと、上にあるパッケージの数です。数字から自動で選んでいます。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、人が手で印を付けています。
 
-| 項目 | いちばん良いパッケージ | その値 | Kirimoji（m） | 上の数 |
+| 項目 | いちばん良いパッケージ | その値 | kirimoji（m） | 上の数 |
 | --- | --- | ---: | ---: | ---: |
 | 語の区切り（数字まとめ）GSD（％） | sudachi (mode C) | 99.0 | 98.4 | 2 |
 | 読み GSD（％） | sudachi (mode C) | 96.4 | 96.3 | 1 |
-| 辞書の形 GSD（％） | sudachi (mode C) | 99.1 | 97.7 | 2 |
+| 辞書の形 GSD（％） | sudachi (mode C) | 99.1 | 97.5 | 2 |
 | 固有名詞 GSD（％） | sudachi (mode C) | 94.2 | 93.9 | 1 |
 | UniDicにない語 GSD（％） | lindera (IPADIC) | 77.2 | 75.0 | 2 |
 | 辞書の形 PUD（％） | sudachi (mode C) | 99.5 | 98.6 | 2 |
@@ -161,10 +161,10 @@ One row for every measure on these pages where another package does better than 
 | 語の区切り（数字まとめ）KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 4 |
 | 辞書の形 KNBC（％） | sudachi (mode C) | 46.8 | 46.1 | 2 |
 | UniDicにない語 KNBC（％） | budoux | 23.7 | 3.2 | 5 |
-| 速さ・長い文章（字/秒） | Intl.Segmenter | 7,903,940 | 991,806 | 3 |
-| 速さ・短い文（字/秒） | Intl.Segmenter | 5,892,778 | 924,902 | 3 |
-| 最初の結果（ミリ秒、小さいほうが良い） | tiny-segmenter | 2 | 29 | 4 |
-| ダウンロード（バイト、小さいほうが良い） | tiny-segmenter | 8,897 | 1,504,014 | 2 |
+| 速さ・長い文章（字/秒） | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
+| 速さ・短い文（字/秒） | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| 最初の結果（ミリ秒、小さいほうが良い） | tiny-segmenter | 1 | 29 | 4 |
+| ダウンロード（バイト、小さいほうが良い） | tiny-segmenter | 8,897 | 1,506,123 | 2 |
 
 <!-- /bench:ahead:ja -->
 
@@ -178,10 +178,10 @@ Whole sentences read in hiragana, right only when every kana is, beside `kuroshi
 
 A sentence counts only when its whole reading in hiragana is right. Tatoeba's sentences with readings checked by a member: 6,757 not looked at while working, 6,779 used while working. In percent.
 
-| Package | Unseen, without digits | Unseen, all | Working, without digits | Working, all |
-| --- | ---: | ---: | ---: | ---: |
-| kuroshiro | 92.0 | 87.3 | 91.2 | 87.0 |
-| **Kirimoji (m)** | 95.5 | 95.1 | 95.7 | 95.4 |
+| Package | Rank | Unseen, without digits | Unseen, all | Working, without digits | Working, all |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
 
 <!-- /bench:sentences -->
 
@@ -189,10 +189,10 @@ A sentence counts only when its whole reading in hiragana is right. Tatoeba's se
 
 文全体のひらがなの読みがすべて正しいときだけ正解とします。Tatoebaの会員が確認した読みがある文で、開発中に見なかった6,757文と、開発に使った6,779文です（％）。
 
-| パッケージ | 未使用（数字なし） | 未使用（全部） | 開発用（数字なし） | 開発用（全部） |
-| --- | ---: | ---: | ---: | ---: |
-| kuroshiro | 92.0 | 87.3 | 91.2 | 87.0 |
-| **Kirimoji (m)** | 95.5 | 95.1 | 95.7 | 95.4 |
+| パッケージ | 順位 | 未使用（数字なし） | 未使用（全部） | 開発用（数字なし） | 開発用（全部） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
 
 <!-- /bench:sentences:ja -->
 
