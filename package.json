@@ -16,8 +16,7 @@
     "./models/*": {
       "types": "./dist/models/*.d.ts",
       "default": "./dist/models/*.js"
-    },
-    "./models/*.bin.gz": "./models/*.bin.gz"
+    }
   },
   "engines": {
     "node": ">=22"
@@ -37,9 +36,6 @@
   },
   "files": [
     "dist",
-    "models/m.bin.gz",
-    "models/m1.bin.gz",
-    "models/s.bin.gz",
     "NOTICE.md"
   ]
 }
