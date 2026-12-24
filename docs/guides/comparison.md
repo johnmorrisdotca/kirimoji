@@ -2,18 +2,20 @@
 title: "How it compares"
 section: explanation
 order: 6
-description: "Word borders, readings, speed and size beside other packages."
+description: "Word segmentation, readings, speed and download size compared with other packages."
 ---
 
-Every figure was measured with the programs in `compare/`, and the tables are made from `compare/figures.json`. Splitting was measured with short words (`units: "short"`) unless a table says otherwise. Settings were chosen on GSD dev; results are on GSD test, PUD and KNBC. Press a column's heading to sort by it.
+Every figure was measured with the programs in `compare/`, and the tables are made from `compare/figures.json`. Kirimoji was measured with short words (`units: "short"`) unless a table says otherwise. Model settings were chosen on GSD dev; results are on GSD test, PUD and KNBC. Those three were also scored more than once while the package was being built, so they are not wholly untouched tests. Press a column's heading to sort by it.
+
+Versions: `kuromoji` 0.1.2 and `@sglkc/kuromoji` 1.1.0 (both IPADIC); `kuroshiro` 1.2.0 with `kuroshiro-analyzer-kuromoji` 1.1.0; `lindera` 7.4.3 with IPADIC or UniDic 2.1.2; `sudachi` 0.1.5 from npm with its built-in dictionary; `budoux` 0.11.0; `tiny-segmenter` 0.2.0. Each was used with its default settings, except that sudachi was run in mode C (long units), because modes A and B returned nothing in this build. Its figures are for this npm build only. For lindera with UniDic, kana readings are worked out from the dictionary's pronunciation and dictionary form by this project's code. MeCab itself was not measured.
 
 ## Where others are better
 
 <!-- bench:summary -->
 
-★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Accuracy is in percent, averaged over three public texts marked by hand: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). Whole sentences are Tatoeba's unseen ones; kuromoji reads them through kuroshiro, and lindera and sudachi by joining the readings of their words. — means the package gives no such thing, or was not measured. Intl.Segmenter is part of the browser, so it downloads nothing.
+★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download.
 
-| Package | Rank | Word borders | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First result, ms | Download |
+| Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
 | lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
@@ -30,9 +32,9 @@ Every figure was measured with the programs in `compare/`, and the tables are ma
 
 <!-- bench:ranking -->
 
-Only the packages that give readings are ranked. In each column of the summary, a package gets 1 for the best figure and less the further it is behind: for accuracy, the best one's share of mistakes divided by its own; for speed, its speed divided by the best; for first result and download, the best divided by its own. The score is the geometric mean of those, with weights: word borders 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first result 1. The weights are a judgement, so two more columns show how much depends on it: how often each package comes first when the weights are drawn at random (10,000 draws), and its place if accuracy is scored as figure divided by best figure, which lets download and speed count for far more.
+Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split and download, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first split 1. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.
 
-| Place | Package | Score | First with random weights, % | Place, simple ratios |
+| Place | Package | Score | First under random weights, % | Place, second scoring |
 | ---: | --- | ---: | ---: | ---: |
 | **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
 | 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
@@ -42,43 +44,43 @@ Only the packages that give readings are ranked. In each column of the summary, 
 
 <!-- /bench:ranking -->
 
-## Measure by measure
+## Where another package is ahead, measure by measure
 
 <!-- bench:ahead -->
 
-One row for every measure on these pages where another package does better than the 1.5 MB model, found from the figures: the best such package, and how many are ahead. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand.
+Every measure where another package does better than the 1.5 MB model, picked automatically from the results: the best such package and how many are ahead. The measures are defined under the tables below. A difference of a few tenths of a point on test sets this size is too small to show that either package is better. GSD is web pages, PUD news and Wikipedia, KNBC blogs.
 
 | Measure | Best other package | Its figure | kirimoji (m) | Packages ahead |
 | --- | --- | ---: | ---: | ---: |
-| Word borders, digits joined, GSD (%) | sudachi (mode C) | 99.0 | 98.4 | 2 |
+| Word segmentation, numbers joined, GSD (%) | sudachi (mode C) | 99.0 | 98.4 | 2 |
 | Readings, GSD (%) | sudachi (mode C) | 96.4 | 96.3 | 1 |
 | Dictionary forms, GSD (%) | sudachi (mode C) | 99.1 | 97.5 | 2 |
 | Names, GSD (%) | sudachi (mode C) | 94.2 | 93.9 | 1 |
 | Words not in UniDic, GSD (%) | lindera (IPADIC) | 77.2 | 75.0 | 2 |
 | Dictionary forms, PUD (%) | sudachi (mode C) | 99.5 | 98.6 | 2 |
 | Words not in UniDic, PUD (%) | lindera (IPADIC) | 89.5 | 85.8 | 1 |
-| Word borders, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 1 |
-| Word borders, digits joined, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 4 |
+| Word segmentation, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 1 |
+| Word segmentation, numbers joined, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 4 |
 | Dictionary forms, KNBC (%) | sudachi (mode C) | 46.8 | 46.1 | 2 |
 | Words not in UniDic, KNBC (%) | budoux | 23.7 | 3.2 | 5 |
 | Speed, long text (characters/s) | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
 | Speed, short messages (characters/s) | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
-| First result (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
+| First split (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
 | Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,506,123 | 2 |
 
 <!-- /bench:ahead -->
 
-## Word borders
+## Word segmentation
 
-![Graph of the table below.](../images/size.svg)
+![Graph: download size by package.](../images/size.svg)
 
 ![Graph of the table below.](../images/borders.svg)
 
 <!-- bench:borders -->
 
-Words with both ends right, in percent (word F1). GSD (sentences from web pages), PUD (from news and Wikipedia) and KNBC (from blogs) are public texts whose words people marked by hand. “Digits joined” counts a number written in digits as one word for every package. GSD and PUD follow UniDic's idea of a word, which favours the packages built on it; KNBC follows another dictionary. budoux splits phrases, not words.
+Word segmentation F1, in percent. A word is correct only when it starts and ends where the corpus's word does. Precision is the share of the package's words that are correct, recall the share of the corpus's words it finds, and F1 the harmonic mean of the two. Punctuation marks count as words. The test sets are public corpora annotated by people: GSD test (web pages; 543 sentences, 13,034 words), PUD (news and Wikipedia; 1,000 sentences, 28,788 words) and KNBC (blogs; 4,186 sentences, 66,922 words). “Numbers joined” counts a number written in digits as one word for every package. GSD and PUD use UniDic's short units, which favours packages built on UniDic; KNBC uses the standard of another analyzer, JUMAN. budoux splits phrases rather than words, so this does not measure what it is for.
 
-| Package | Rank | Download | GSD | GSD, digits joined | PUD | PUD, digits joined | KNBC blogs |
+| Package | Rank | Download | GSD | GSD, numbers joined | PUD | PUD, numbers joined | KNBC blogs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 1.51 MB | 98.4 | 98.4 | 99.0 | 99.0 | 78.5 |
 | lindera (IPADIC) | 2 | 11.39 MB | 92.4 | 92.3 | 94.0 | 93.9 | 78.1 |
@@ -98,7 +100,7 @@ Words with both ends right, in percent (word F1). GSD (sentences from web pages)
 
 <!-- bench:readings -->
 
-Words written with kanji that are cut and read as the corpus has them, and verbs, adjectives and auxiliaries given their dictionary form, in percent. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand. The other packages give no readings.
+Readings: the share of the corpus's words containing kanji that the package both segments and reads as the corpus does. Different spellings of a long vowel count as the same; where a word has a formal and an everyday reading (私), only the corpus's one counts. Forms (dictionary forms, or lemmas): the share of the corpus's verbs, adjectives and auxiliaries that are segmented correctly and given the corpus's dictionary form. Both are recall, in percent, on the GSD, PUD and KNBC test sets described under word segmentation. KNBC's dictionary forms follow other conventions and score low for every package; they are left out of this table but are part of the averages in the summary. Packages not listed give no readings.
 
 | Package | Rank | Readings, GSD | Readings, PUD | Readings, KNBC | Forms, GSD | Forms, PUD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -119,22 +121,25 @@ Words written with kanji that are cut and read as the corpus has them, and verbs
 
 <!-- bench:sentences -->
 
-A sentence counts only when its whole reading in hiragana is right. Tatoeba's sentences with readings checked by a member: 6,757 not looked at while working, 6,779 used while working. In percent.
+A sentence counts only when its whole reading in hiragana matches; punctuation, symbols and spaces are ignored. The reference readings are Tatoeba's, checked by a Tatoeba member; one sentence in eight was taken. The test set (6,757 sentences) was not used to choose any reading rule, though its sentences are among the text counted to choose the words in the models. The development set (6,779) was used while building the package. kuromoji is used through kuroshiro; lindera and sudachi are read by joining their words' readings, leaving a word without one as written. Kirimoji has rules for numbers written in digits and these packages as used here do not, so compare the columns without digits too. In percent.
 
-| Package | Rank | Unseen, without digits | Unseen, all | Working, without digits | Working, all |
+| Package | Rank | Test, without digits | Test, all | Development, without digits | Development, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
+| lindera (UniDic) | 3 | 80.7 | 78.3 | — | — |
 | kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
+| sudachi (mode C) | 5 | 78.8 | 75.2 | — | — |
 
 <!-- /bench:sentences -->
 
-## Everyday text
+## Numbers, dates, names and casual writing
 
 <!-- bench:everyday -->
 
-Dates, times, money, counters, names, places and the like, 729 marked words in sentences written for this project and not looked at while working. In percent.
+729 marked words (dates, times, money, counters, names, places, casual speech and the like) in test sentences that were not used to develop the package. This project wrote the sentences and chose the words, so it is not an independent test. “Segmented” means the word starts and ends correctly; “segmented and read” also needs the right reading. In percent. Only these three packages were measured.
 
-| Package | Rank | Cut right | Cut and read right |
+| Package | Rank | Segmented correctly | Segmented and read correctly |
 | --- | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 94.8 | 91.8 |
 | lindera (IPADIC) | 2 | 92.2 | 70.9 |
@@ -142,11 +147,11 @@ Dates, times, money, counters, names, places and the like, 729 marked words in s
 
 <!-- /bench:everyday -->
 
-## Names and unknown words
+## Names and words not in UniDic
 
 <!-- bench:hard -->
 
-The share of the corpus's words found. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand. “Not in UniDic” counts the corpus's words that the dictionary our models come from does not hold as one word. Many are inflected forms or phrases that a corpus counts as one word (KNBC counts でも and このような as one), so a package built on that dictionary cuts them by its rules and scores low there.
+Recall, in percent: the share of the corpus's words of each kind that the package segments correctly, on the GSD and PUD test sets. “Names” are proper nouns. “Not in UniDic” are words that UniDic 2.1.2, the source of Kirimoji's models, does not list as one entry. Many are inflected forms or phrases that a corpus counts as one word, so a package built on UniDic splits them by UniDic's rules and scores low.
 
 | Package | Rank | Names, GSD | Names, PUD | Not in UniDic, GSD | Not in UniDic, PUD |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -168,9 +173,9 @@ The share of the corpus's words found. GSD is sentences from web pages, PUD from
 
 <!-- bench:speed -->
 
-Characters a second on an 18-core M5 Max MacBook Pro in Node, best of 9 turns, and the time to the first result in a new process. lindera was timed as its native add-on (version 7.4.3), not the WebAssembly build whose size is given. sudachi takes about a tenth of a second for any call, so it was timed on a smaller sample.
+Splitting speed in characters a second, in Node on one 18-core M5 Max MacBook Pro that was also doing other work, so compare the ratios rather than the figures. Long text is the GSD test and PUD sentences as one string; short messages are 2,000 KNBC sentences of up to 40 characters. Each is the best of 9 runs. “First split” is the time to load the package and its dictionary in a new process and split one sentence, best of 5. lindera was timed as its native add-on (version 7.4.3), not the WebAssembly build whose size is given. Every call to the sudachi build tested takes about a tenth of a second, so it was timed on a smaller sample.
 
-| Package | Rank | Long text, characters/s | Short messages, characters/s | First result, ms |
+| Package | Rank | Long text, characters/s | Short messages, characters/s | First split, ms |
 | --- | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 1,033,428 | 1,002,211 | 29 |
 | lindera (IPADIC) | 2 | 1,609,678 | 1,314,636 | 4 |
@@ -191,7 +196,7 @@ Characters a second on an 18-core M5 Max MacBook Pro in Node, best of 9 turns, a
 
 <!-- bench:furigana -->
 
-Characters a second on the same MacBook, each from a text to the finished output.
+Speed only, in characters a second on the same MacBook, each from a text to the finished output. Long text is the GSD test sentences as one string; short messages are up to 1,000 KNBC sentences of up to 40 characters. Best of 7 runs.
 
 | Output | kuroshiro, long text | kirimoji, long text | kuroshiro, short messages | kirimoji, short messages |
 | --- | ---: | ---: | ---: | ---: |
@@ -203,20 +208,16 @@ Characters a second on the same MacBook, each from a text to the finished output
 
 ## Short and long words
 
-The share of `kuromoji`'s words that come out the same, on 1,000 sentences of each kind.
+The share of `kuromoji`'s words that Kirimoji segments the same way (same start and end; punctuation not counted), on 1,000 sentences of each kind.
 
 | Sentences | Short | Long |
 | --- | ---: | ---: |
 | News (GSD test and PUD) | <!--f:units.news.short-->94.0%<!--/f--> | <!--f:units.news.long-->89.8%<!--/f--> |
 | Everyday (Tatoeba) | <!--f:units.everyday.short-->94.4%<!--/f--> | <!--f:units.everyday.long-->93.1%<!--/f--> |
 
-## Another test
-
-300 everyday sentences written for this package by someone who had not seen the program, read in hiragana and right only when the whole sentence is: Kirimoji read 290 of the 300, and 256 of the 266 without digits, where `kuroshiro` read 227 of the 300 and 227 of the 266. The sentences are not in the repository.
-
 ## Limits of these tests
 
-- GSD and PUD cut words as the UniDic dictionary does, and this package is built from it. On KNBC, which does not, the packages are close together.
-- The words a model keeps were chosen by counting free text that includes Tatoeba's sentences, among them the ones read above. The counts choose words, not readings.
-- We wrote the everyday test and chose its words.
-- One computer. Ratios say more than the figures.
+- GSD and PUD segment words as UniDic does, and Kirimoji's dictionary comes from UniDic. On KNBC, which uses a different standard, the dictionary-based packages are close together.
+- The words a model keeps, and how its word classes are grouped, were decided partly by counting free text that includes Tatoeba's sentences, among them the test sentences above. The counts do not set any word's reading.
+- This project wrote the numbers-and-names test and chose its words.
+- Speed was measured on one computer. Ratios say more than the figures.

@@ -25,12 +25,12 @@ const graphs = {
   borders: {
     table: "borders",
     column: 4,
-    title: ["Word borders, GSD, digits joined (%)", "語の区切り GSD・数字まとめ（％）"],
+    title: ["Word segmentation F1, GSD, numbers joined (%)", "語の区切り GSD・数字まとめ（％）"],
   },
   sentences: {
     table: "sentences",
     column: 2,
-    title: ["Whole sentences read right (%)", "文全体を正しく読めた割合（％）"],
+    title: ["Whole test sentences read correctly, without digits (%)", "文全体を正しく読めた割合（％）"],
   },
   speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（字/秒）"] },
 };

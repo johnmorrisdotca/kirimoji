@@ -11,6 +11,7 @@
 //   node compare/figures.mjs
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { corpora } from "./gold.mjs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`results/${name}.json`, import.meta.url), "utf8"));
 
@@ -43,5 +44,11 @@ const figures = {
   },
   units: read("units"),
   models: read("models"),
+  tests: Object.fromEntries(
+    ["gsd-test", "pud", "knbc"].map((name) => {
+      const sentences = corpora[name]();
+      return [name, { sentences: sentences.length, words: sentences.reduce((sum, one) => sum + one.words.length, 0) }];
+    }),
+  ),
 };
 writeFileSync(new URL("figures.json", import.meta.url), `${JSON.stringify(figures, null, 1)}\n`);

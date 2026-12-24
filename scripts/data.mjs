@@ -42,21 +42,23 @@ const packages = [
 const { quality } = figures;
 const of = (key, corpus, measure) => quality[key]?.[corpus]?.[measure];
 const readers = packages.filter((key) => of(key, "gsd-test", "reading") > 0);
+const testSize = (name) =>
+  `${number(figures.tests[name].sentences)} sentences, ${number(figures.tests[name].words)} words`;
 
 const borders = {
   id: "borders",
-  title: ["Where words begin and end", "語の区切り"],
+  title: ["Word segmentation", "語の区切り"],
   note: [
-    "Words with both ends right, in percent (word F1). GSD (sentences from web pages), PUD (from news and Wikipedia) and KNBC (from blogs) are public texts whose words people marked by hand. “Digits joined” counts a number written in digits as one word for every package. GSD and PUD follow UniDic's idea of a word, which favours the packages built on it; KNBC follows another dictionary. budoux splits phrases, not words.",
+    `Word segmentation F1, in percent. A word is correct only when it starts and ends where the corpus's word does. Precision is the share of the package's words that are correct, recall the share of the corpus's words it finds, and F1 the harmonic mean of the two. Punctuation marks count as words. The test sets are public corpora annotated by people: GSD test (web pages; ${testSize("gsd-test")}), PUD (news and Wikipedia; ${testSize("pud")}) and KNBC (blogs; ${testSize("knbc")}). “Numbers joined” counts a number written in digits as one word for every package. GSD and PUD use UniDic's short units, which favours packages built on UniDic; KNBC uses the standard of another analyzer, JUMAN. budoux splits phrases rather than words, so this does not measure what it is for.`,
     "両端とも正しい語の割合（単語F1、％）。GSD（ウェブの文）、PUD（ニュースとWikipediaの文）、KNBC（ブログの文）は、人が手で語を区切った公開の文章です。「数字まとめ」は、どのパッケージでも数字の並びを一語として数えた値です。GSDとPUDは語の区切り方がUniDicに従っているので、UniDicから作ったパッケージに有利です。KNBCは別の辞書の区切り方です。budouxは語ではなく文節に分けます。",
   ],
   heads: [
     ["Package", "パッケージ"],
     ["Download", "ダウンロード"],
     ["GSD", "GSD"],
-    ["GSD, digits joined", "GSD（数字まとめ）"],
+    ["GSD, numbers joined", "GSD（数字まとめ）"],
     ["PUD", "PUD"],
-    ["PUD, digits joined", "PUD（数字まとめ）"],
+    ["PUD, numbers joined", "PUD（数字まとめ）"],
     ["KNBC blogs", "KNBCブログ"],
   ],
   rows: packages.map((key) =>
@@ -75,7 +77,7 @@ const readings = {
   id: "readings",
   title: ["Readings and dictionary forms", "読みと辞書の形"],
   note: [
-    "Words written with kanji that are cut and read as the corpus has them, and verbs, adjectives and auxiliaries given their dictionary form, in percent. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand. The other packages give no readings.",
+    "Readings: the share of the corpus's words containing kanji that the package both segments and reads as the corpus does. Different spellings of a long vowel count as the same; where a word has a formal and an everyday reading (私), only the corpus's one counts. Forms (dictionary forms, or lemmas): the share of the corpus's verbs, adjectives and auxiliaries that are segmented correctly and given the corpus's dictionary form. Both are recall, in percent, on the GSD, PUD and KNBC test sets described under word segmentation. KNBC's dictionary forms follow other conventions and score low for every package; they are left out of this table but are part of the averages in the summary. Packages not listed give no readings.",
     "漢字を含む語で、区切りと読みがコーパスと同じものの割合と、動詞・形容詞・助動詞の辞書の形が正しいものの割合（％）。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、どれも人が手で印を付けています。ほかのパッケージは読みを出しません。",
   ],
   heads: [
@@ -99,9 +101,9 @@ const readings = {
 
 const hard = {
   id: "hard",
-  title: ["Names, and words a dictionary lacks", "固有名詞と辞書にない語"],
+  title: ["Names and words not in UniDic", "固有名詞と辞書にない語"],
   note: [
-    "The share of the corpus's words found. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand. “Not in UniDic” counts the corpus's words that the dictionary our models come from does not hold as one word. Many are inflected forms or phrases that a corpus counts as one word (KNBC counts でも and このような as one), so a package built on that dictionary cuts them by its rules and scores low there.",
+    "Recall, in percent: the share of the corpus's words of each kind that the package segments correctly, on the GSD and PUD test sets. “Names” are proper nouns. “Not in UniDic” are words that UniDic 2.1.2, the source of Kirimoji's models, does not list as one entry. Many are inflected forms or phrases that a corpus counts as one word, so a package built on UniDic splits them by UniDic's rules and scores low.",
     "コーパスの語のうち、正しく切り出せた割合（％）。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、どれも人が手で印を付けています。「UniDicにない語」は、このパッケージのモデルのもとになった辞書に一語として載っていない語です。多くはコーパスが一語と数える活用した形や句（KNBCでは「でも」「このような」も一語）なので、その辞書から作ったものは辞書の区切り方で切り、低い値になります。",
   ],
   heads: [
@@ -127,14 +129,14 @@ const speed = {
   id: "speed",
   title: ["Speed of splitting", "分割の速さ"],
   note: [
-    "Characters a second on an 18-core M5 Max MacBook Pro in Node, best of 9 turns, and the time to the first result in a new process. lindera was timed as its native add-on (version 7.4.3), not the WebAssembly build whose size is given. sudachi takes about a tenth of a second for any call, so it was timed on a smaller sample.",
+    "Splitting speed in characters a second, in Node on one 18-core M5 Max MacBook Pro that was also doing other work, so compare the ratios rather than the figures. Long text is the GSD test and PUD sentences as one string; short messages are 2,000 KNBC sentences of up to 40 characters. Each is the best of 9 runs. “First split” is the time to load the package and its dictionary in a new process and split one sentence, best of 5. lindera was timed as its native add-on (version 7.4.3), not the WebAssembly build whose size is given. Every call to the sudachi build tested takes about a tenth of a second, so it was timed on a smaller sample.",
     "18コアのM5 Max搭載MacBook ProのNodeで測った一秒あたりの文字数（9回のうち最速）と、新しいプロセスで最初の結果が出るまでの時間。linderaはネイティブ版（7.4.3）を測りました。サイズはWebAssembly版のものです。sudachiは一回の呼び出しに約0.1秒かかるので、少ない文で測りました。",
   ],
   heads: [
     ["Package", "パッケージ"],
     ["Long text, characters/s", "長い文章（字/秒）"],
     ["Short messages, characters/s", "短い文（字/秒）"],
-    ["First result, ms", "最初の結果（ミリ秒）"],
+    ["First split, ms", "最初の結果（ミリ秒）"],
   ],
   rows: Object.entries(figures.speed).map(([key, one]) =>
     row(key, [
@@ -146,42 +148,44 @@ const speed = {
 };
 
 const { whole, everyday } = figures;
-const share = (right, of_) => percent((100 * right) / of_);
+const share = (right, of_) => (of_ ? percent((100 * right) / of_) : cell("—", null));
 const sentences = {
   id: "sentences",
-  title: ["Whole sentences read right", "文全体を正しく読めた割合"],
+  title: ["Whole sentences read correctly", "文全体を正しく読めた割合"],
   note: [
-    `A sentence counts only when its whole reading in hiragana is right. Tatoeba's sentences with readings checked by a member: ${number(whole.unseen.kuroshiro.of)} not looked at while working, ${number(whole.working.kuroshiro.of)} used while working. In percent.`,
+    `A sentence counts only when its whole reading in hiragana matches; punctuation, symbols and spaces are ignored. The reference readings are Tatoeba's, checked by a Tatoeba member; one sentence in eight was taken. The test set (${number(whole.unseen.kuroshiro.of)} sentences) was not used to choose any reading rule, though its sentences are among the text counted to choose the words in the models. The development set (${number(whole.working.kuroshiro.of)}) was used while building the package. kuromoji is used through kuroshiro; lindera and sudachi are read by joining their words' readings, leaving a word without one as written. Kirimoji has rules for numbers written in digits and these packages as used here do not, so compare the columns without digits too. In percent.`,
     `文全体のひらがなの読みがすべて正しいときだけ正解とします。Tatoebaの会員が確認した読みがある文で、開発中に見なかった${number(whole.unseen.kuroshiro.of)}文と、開発に使った${number(whole.working.kuroshiro.of)}文です（％）。`,
   ],
   heads: [
     ["Package", "パッケージ"],
-    ["Unseen, without digits", "未使用（数字なし）"],
-    ["Unseen, all", "未使用（全部）"],
-    ["Working, without digits", "開発用（数字なし）"],
-    ["Working, all", "開発用（全部）"],
+    ["Test, without digits", "未使用（数字なし）"],
+    ["Test, all", "未使用（全部）"],
+    ["Development, without digits", "開発用（数字なし）"],
+    ["Development, all", "開発用（全部）"],
   ],
-  rows: ["kuroshiro", OURS].map((key) =>
-    row(key, [
-      share(whole.unseen[key].without, whole.unseen[key].plain),
-      share(whole.unseen[key].all, whole.unseen[key].of),
-      share(whole.working[key].without, whole.working[key].plain),
-      share(whole.working[key].all, whole.working[key].of),
-    ]),
-  ),
+  rows: ["kuroshiro", "lindera (IPADIC)", "lindera (UniDic)", "sudachi (mode C)", OURS].map((key) => {
+    const test = whole.unseen[key];
+    const development = whole.working[key];
+    return row(key, [
+      share(test.without, test.plain),
+      share(test.all, test.of),
+      share(development?.without, development?.plain),
+      share(development?.all, development?.of),
+    ]);
+  }),
 };
 
 const daily = {
   id: "everyday",
-  title: ["Everyday text", "日常の文章"],
+  title: ["Numbers, dates, names and casual writing", "日常の文章"],
   note: [
-    `Dates, times, money, counters, names, places and the like, ${number(everyday.unseen[OURS].n)} marked words in sentences written for this project and not looked at while working. In percent.`,
+    `${number(everyday.unseen[OURS].n)} marked words (dates, times, money, counters, names, places, casual speech and the like) in test sentences that were not used to develop the package. This project wrote the sentences and chose the words, so it is not an independent test. “Segmented” means the word starts and ends correctly; “segmented and read” also needs the right reading. In percent. Only these three packages were measured.`,
     `日付、時刻、金額、助数詞、人名、地名などの語です。このプロジェクト用に書き、開発中に見なかった文の中の${number(everyday.unseen[OURS].n)}語が対象です（％）。`,
   ],
   heads: [
     ["Package", "パッケージ"],
-    ["Cut right", "区切りが正しい"],
-    ["Cut and read right", "区切りも読みも正しい"],
+    ["Segmented correctly", "区切りが正しい"],
+    ["Segmented and read correctly", "区切りも読みも正しい"],
   ],
   rows: ["kuromoji", "lindera (IPADIC)", OURS].map((key) =>
     row(key, [
@@ -195,7 +199,7 @@ const furigana = {
   id: "furigana",
   title: ["Speed of furigana and readings", "ふりがなと読みの速さ"],
   note: [
-    "Characters a second on the same MacBook, each from a text to the finished output.",
+    "Speed only, in characters a second on the same MacBook, each from a text to the finished output. Long text is the GSD test sentences as one string; short messages are up to 1,000 KNBC sentences of up to 40 characters. Best of 7 runs.",
     "同じMacBookで、文章から出力ができるまでの一秒あたりの文字数です。",
   ],
   heads: [
@@ -240,7 +244,7 @@ const oneDecimal = (value) => value.toFixed(1);
 // `kind` says how two figures compare: a share by what is left wrong, a rate by how much more, a cost by how much less.
 const measures = [
   {
-    head: ["Word borders", "語の区切り"],
+    head: ["Word segmentation", "語の区切り"],
     of: (key) => average(key, "words"),
     kind: "share",
     show: oneDecimal,
@@ -263,7 +267,7 @@ const measures = [
     weight: 1,
   },
   {
-    head: ["First result, ms", "最初の結果（ミリ秒）"],
+    head: ["First split, ms", "最初の結果（ミリ秒）"],
     of: timeOf("firstResultMs"),
     kind: "cost",
     show: number,
@@ -287,9 +291,9 @@ const better = (measure, a, b) => (measure.kind === "cost" ? a < b : a > b);
 
 const summary = {
   id: "summary",
-  title: ["Every package at a glance", "全パッケージのまとめ"],
+  title: ["Summary of all packages", "全パッケージのまとめ"],
   note: [
-    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Accuracy is in percent, averaged over three public texts marked by hand: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). Whole sentences are Tatoeba's unseen ones; kuromoji reads them through kuroshiro, and lindera and sudachi by joining the readings of their words. — means the package gives no such thing, or was not measured. Intl.Segmenter is part of the browser, so it downloads nothing.",
+    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download.",
     "★は列の中でいちばん良い値、▾はKirimojiより良いパッケージがある値です。正確さは、人が手で印を付けた三つの公開の文章GSD（ウェブ）、PUD（ニュースとWikipedia）、KNBC（ブログ）の平均（％）です。文全体はTatoebaの未使用の文で、kuromojiはkuroshiroを通し、linderaとsudachiは語の読みをつなげて読みます。—はその機能がないか、測っていないことを示します。Intl.Segmenterはブラウザの一部なので、ダウンロードはありません。",
   ],
   heads: [["Package", "パッケージ"], ...measures.map((measure) => measure.head)],
@@ -350,15 +354,15 @@ const ranking = {
   id: "ranking",
   title: ["Overall ranking", "総合順位"],
   note: [
-    "Only the packages that give readings are ranked. In each column of the summary, a package gets 1 for the best figure and less the further it is behind: for accuracy, the best one's share of mistakes divided by its own; for speed, its speed divided by the best; for first result and download, the best divided by its own. The score is the geometric mean of those, with weights: word borders 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first result 1. The weights are a judgement, so two more columns show how much depends on it: how often each package comes first when the weights are drawn at random (10,000 draws), and its place if accuracy is scored as figure divided by best figure, which lets download and speed count for far more.",
+    "Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split and download, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first split 1. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.",
     "順位を付けるのは、読みを出すパッケージだけです。まとめの表の各列で、いちばん良い値を1とし、差が大きいほど小さくします。正確さは「最良の誤りの割合÷自分の誤りの割合」、速さは「自分の速さ÷最速」、最初の結果とダウンロードは「最良÷自分」です。得点はその加重幾何平均で、重みは語の区切り3、読み3、文全体2、辞書の形2、ダウンロード2、長い文章1、最初の結果1です。重みは判断で決めたものなので、どれだけ左右されるかを二つの列で示します。重みを無作為に選んだ1万回で一位になった割合と、正確さを「値÷最良の値」で点にした場合の順位（ダウンロードと速さの影響がずっと大きくなります）です。",
   ],
   heads: [
     ["Place", "順位"],
     ["Package", "パッケージ"],
     ["Score", "得点"],
-    ["First with random weights, %", "無作為の重みで一位（％）"],
-    ["Place, simple ratios", "単純な比の順位"],
+    ["First under random weights, %", "無作為の重みで一位（％）"],
+    ["Place, second scoring", "単純な比の順位"],
   ],
   sortedBy: 0,
   rows: order(weights, false).map((key, i) => ({
@@ -405,9 +409,9 @@ function behind() {
     ["knbc", "KNBC"],
   ];
   for (const [corpus, shown] of corpora) {
-    add([`Word borders, ${shown} (%)`, `語の区切り ${shown}（％）`], column(corpus, "words"));
+    add([`Word segmentation, ${shown} (%)`, `語の区切り ${shown}（％）`], column(corpus, "words"));
     add(
-      [`Word borders, digits joined, ${shown} (%)`, `語の区切り（数字まとめ）${shown}（％）`],
+      [`Word segmentation, numbers joined, ${shown} (%)`, `語の区切り（数字まとめ）${shown}（％）`],
       column(corpus, "joined"),
     );
     add([`Readings, ${shown} (%)`, `読み ${shown}（％）`], column(corpus, "reading"));
@@ -417,12 +421,12 @@ function behind() {
   }
   const times = (measure) => Object.fromEntries(Object.entries(figures.speed).map(([key, one]) => [key, one[measure]]));
   add(
-    ["Whole sentences, unseen (%)", "文全体（未使用の文、％）"],
+    ["Whole sentences, test set (%)", "文全体（未使用の文、％）"],
     Object.fromEntries(compared.map((key) => [key, wholeOf(key)])),
   );
   add(["Speed, long text (characters/s)", "速さ・長い文章（字/秒）"], times("longCharsPerSecond"));
   add(["Speed, short messages (characters/s)", "速さ・短い文（字/秒）"], times("shortCharsPerSecond"));
-  add(["First result (ms, lower is better)", "最初の結果（ミリ秒、小さいほうが良い）"], times("firstResultMs"), true);
+  add(["First split (ms, lower is better)", "最初の結果（ミリ秒、小さいほうが良い）"], times("firstResultMs"), true);
   add(["Download (bytes, lower is better)", "ダウンロード（バイト、小さいほうが良い）"], figures.sizes, true);
   return rows;
 }
@@ -431,7 +435,7 @@ const ahead = {
   id: "ahead",
   title: ["Where others are better", "ほかのパッケージが上の項目"],
   note: [
-    `One row for every measure on these pages where another package does better than the ${mb} model, found from the figures: the best such package, and how many are ahead. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand.`,
+    `Every measure where another package does better than the ${mb} model, picked automatically from the results: the best such package and how many are ahead. The measures are defined under the tables below. A difference of a few tenths of a point on test sets this size is too small to show that either package is better. GSD is web pages, PUD news and Wikipedia, KNBC blogs.`,
     `このページの測定のうち、ほかのパッケージが${mb}のモデルより良い項目を、一項目一行で並べています。いちばん良いパッケージと、上にあるパッケージの数です。数字から自動で選んでいます。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、人が手で印を付けています。`,
   ],
   heads: [

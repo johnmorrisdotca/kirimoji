@@ -511,5 +511,19 @@
    "東": 4672,
    "京都": 5312
   }
+ },
+ "tests": {
+  "gsd-test": {
+   "sentences": 543,
+   "words": 13034
+  },
+  "pud": {
+   "sentences": 1000,
+   "words": 28788
+  },
+  "knbc": {
+   "sentences": 4186,
+   "words": 66922
+  }
  }
 }
