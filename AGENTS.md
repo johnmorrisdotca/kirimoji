@@ -7,7 +7,7 @@
 | Board | `modules` |
 | Title prefix and `--area` | `kirimoji` |
 | Ports | 9425 to 9449 |
-| Checks | `pnpm run build`, `pnpm test`, `pnpm run lint` |
+| Checks | `pnpm run data`, `pnpm run model` once, then `pnpm check`, `pnpm docs:check`, `pnpm test:usage`; `pnpm dev` serves the demo on 9425 |
 
 ## Rules
 

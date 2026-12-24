@@ -3,6 +3,56 @@
   "version": "0.0.0",
   "private": true,
   "description": "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small, fast, zero dependencies.",
+  "keywords": [
+    "japanese",
+    "nihongo",
+    "tokenizer",
+    "word-segmentation",
+    "segmentation",
+    "morphological-analysis",
+    "morphological-analyzer",
+    "word-splitter",
+    "wakachigaki",
+    "furigana",
+    "ruby",
+    "reading",
+    "kana",
+    "hiragana",
+    "katakana",
+    "romaji",
+    "hepburn",
+    "kanji-reading",
+    "dictionary-form",
+    "lemmatization",
+    "part-of-speech",
+    "unidic",
+    "viterbi",
+    "kuromoji-alternative",
+    "browser",
+    "typescript",
+    "esm",
+    "zero-dependencies",
+    "japanese-text",
+    "nlp",
+    "日本語",
+    "形態素解析",
+    "分かち書き",
+    "ふりがな",
+    "読み仮名",
+    "ローマ字",
+    "単語分割",
+    "品詞",
+    "辞書",
+    "漢字"
+  ],
+  "homepage": "https://johnmorrisdotca.github.io/kirimoji/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnmorrisdotca/kirimoji.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johnmorrisdotca/kirimoji/issues"
+  },
   "license": "MIT",
   "author": "John Morris",
   "type": "module",
@@ -16,7 +66,8 @@
     "./models/*": {
       "types": "./dist/models/*.d.ts",
       "default": "./dist/models/*.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "engines": {
     "node": ">=22"
@@ -31,7 +82,11 @@
     "site": "pnpm build && node scripts/wrap-model.mjs && node scripts/site.mjs && kazoku-family-css site",
     "docs:site": "pnpm build && kazoku-docs-site build",
     "docs:check": "pnpm build && kazoku-docs-site check",
-    "dev": "pnpm site && pnpm docs:site && node scripts/dev.mjs"
+    "dev": "pnpm site && pnpm docs:site && node scripts/dev.mjs",
+    "test:usage": "pnpm build && node scripts/wrap-model.mjs && node scripts/check-usage.mjs",
+    "check:standard": "node scripts/check-standard.mjs",
+    "check:pages": "node scripts/tables.mjs --check && node scripts/charts.mjs --check",
+    "check": "pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm check:pages && pnpm check:standard"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
@@ -49,7 +104,23 @@
   },
   "files": [
     "dist",
-    "NOTICE.md"
+    "NOTICE.md",
+    "CHANGELOG.md"
   ],
-  "packageManager": "pnpm@10.34.10"
+  "packageManager": "pnpm@10.34.10",
+  "publishConfig": {
+    "access": "public"
+  },
+  "family": {
+    "notApplicable": {
+      "embed": "no element or page part: rubyHtml writes plain ruby HTML that any page holds",
+      "embed-panel": "no embed page, so there is no code for one to copy",
+      "iframe": "no embed page to frame",
+      "react": "no component: the functions return strings and plain arrays that any framework shows",
+      "vue": "no component: the functions return strings and plain arrays that any framework shows",
+      "svelte": "no component: the functions return strings and plain arrays that any framework shows",
+      "angular": "no component: the functions return strings and plain arrays that any framework shows",
+      "family-files": "the shared styles, parts and docs site come from kazoku-ui, but its family list does not hold this package yet"
+    }
+  }
 }

@@ -52,22 +52,25 @@
             <button type="button" data-view="furigana" aria-pressed="false" data-say="furigana">Furigana</button>
             <button type="button" data-view="readings" aria-pressed="false" data-say="readings">Readings</button>
           </fieldset>
-          <div id="result" class="result" tabindex="0" role="region" aria-live="polite" data-say-label="result" aria-label="Result"></div>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
+          <section id="result" class="result" tabindex="0" aria-live="polite" data-say-label="result" aria-label="Result"></section>
         </div>
       </div>
     </section>
 
     <section class="fam-panel" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <p data-say="howIntro"></p>
-      <div id="lattice" class="lattice" tabindex="0" role="region" data-say-label="lattice" aria-label="Dictionary words"></div>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
+      <section id="lattice" class="lattice" tabindex="0" data-say-label="lattice" aria-label="Dictionary words"></section>
       <p data-say="howAfter"></p>
     </section>
 
     <section class="fam-panel" id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
       <fieldset class="fam-seg" id="tables" data-say-label="compare" aria-label="Compare"></fieldset>
-      <h2 id="table-title"></h2>
+      <h2 id="table-title">Comparison</h2>
       <p id="table-note"></p>
-      <div id="table" class="table" tabindex="0" role="region" aria-labelledby="table-title"></div>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
+      <section id="table" class="table" tabindex="0" aria-labelledby="table-title"></section>
     </section>
   </div>
 
