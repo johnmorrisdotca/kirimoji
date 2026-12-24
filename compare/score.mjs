@@ -1,0 +1,70 @@
+import { longVowels, toKatakana } from "../scripts/reading.mjs";
+
+const kanji = /[一-鿿㐀-䶿々]/u;
+const katakana = /^[ァ-ヺー]+$/u;
+const wide = (s) => s.normalize("NFKC");
+const sound = (s) => longVowels(toKatakana(s ?? ""));
+
+/**
+ * Words as spans of the squeezed text. A system gives surfaces in order (start and end are used when it has them);
+ * each surface is found again in the text, so a system that drops white space or marks still lines up.
+ */
+export function spans(text, tokens) {
+  const out = [];
+  let at = 0;
+  for (const token of tokens) {
+    const surface = token.surface.replace(/\s+/gu, "");
+    if (!surface) continue;
+    const start = text.indexOf(surface, at);
+    if (start < 0) continue;
+    at = start + surface.length;
+    out.push({ ...token, start, end: at });
+  }
+  return out;
+}
+
+export function scorer(isUnknown) {
+  const sum = {};
+  const count = (name, hit) => {
+    sum[name] ??= [0, 0];
+    sum[name][0] += hit ? 1 : 0;
+    sum[name][1]++;
+  };
+  return {
+    add(sentence, tokens) {
+      const found = spans(sentence.text, tokens);
+      const mine = new Map(found.map((t) => [`${t.start} ${t.end}`, t]));
+      const gold = new Set(sentence.words.map((w) => `${w.start} ${w.end}`));
+      for (const t of found) count("precision", gold.has(`${t.start} ${t.end}`));
+      const cuts = new Set(found.map((t) => t.end));
+      const goldCuts = new Set(sentence.words.map((w) => w.end));
+      for (const c of goldCuts) if (c < sentence.text.length) count("cutRecall", cuts.has(c));
+      for (const c of cuts) if (c < sentence.text.length) count("cutPrecision", goldCuts.has(c));
+      let previous;
+      for (const word of sentence.words) {
+        const same = mine.get(`${word.start} ${word.end}`);
+        count("recall", !!same);
+        if (word.upos === "PROPN" || /固有名詞|人名|地名|組織名/u.test(word.xpos ?? "")) count("names", !!same);
+        if (katakana.test(word.surface) && word.surface.length > 1) count("katakana", !!same);
+        if (previous && /^[0-9０-９〇一二三四五六七八九十百千万億]+$/u.test(previous.surface)) count("counters", !!same);
+        if (isUnknown(word.surface)) count("unknown", !!same);
+        if (kanji.test(word.surface) && word.reading) {
+          count("reading", !!same && sound(same.reading) === sound(word.reading));
+          if (same) count("readingWhenCut", sound(same.reading) === sound(word.reading));
+        }
+        if (/^(動詞|形容詞|助動詞)/u.test(word.xpos ?? "") && word.base) {
+          count("base", !!same && wide(same.base ?? "") === wide(word.base));
+        }
+        previous = word;
+      }
+    },
+    result() {
+      const rate = (name) => (sum[name] ? sum[name][0] / sum[name][1] : undefined);
+      const f = (p, r) => (p + r ? (2 * p * r) / (p + r) : 0);
+      const out = { f1: f(rate("precision"), rate("recall")), cutF1: f(rate("cutPrecision"), rate("cutRecall")) };
+      for (const name of Object.keys(sum)) out[name] = rate(name);
+      out.counts = Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v[1]]));
+      return out;
+    },
+  };
+}

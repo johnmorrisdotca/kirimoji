@@ -1,0 +1,25 @@
+{
+  "name": "@johnmorrisdotca/viterbite",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Splits Japanese text into words with readings and dictionary forms.",
+  "license": "MIT",
+  "author": "John Morris",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "data": "sh scripts/fetch-data.sh",
+    "model": "node --max-old-space-size=8000 scripts/build-model.mjs xs:8000:96 s:45000:256 m:160000:512 l:800000:1024",
+    "test": "vitest run",
+    "lint": "biome lint --error-on-warnings ."
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0",
+    "vitest": "5.1.2",
+    "@biomejs/biome": "2.6.10"
+  }
+}

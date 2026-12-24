@@ -1,0 +1,222 @@
+import type { Model, UnknownWord } from "./model.js";
+import { normalize } from "./normalize.js";
+
+/** One word of a text. `text.slice(start, end)` is `surface`. */
+export interface Word {
+  surface: string;
+  /** Offsets into the text given, in UTF-16 units, as `String.prototype.slice` counts. */
+  start: number;
+  end: number;
+  /** How the word is read, in katakana; empty when the dictionary does not have the word. */
+  reading: string;
+  /** The dictionary form: 行っ gives 行く. The surface when the word is not in the dictionary. */
+  base: string;
+  /** The part of speech, as UniDic names it: 名詞-普通名詞. */
+  pos: string;
+  /** False when the word is a guess from the kind of its characters. */
+  known: boolean;
+}
+
+// How a run of one kind of character may make a word the dictionary does not have.
+interface Kind {
+  name: string;
+  /** Look for guesses even where the dictionary has a word. */
+  always: boolean;
+  /** Offer the whole run as one word. */
+  run: boolean;
+  /** Offer words of one up to this many characters. */
+  upTo: number;
+}
+
+const kinds: Record<string, Kind> = {
+  SPACE: { name: "SPACE", always: false, run: true, upTo: 0 },
+  KANJI: { name: "KANJI", always: false, run: false, upTo: 2 },
+  HIRAGANA: { name: "HIRAGANA", always: false, run: true, upTo: 2 },
+  KATAKANA: { name: "KATAKANA", always: true, run: true, upTo: 2 },
+  NUMERIC: { name: "NUMERIC", always: true, run: true, upTo: 0 },
+  ALPHA: { name: "ALPHA", always: true, run: true, upTo: 0 },
+  SYMBOL: { name: "SYMBOL", always: true, run: true, upTo: 0 },
+  DEFAULT: { name: "DEFAULT", always: false, run: true, upTo: 0 },
+};
+
+function kindOf(code: number): Kind {
+  if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0x3000) return kinds.SPACE as Kind;
+  if (code >= 0x3041 && code <= 0x309f) return kinds.HIRAGANA as Kind;
+  if ((code >= 0x30a1 && code <= 0x30ff && code !== 0x30fb) || code === 0x31f0) return kinds.KATAKANA as Kind;
+  if ((code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3400 && code <= 0x4dbf) || code === 0x3005) {
+    return kinds.KANJI as Kind;
+  }
+  if (code >= 0xf900 && code <= 0xfaff) return kinds.KANJI as Kind;
+  if (code >= 0xff10 && code <= 0xff19) return kinds.NUMERIC as Kind;
+  if ((code >= 0xff21 && code <= 0xff3a) || (code >= 0xff41 && code <= 0xff5a)) return kinds.ALPHA as Kind;
+  if (code >= 0xd800 && code <= 0xdfff) return kinds.DEFAULT as Kind;
+  return kinds.SYMBOL as Kind;
+}
+
+/**
+ * Splits Japanese text into words, with the reading and the dictionary form of each.
+ *
+ * Every way of cutting the text into words of the dictionary (and guesses for what it lacks) has a cost: that of each
+ * word and of each pair of neighbours. The cheapest is found by the method of Viterbi (1967). White space is between
+ * words and is not returned.
+ *
+ * @example
+ * ```ts
+ * split(model, "東京に行った").map((word) => word.surface); // ["東京", "に", "行っ", "た"]
+ * ```
+ */
+export function split(model: Model, input: string): Word[] {
+  const { text, at } = normalize(input);
+  const length = text.length;
+  const { costs, nextCount, trie } = model;
+
+  // One array for each field of the lattice: a node is a word over [from, to) with the cheapest way to reach it.
+  const from: number[] = [0];
+  const to: number[] = [0];
+  const row: number[] = [-1];
+  const guess: (UnknownWord | undefined)[] = [undefined];
+  const previousClass: number[] = [0];
+  const total: number[] = [0];
+  const back: number[] = [-1];
+  // The nodes that end at each offset, as linked lists.
+  const ends = new Int32Array(length + 1).fill(-1);
+  const sameEnd: number[] = [-1];
+  ends[0] = 0;
+  let boundary = 0;
+  // A model without rules for a kind of character still gives a word for it.
+  const anyGuess = [...model.unknown.values()][0] ?? [];
+
+  const add = (
+    start: number,
+    end: number,
+    word: number,
+    unknown: UnknownWord | undefined,
+    previous: number,
+    next: number,
+    cost: number,
+  ): void => {
+    let best = Number.POSITIVE_INFINITY;
+    let bestNode = -1;
+    for (let node = ends[boundary] as number; node >= 0; node = sameEnd[node] as number) {
+      const reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
+      // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
+      if (reached < best || (reached === best && node < bestNode)) {
+        best = reached;
+        bestNode = node;
+      }
+    }
+    const node = from.length;
+    from.push(start);
+    to.push(end);
+    row.push(word);
+    guess.push(unknown);
+    previousClass.push(previous);
+    total.push(best + cost);
+    back.push(bestNode);
+    sameEnd.push(ends[end] as number);
+    ends[end] = node;
+  };
+
+  for (let position = 0; position < length; position++) {
+    // Nothing ends here: no word starts here either.
+    if (position > 0 && (ends[position] as number) < 0) continue;
+    const code = text.charCodeAt(position);
+    const kind = kindOf(code);
+    // White space is stepped over: the word after it connects to the word before it.
+    if (kind.name === "SPACE") {
+      let end = position + 1;
+      while (end < length && kindOf(text.charCodeAt(end)).name === "SPACE") end++;
+      ends[end] = ends[position] as number;
+      position = end - 1;
+      continue;
+    }
+    boundary = position;
+
+    let found = false;
+    let node = trie.start[code] as number;
+    for (let end = position + 1; node !== 0; end++) {
+      const first = trie.firstWord[node] as number;
+      for (let i = 0; i < (trie.wordCount[node] as number); i++) {
+        const word = first + i;
+        found = true;
+        add(
+          position,
+          end,
+          word,
+          undefined,
+          model.previous[word] as number,
+          model.next[word] as number,
+          model.cost[word] as number,
+        );
+      }
+      if (end >= length) break;
+      const wanted = text.charCodeAt(end);
+      let low = trie.firstChild[node] as number;
+      let high = low + (trie.childCount[node] as number) - 1;
+      node = 0;
+      while (low <= high) {
+        const middle = (low + high) >> 1;
+        const here = trie.code[middle] as number;
+        if (here === wanted) {
+          node = middle;
+          break;
+        }
+        if (here < wanted) low = middle + 1;
+        else high = middle - 1;
+      }
+    }
+
+    if (found && !kind.always) continue;
+    // A surrogate pair is one character.
+    const step = code >= 0xd800 && code <= 0xdbff && position + 1 < length ? 2 : 1;
+    let runEnd = position + step;
+    while (runEnd < length && runEnd - position < 64 && step === 1 && kindOf(text.charCodeAt(runEnd)) === kind) runEnd++;
+    const guesses = model.unknown.get(kind.name) ?? model.unknown.get("DEFAULT") ?? anyGuess;
+    for (const unknown of guesses) {
+      if (kind.run) add(position, runEnd, -1, unknown, unknown.previous, unknown.next, unknown.cost);
+      for (let size = step; size <= Math.max(kind.upTo, step) && position + size <= runEnd; size++) {
+        if (kind.run && position + size === runEnd) continue;
+        if (!kind.run || kind.upTo > 0) {
+          add(position, position + size, -1, unknown, unknown.previous, unknown.next, unknown.cost);
+        }
+      }
+    }
+  }
+
+  // The end of the text is class 0.
+  let last = -1;
+  let best = Number.POSITIVE_INFINITY;
+  for (let node = ends[length] as number; node >= 0; node = sameEnd[node] as number) {
+    const reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount] as number);
+    if (reached < best || (reached === best && node < last)) {
+      best = reached;
+      last = node;
+    }
+  }
+
+  const words: Word[] = [];
+  for (let node = last; node > 0; node = back[node] as number) {
+    const start = at[from[node] as number] as number;
+    const end = at[to[node] as number] as number;
+    const surface = input.slice(start, end);
+    const word = row[node] as number;
+    if (word < 0) {
+      const pos = model.pos[(guess[node] as UnknownWord).kind] as string;
+      const kana = /^[ぁ-ゖァ-ヺー]+$/.test(surface);
+      const reading = kana ? surface.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)) : "";
+      words.push({ surface, start, end, reading, base: surface, pos, known: false });
+    } else {
+      const written = text.slice(from[node] as number, to[node] as number);
+      words.push({
+        surface,
+        start,
+        end,
+        reading: model.reading(word, written),
+        base: model.base(word, written),
+        pos: model.pos[model.kind[word] as number] as string,
+        known: true,
+      });
+    }
+  }
+  return words.reverse();
+}

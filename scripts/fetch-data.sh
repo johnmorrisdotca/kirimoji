@@ -1,0 +1,13 @@
+#!/bin/sh
+# Downloads the dictionary source and the checked corpora into data/ (not committed).
+set -e
+cd "$(dirname "$0")/.."
+mkdir -p data/unidic data/gsd data/pud data/knbc
+curl -sfL -o data/unidic.zip https://clrd.ninjal.ac.jp/unidic_archive/cwj/2.1.2/unidic-mecab-2.1.2_src.zip
+unzip -o -q -j data/unidic.zip -d data/unidic
+for part in dev test; do
+  curl -sfL -o data/gsd/$part.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-GSD/master/ja_gsd-ud-$part.conllu
+done
+curl -sfL -o data/pud/test.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-PUD/master/ja_pud-ud-test.conllu
+curl -sfL -o data/knbc.tar.bz2 https://nlp.ist.i.kyoto-u.ac.jp/kuntt/KNBC_v1.0_090925_utf8.tar.bz2
+tar xjf data/knbc.tar.bz2 -C data/knbc --strip-components=1

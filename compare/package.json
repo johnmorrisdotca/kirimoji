@@ -1,0 +1,14 @@
+{
+  "name": "viterbite-compare",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@sglkc/kuromoji": "^1.1.0",
+    "budoux": "^0.11.0",
+    "kuromoji": "^0.1.2",
+    "lindera": "^7.4.3",
+    "lindera-wasm": "^7.4.3",
+    "mecab-wasm": "^1.0.3",
+    "tiny-segmenter": "^0.2.0"
+  }
+}

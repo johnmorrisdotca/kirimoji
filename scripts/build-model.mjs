@@ -1,0 +1,176 @@
+// Makes a model from the UniDic 2.1.2 source: a chosen number of words, and the connection costs between
+// classes of words in place of the costs between every pair of context ids.
+// usage: node --max-old-space-size=8000 scripts/build-model.mjs <name>:<words>:<classes> ...
+import { createReadStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { brotliCompressSync, gzipSync } from "node:zlib";
+import { pack } from "./pack.mjs";
+import { readingOf } from "./reading.mjs";
+
+const source = "data/unidic";
+const targets = process.argv.slice(2).map((arg) => {
+  const [name, words, classes] = arg.split(":");
+  return { name, words: Number(words), classes: Number(classes) };
+});
+
+const fields = (line) => {
+  if (!line.includes('"')) return line.split(",");
+  return line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((part) => part.replace(/,$/, "").replace(/^"|"$/g, ""));
+};
+
+const entries = [];
+for (const line of readFileSync(`${source}/lex.csv`, "utf8").split("\n")) {
+  if (!line) continue;
+  const f = fields(line);
+  const [surface, left, , cost, pos1, pos2] = f;
+  const lForm = f[10];
+  const pron = f[13];
+  const base = f[14];
+  entries.push({
+    surface,
+    id: Number(left),
+    cost: Number(cost),
+    pos: pos2 === "*" ? pos1 : `${pos1}-${pos2}`,
+    reading: readingOf(surface, lForm, pron),
+    base: base && base !== "*" ? base : surface,
+  });
+}
+const unknown = readFileSync(`${source}/unk.def`, "utf8")
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => {
+    const [category, left, , cost, pos1, pos2] = line.split(",");
+    return { category, id: Number(left), cost: Number(cost), pos: pos2 === "*" ? pos1 : `${pos1}-${pos2}` };
+  });
+
+let ids = 0;
+let matrix;
+for await (const line of createInterface({ input: createReadStream(`${source}/matrix.def`) })) {
+  const a = line.indexOf(" ");
+  const b = line.indexOf(" ", a + 1);
+  if (b < 0) {
+    ids = Number(line.slice(0, a));
+    matrix = new Int16Array(ids * ids);
+    continue;
+  }
+  // matrix[previous * ids + next]
+  matrix[Number(line.slice(0, a)) * ids + Number(line.slice(a + 1, b))] = Number(line.slice(b + 1));
+}
+
+// How much each context id is used: cheap words are common words.
+const weight = new Float64Array(ids).fill(1e-4);
+for (const entry of entries) weight[entry.id] += Math.exp(-entry.cost / 1500);
+weight[0] = Math.max(...weight);
+const order = [...weight.keys()].sort((a, b) => weight[b] - weight[a] || a - b);
+
+// Weighted k-means of the rows (as the word before) or the columns (as the word after) of the matrix.
+function cluster(count, asPrevious) {
+  const probes = order.slice(0, 500);
+  const probeWeight = probes.map((p) => Math.sqrt(weight[p]));
+  const total = probeWeight.reduce((a, b) => a + b, 0);
+  const vector = (id) => {
+    const out = new Float32Array(probes.length);
+    for (let i = 0; i < probes.length; i++) {
+      const cost = asPrevious ? matrix[id * ids + probes[i]] : matrix[probes[i] * ids + id];
+      out[i] = cost * Math.sqrt(probeWeight[i] / total);
+    }
+    return out;
+  };
+  const vectors = Array.from({ length: ids }, (_, id) => vector(id));
+  const k = Math.min(count, ids);
+  // Id 0, the start and end of a text, always has a class of its own.
+  let centres = order.filter((id) => id !== 0).slice(0, k - 1).map((id) => vectors[id].slice());
+  const of = new Int32Array(ids);
+  for (let round = 0; round < 6; round++) {
+    for (let id = 1; id < ids; id++) {
+      const v = vectors[id];
+      let best = 0;
+      let bestDistance = Infinity;
+      for (let c = 0; c < centres.length; c++) {
+        const centre = centres[c];
+        let distance = 0;
+        for (let i = 0; i < v.length && distance < bestDistance; i++) distance += (v[i] - centre[i]) ** 2;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = c;
+        }
+      }
+      of[id] = best + 1;
+    }
+    const sums = centres.map(() => new Float64Array(probes.length));
+    const mass = new Float64Array(centres.length);
+    for (let id = 1; id < ids; id++) {
+      const c = of[id] - 1;
+      mass[c] += weight[id];
+      for (let i = 0; i < probes.length; i++) sums[c][i] += weight[id] * vectors[id][i];
+    }
+    centres = centres.map((old, c) => (mass[c] ? Float32Array.from(sums[c], (s) => s / mass[c]) : old));
+  }
+  return { of, k };
+}
+
+function classMatrix(previous, next) {
+  const sum = new Float64Array(previous.k * next.k);
+  const mass = new Float64Array(previous.k * next.k);
+  for (let p = 0; p < ids; p++) {
+    const row = previous.of[p] * next.k;
+    for (let n = 0; n < ids; n++) {
+      const w = weight[p] * weight[n];
+      sum[row + next.of[n]] += w * matrix[p * ids + n];
+      mass[row + next.of[n]] += w;
+    }
+  }
+  return Int16Array.from(sum, (s, i) => Math.round(s / (mass[i] || 1)));
+}
+
+// The words kept are those likeliest to be seen: their own cost, and what it usually costs to come to them.
+const reach = new Float64Array(ids);
+const probes = order.slice(0, 40);
+const probeTotal = probes.reduce((a, p) => a + weight[p], 0);
+for (let n = 0; n < ids; n++) reach[n] = probes.reduce((a, p) => a + weight[p] * matrix[p * ids + n], 0) / probeTotal;
+const ranked = entries
+  .map((entry) => {
+    const length = [...entry.surface].length;
+    // Particles, endings, marks and single characters are few and are in nearly every sentence.
+    const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
+    return { entry, rank: entry.cost + 0.5 * reach[entry.id] - (closed ? 20000 : 0) };
+  })
+  .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
+
+mkdirSync("models", { recursive: true });
+const made = new Map();
+for (const target of targets) {
+  if (!made.has(target.classes)) {
+    const previous = cluster(target.classes, true);
+    const next = cluster(target.classes, false);
+    made.set(target.classes, { previous, next, costs: classMatrix(previous, next) });
+  }
+  const { previous, next, costs } = made.get(target.classes);
+  const seen = new Set();
+  const words = [];
+  for (const { entry } of ranked) {
+    if (words.length >= target.words) break;
+    const word = {
+      surface: entry.surface,
+      next: next.of[entry.id],
+      previous: previous.of[entry.id],
+      cost: entry.cost,
+      pos: entry.pos,
+      reading: entry.reading,
+      base: entry.base,
+    };
+    // Two rows that the classes can no longer tell apart: the cheaper one, which comes first, stands for both.
+    const key = `${word.surface}\t${word.next}\t${word.previous}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push(word);
+  }
+  const unk = unknown.map((u) => ({ ...u, next: next.of[u.id], previous: previous.of[u.id] }));
+  const bytes = pack({ words, unknown: unk, costs, previousCount: previous.k, nextCount: next.k });
+  writeFileSync(`models/${target.name}.bin`, bytes);
+  const gz = gzipSync(bytes, { level: 9 });
+  writeFileSync(`models/${target.name}.bin.gz`, gz);
+  console.log(
+    `${target.name}: ${words.length} words, ${previous.k} classes, ${bytes.length} bytes, ${gz.length} gzip, ${brotliCompressSync(bytes).length} brotli`,
+  );
+}
