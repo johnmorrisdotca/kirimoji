@@ -49,4 +49,4 @@ export const nouns = (model: Model, text: string): Word[] =>
 
 ## 古いブラウザー
 
-コードには、Chrome・Edge 93、Firefox 92、Safari 15.4、Node 22以上が必要です。`openModel` は `DecompressionStream` でモデルを展開します。これはFirefoxでは113から、Safariでは16.4から使えます。それより古いときは、展開したモデルを `openModel` に渡します。
+このコードを動かすには、Chrome・Edge 93、Firefox 92、Safari 15.4、Node 22か、それより新しいバージョンが必要です。`openModel` は `DecompressionStream` でモデルを展開します。この機能は、Firefoxでは113から、Safariでは16.4から使えます。それより古い場合は、展開済みのモデルを `openModel` に渡してください。

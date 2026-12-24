@@ -223,12 +223,12 @@ const memory = {
   title: ["Memory use", "メモリの使用量"],
   note: [
     "What each package adds to a process by loading and splitting 100,000 characters, in MB (Node 26 on Linux, arm64, in Docker; the middle of 3 runs by total); sudachi was given only 5,000. Private memory belongs to the process alone. File pages are parts of files read from disk, such as a dictionary; the system can drop them, and several processes can share them.",
-    "パッケージを読み込んで10万文字を分けたときに、プロセスが増やすメモリ（MB）です（Docker上のLinux arm64のNode 26、合計が中央の回の値、3回）。sudachiは5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などディスクから読んだファイルの部分で、システムが手放すことができ、複数のプロセスで共有できます。",
+    "パッケージを読み込んで10万文字を分けたときに、プロセスで増えるメモリ（MB）です。Docker上のLinux（arm64）でNode 26を使って3回測り、合計が真ん中だった回の値を載せています。sudachiは5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などのファイルをディスクから読み込んだ部分です。システムが必要に応じて解放でき、複数のプロセスで共有できます。",
   ],
   heads: [
     ["Package", "パッケージ"],
     ["Total", "合計"],
-    ["Private", "専有"],
+    ["Private", "専有メモリ"],
     ["File pages", "ファイルのページ"],
   ],
   rows: [...packages.slice(0, 4), "@sglkc/kuromoji", ...packages.slice(4)]
@@ -325,7 +325,7 @@ const summary = {
   title: ["Summary of all packages", "全パッケージのまとめ"],
   note: [
     "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is what a package adds to a process by loading and splitting 100,000 characters, private memory and file pages together (Node 26 on Linux, arm64, in Docker; the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. Private memory belongs to the process alone. File pages are parts of files read from disk, such as a dictionary; the system can drop them, and several processes can share them.",
-    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときにプロセスが増やすメモリで、専有メモリとファイルのページの合計です（Docker上のLinux arm64のNode 26、3回の中央の値）。sudachiは10万文字が現実的な時間で終わらないので、5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などディスクから読んだファイルの部分で、システムが手放すことができ、複数のプロセスで共有できます。`,
+    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときに、プロセスで増えるメモリです。専有メモリとファイルのページを合わせた値です（Docker上のLinux（arm64）でNode 26を使い、3回測った真ん中の値）。sudachiは10万文字だと現実的な時間で終わらないので、5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などのファイルをディスクから読み込んだ部分です。システムが必要に応じて解放でき、複数のプロセスで共有できます。`,
   ],
   heads: [["Package", "パッケージ"], ...measures.map((measure) => measure.head)],
   rows: compared.map((key) =>
@@ -405,7 +405,7 @@ const ranking = {
   title: ["Overall ranking", "総合順位"],
   note: [
     `Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. If only private memory is counted, ${own.first} comes first by the main score (${own.score}; ${own.second} ${own.next}), ${own.often} comes first under the most random weights (${own.share}%), and ${own.plain} is first under the second scoring. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.`,
-    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリは専有メモリとファイルのページの合計です。辞書の読み込み方にかかわらず、パッケージがコンピューターに使わせるメモリの全部だからです。ダウンロードと同じ決め方と重みで採点します。専有メモリだけを数えると、基本の採点では${own.first}が1位（${own.score}、${own.second}は${own.next}）、ランダムな重みでは${own.often}が最も多く1位になり（${own.share}％）、別の採点では${own.plain}が1位です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
+    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリは、専有メモリとファイルのページの合計です。辞書の読み込み方がどうであっても、パッケージのためにコンピューターが使うメモリは、この合計だからです。採点のしかたと重みは、ダウンロードと同じです。専有メモリだけを数えた場合、基本の採点では${own.first}が1位です（${own.score}。${own.second}は${own.next}）。ランダムな重みでは、${own.often}が1位になる割合がいちばん高くなります（${own.share}％）。別の採点では、${own.plain}が1位です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
   ],
   heads: [
     ["Place", "順位"],
@@ -536,7 +536,7 @@ export const tables = [summary, ranking, ahead, borders, readings, sentences, da
 
 // The row labels that are English words.
 const japanese = {
-  "sudachi (mode C)": "sudachi（Cモード）",
+  "sudachi (mode C)": "sudachi（モードC）",
   "ruby HTML": "ルビのHTML",
   hiragana: "ひらがな",
   romaji: "ローマ字",

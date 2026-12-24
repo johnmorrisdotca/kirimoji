@@ -2,12 +2,12 @@
 
 ## Unreleased
 
-- Word segmentation with readings, dictionary forms, parts of speech and offsets. / 単語に区切り、読み、辞書形、品詞、位置を返します。
-- Furigana, and readings in hiragana, katakana and Latin letters, in one call from a model and a text. / モデルと文章を渡す一回の呼び出しで、ふりがなと、ひらがな、カタカナ、ローマ字の読みを返します。
-- Long words as an option: `units: "long"`. / `units: "long"` を指定すると、長い単語になります。
+- Word segmentation with readings, dictionary forms, parts of speech and offsets. / 文章を単語に区切り、読み、辞書形、品詞、位置を返します。
+- Furigana, and readings in hiragana, katakana and Latin letters, in one call from a model and a text. / モデルと文章を渡して一回呼び出すと、ふりがなや、ひらがな・カタカナ・ローマ字の読みが得られます。
+- Long words as an option: `units: "long"`. / `units: "long"` を指定すると、長い単語に区切ることもできます。
 - `posName`, the English name of a part of speech. / `posName` は、品詞の英語名を返します。
-- A run of Latin letters is kept as one word, whatever the dictionary holds of its pieces. / 続いたアルファベットは、辞書に一部があっても、一つの単語にします。
-- Models of 214,000, 150,000 and 30,000 words. / 単語が214,000語、150,000語、30,000語のモデルがあります。
+- A run of Latin letters is kept as one word, whatever the dictionary holds of its pieces. / 続けて書かれたアルファベットは、その一部が辞書にあっても、一つの単語にします。
+- Models of 214,000, 150,000 and 30,000 words. / 214,000語、150,000語、30,000語のモデルがあります。
 
 Also in this first release:
 
@@ -23,7 +23,7 @@ Also in this first release:
 - Errors are `KirimojiError`, with a code. / エラーはコードの付いた `KirimojiError` です。
 - The dictionary form of Latin letters keeps the width (full or half) that was typed. / アルファベットの辞書形は、入力と同じ全角・半角になります。
 - A checksum in each model file detects damage, and model builds are reproducible. / モデルファイルのチェックサムで、破損を見つけます。モデルは何度作っても同じになります。
-- Joined emoji, skin tones, flags and keycaps are one word each. / 組み合わせた絵文字、肌の色の付いた絵文字、国旗、キー型の絵文字は、それぞれ一つの単語にします。
+- Joined emoji, skin tones, flags and keycaps are one word each. / 複数を組み合わせた絵文字、肌の色を指定した絵文字、国旗、キーキャップの絵文字は、それぞれ一つの単語にします。
 - Half of a surrogate pair no longer loses text. / 壊れた文字（サロゲートペアの片方）があっても、文章が欠けないようにしました。
-- A missing model or a wrong argument raises `KirimojiError`. / モデルがないときや、引数が違うときは、`KirimojiError` にします。
+- A missing model or a wrong argument raises `KirimojiError`. / モデルがないときや、引数が正しくないときは、`KirimojiError` のエラーにします。
 - `wordsAt` reads marks typed apart as `split` does. / `wordsAt` は、分かれて入力された濁点を `split` と同じように読みます。

@@ -351,7 +351,7 @@ function speak(): void {
     .replace("{ours}", percent(unseen["kirimoji m"]))
     .replace("{theirs}", percent(unseen.kuroshiro));
   document.title =
-    language() === "ja" ? "Kirimoji 切り文字：日本語の語と読み" : "Kirimoji: Japanese words and readings";
+    language() === "ja" ? "Kirimoji 切り文字：日本語の単語と読み" : "Kirimoji: Japanese words and readings";
   $("examples").replaceChildren(
     ...EXAMPLES.map(([id, example]) => {
       const button = element("button", EXAMPLE_NAMES[language()][id]);
