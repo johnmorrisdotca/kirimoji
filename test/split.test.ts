@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pack } from "../scripts/pack.mjs";
-import { loadModel, split } from "../src/index.js";
+import { readModel, split } from "../src/index.js";
 import { normalize } from "../src/normalize.js";
 import { cheapest, type SlowWord } from "./slow.js";
 
@@ -32,7 +32,7 @@ function dictionary() {
   const costs = Int16Array.from({ length: previousCount * nextCount }, step);
   const unknown = { category: "SYMBOL", previous: 1, next: 1, cost: 8000 * 1, pos: "記号" };
   unknown.cost = 125 * 64;
-  const model = loadModel(pack({ words, unknown: [unknown], costs, previousCount, nextCount }));
+  const model = readModel(pack({ words, unknown: [unknown], costs, previousCount, nextCount }));
   return { words: words as SlowWord[], costs, nextCount, unknown, model };
 }
 

@@ -255,3 +255,25 @@ tr[data-ours] th {
   border: 2px solid var(--on);
   background: color-mix(in srgb, var(--on) 12%, transparent);
 }
+
+/* The family styles take the line off the last row's cells; its row heading goes with them. */
+tbody tr:last-child > th {
+  border-bottom: 0;
+}
+footer {
+  padding-bottom: 12px;
+}
+
+/* On a phone the tables are chosen from one list, which leaves the screen to the table. */
+.pick {
+  display: none;
+}
+@media (max-width: 599px) {
+  fieldset#tables {
+    display: none;
+  }
+  .pick {
+    display: grid;
+    gap: 4px;
+  }
+}

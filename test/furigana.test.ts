@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { furigana, rubyHtml } from "../src/furigana.js";
-import type { Word } from "../src/split.js";
+import type { Word } from "../src/word.js";
 
 /** Words as split would give them, from "surface/reading/pos/base" (the last two may be left out). */
 const words = (...list: string[]): [string, Word[]] => {

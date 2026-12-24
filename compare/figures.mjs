@@ -42,5 +42,6 @@ const figures = {
     unseen: Object.fromEntries(Object.entries(read("everyday-unseen")).map(([name, kinds]) => [name, kinds.all])),
   },
   units: read("units"),
+  models: read("models"),
 };
 writeFileSync(new URL("figures.json", import.meta.url), `${JSON.stringify(figures, null, 1)}\n`);

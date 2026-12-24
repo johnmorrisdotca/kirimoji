@@ -1,5 +1,5 @@
 import { isNumber } from "./numbers.js";
-import type { Word } from "./split.js";
+import type { Token } from "./word.js";
 
 // The dictionary's words are short units: 図書館 is 図書 and 館, 日本人 日本 and 人. A long word is what stands around a
 // noun taken with it: a prefix before and suffixes after, and the nouns of one kanji that end a compound, as 機 in 洗濯機
@@ -15,7 +15,7 @@ const closing = new Set("機器局地室場店屋車券証書料費代品員長�
 // Place endings stay apart from the name, as maps and address forms have them: 東京 都.
 const places = /^[都道府県市区町村郡駅]$/;
 
-function joins(before: Word, word: Word): boolean {
+function joins(before: Token, word: Token): boolean {
   if (before.end !== word.start || isNumber(before.surface) || isNumber(word.surface) || before.counted) return false;
   if (before.pos === "接頭辞") return !loose.has(before.surface) && /^(名詞|形状詞|動詞|形容詞|接尾辞)/.test(word.pos);
   // 体中 and 一日中 end in じゅう, which is nothing but a part of the word before.
@@ -26,7 +26,7 @@ function joins(before: Word, word: Word): boolean {
 }
 
 /** The part of speech of a joined word: what its last part makes it. */
-function posOf(first: Word, last: Word): string {
+function posOf(first: Token, last: Token): string {
   if (last.pos.startsWith("接尾辞-形状詞")) return "形状詞-一般";
   if (last.pos.startsWith("接尾辞-形容詞")) return "形容詞-一般";
   if (last.pos.startsWith("接尾辞-動詞")) return "動詞-一般";
@@ -34,9 +34,9 @@ function posOf(first: Word, last: Word): string {
   return first.pos === "接頭辞" ? last.pos : "名詞-普通名詞";
 }
 
-function join(input: string, parts: Word[]): Word {
-  const first = parts[0] as Word;
-  const last = parts[parts.length - 1] as Word;
+function join(input: string, parts: Token[]): Token {
+  const first = parts[0] as Token;
+  const last = parts[parts.length - 1] as Token;
   let reading = "";
   const offsets: number[] = [];
   for (const part of parts) {
@@ -44,7 +44,7 @@ function join(input: string, parts: Word[]): Word {
     reading += part.reading;
   }
   const surface = input.slice(first.start, last.end);
-  const word: Word = {
+  const word: Token = {
     surface,
     start: first.start,
     end: last.end,
@@ -58,12 +58,12 @@ function join(input: string, parts: Word[]): Word {
 }
 
 /** The words with prefixes and suffixes taken into the word they belong to. */
-export function joinLong(input: string, words: Word[]): Word[] {
-  const out: Word[] = [];
+export function joinLong(input: string, words: Token[]): Token[] {
+  const out: Token[] = [];
   for (let i = 0; i < words.length; i++) {
     let end = i + 1;
-    while (end < words.length && joins(words[end - 1] as Word, words[end] as Word)) end++;
-    out.push(end === i + 1 ? (words[i] as Word) : join(input, words.slice(i, end)));
+    while (end < words.length && joins(words[end - 1] as Token, words[end] as Token)) end++;
+    out.push(end === i + 1 ? (words[i] as Token) : join(input, words.slice(i, end)));
     i = end - 1;
   }
   return out;

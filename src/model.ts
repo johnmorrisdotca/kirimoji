@@ -1,7 +1,9 @@
+import { checksum } from "./checksum.js";
+import { KirimojiError } from "./error.js";
 import { katakana } from "./kana.js";
 
 /**
- * The dictionary and the connection costs, ready for `split`. Made once, by `openModel` or `loadModel`.
+ * The dictionary and the connection costs, ready for `split`. Made once, by `openModel` or `readModel`.
  *
  * @example
  * ```ts
@@ -15,6 +17,10 @@ import { katakana } from "./kana.js";
 export interface Model {
   /** How many rows the word list has. */
   readonly words: number;
+}
+
+/** What is inside a model. Nothing outside the package relies on it. */
+export interface Dictionary extends Model {
   /** `costs[previous * nextCount + next]`: the cost of one class of word after another. */
   readonly costs: Int16Array;
   readonly nextCount: number;
@@ -60,43 +66,60 @@ interface Header {
   sections: number[];
 }
 const sectionCount = 13;
+const format = 2;
 
-/** The header of a model file, after making sure the file is one, is for this version and is all there. */
+/** The header of a model file, after making sure the file is one, is for this version, is all there and is unchanged. */
 function readHeader(bytes: Uint8Array, decoder: TextDecoder) {
-  const other = "kirimoji: not a model file this version reads";
-  const cut = "kirimoji: the model file is cut short or has been added to";
-  if (bytes.length < 5 || bytes[4] !== "{".charCodeAt(0)) throw new Error(other);
-  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
-  if (4 + length > bytes.length) throw new Error(cut);
+  const other = () => new KirimojiError("not-a-model", "not a model file this version reads");
+  const cut = () => new KirimojiError("model-cut-short", "the model file is cut short or has been added to");
+  if (bytes.length < 5 || bytes[4] !== "{".charCodeAt(0)) throw other();
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const length = view.getUint32(0, true);
+  if (4 + length > bytes.length) throw cut();
   let header: Header;
   try {
     header = JSON.parse(decoder.decode(bytes.subarray(4, 4 + length)));
   } catch {
-    throw new Error(other);
+    throw other();
   }
-  if (header.format > 1) throw new Error("kirimoji: this model was made by a newer version: update the package");
-  if (header.format !== 1 || header.sections?.length !== sectionCount) throw new Error(other);
-  const size = header.sections.reduce((sum, one) => sum + one, 4 + length);
-  if (size !== bytes.length) throw new Error(cut);
+  if (header.format > format) {
+    throw new KirimojiError("model-newer", "this model was made by a newer version: update the package");
+  }
+  if (header.format !== format || header.sections?.length !== sectionCount) throw other();
+  // After the sections come four bytes: the sum of everything before them.
+  const end = header.sections.reduce((sum, one) => sum + one, 4 + length);
+  if (end + 4 !== bytes.length) throw cut();
+  if (checksum(bytes.subarray(0, end)) !== view.getUint32(end, true)) {
+    throw new KirimojiError("model-damaged", "the model file has changed since it was made: get it again");
+  }
   return { header, length };
 }
 
+/** The inside of a model, after making sure it is one. */
+export function dictionaryOf(model: Model): Dictionary {
+  if (!model || !("trie" in model)) throw new KirimojiError("bad-argument", "the model comes from openModel or readModel");
+  return model as Dictionary;
+}
+
 /**
- * Reads a model file that is already decompressed.
+ * Reads a model file that is already decompressed, at once.
  *
  * @param bytes - The model file, decompressed.
  * @returns The model, ready for `split`.
  * @example
  * ```ts
- * import { openModel, loadModel } from "@johnmorrisdotca/kirimoji";
+ * import { openModel, readModel } from "@johnmorrisdotca/kirimoji";
  * import data from "@johnmorrisdotca/kirimoji/models/m";
  *
  * const model = await openModel(data);
- * // loadModel takes the bytes themselves, as Node gives them after gunzipSync.
- * console.log(typeof loadModel, model.words > 100000); // function true
+ * // readModel takes the bytes themselves, as Node gives them after gunzipSync.
+ * console.log(typeof readModel, model.words > 100000); // function true
  * ```
  */
-export function loadModel(bytes: Uint8Array): Model {
+export function readModel(bytes: Uint8Array): Model {
+  if (!(bytes instanceof Uint8Array) && !ArrayBuffer.isView(bytes)) {
+    throw new KirimojiError("bad-argument", "readModel takes the bytes of a model file");
+  }
   const decoder = new TextDecoder();
   const { header, length } = readHeader(bytes, decoder);
   let at = 4 + length;
@@ -151,7 +174,7 @@ export function loadModel(bytes: Uint8Array): Model {
     unknown.set(category, list);
   }
 
-  return {
+  const dictionary: Dictionary = {
     words,
     costs: scaled(joined(matrix)),
     nextCount: header.nextCount,
@@ -174,6 +197,7 @@ export function loadModel(bytes: Uint8Array): Model {
         : surface.slice(0, surface.length - (baseCut[baseAt[word] as number] as number)) +
           bases[baseAt[word] as number],
   };
+  return dictionary;
 }
 
 /** The rows come sorted by surface, so one pass gives the nodes in preorder; a second lays out the children. */

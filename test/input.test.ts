@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { furigana, loadModel, openModel, posName, read, readings, rubyHtml, type Script, split } from "../src/index.js";
+import { dictionaryOf } from "../src/model.js";
+import { furigana, KirimojiError, wordsAt, readModel, openModel, posName, read, readings, rubyHtml, type Script, split } from "../src/index.js";
 
 const file = readFileSync(new URL("../models/m.bin.gz", import.meta.url));
 const bytes = gunzipSync(file);
-const model = loadModel(bytes);
+const model = readModel(bytes);
 const surfaces = (text: string) => split(model, text).map((word) => word.surface);
-const hiragana = (text: string) => read(model, text, "hiragana");
+const hiragana = (text: string) => read(model, text, { script: "hiragana" });
 
 /** Every word is where it says, and the words and what lies between them are the text. */
 const holds = (text: string) => {
@@ -68,13 +69,13 @@ describe("white space of every kind", () => {
   });
 
   it.each(["\n", "\r", "\r\n", "\u2028"])("keeps the line break %j in Latin letters", (space) => {
-    expect(read(model, `本${space}本`, "latin")).toBe(`hon${space}hon`);
+    expect(read(model, `本${space}本`, { script: "latin" })).toBe(`hon${space}hon`);
   });
 });
 
 describe("names that every object has", () => {
   it.each(["東京constructor", "未constructor", "既toString", "東京valueOf", "お__proto__"])("reads %s", (text) => {
-    for (const script of ["hiragana", "latin"] as const) expect(read(model, text, script)).not.toContain("function");
+    for (const script of ["hiragana", "latin"] as const) expect(read(model, text, { script })).not.toContain("function");
     for (const word of split(model, text)) expect(typeof word.reading).toBe("string");
   });
 
@@ -86,16 +87,18 @@ describe("names that every object has", () => {
 
 describe("what is asked wrongly", () => {
   it("refuses a script, units or a text it does not know", () => {
-    expect(() => read(model, "本", "romaji" as Script)).toThrow(/hiragana/);
-    expect(() => readings(model, "本", "" as Script)).toThrow(TypeError);
+    expect(() => read(model, "本", { script: "romaji" as Script })).toThrow(/hiragana/);
+    expect(() => read(model, "本", "latin" as unknown as object)).toThrow(/object/);
+    expect(() => readings(model, "本", { script: "" as Script })).toThrow(KirimojiError);
     expect(() => split(model, "本", { units: "Long" as "long" })).toThrow(/units/);
-    expect(() => split(model, 5 as unknown as string)).toThrow(TypeError);
+    expect(() => split(model, 5 as unknown as string)).toThrow(KirimojiError);
+    expect(() => split({ words: 1 }, "本")).toThrow(/openModel or readModel/);
   });
 
   it("refuses words out of order", () => {
     const words = split(model, "本を読む");
     expect(() => furigana("本を読む", [...words].reverse())).toThrow(/order/);
-    expect(() => read("本を読む", words.slice(0, 1).concat(words.slice(0, 1)), "hiragana")).toThrow(/order/);
+    expect(() => read("本を読む", words.slice(0, 1).concat(words.slice(0, 1)), { script: "hiragana" })).toThrow(/order/);
   });
 
   it("aligns a reading that does not fit in good time", () => {
@@ -132,7 +135,7 @@ describe("time against length", () => {
     (unit) => {
       const text = unit.repeat(120_000 / unit.length);
       const from = performance.now();
-      read(model, text, "latin");
+      read(model, text, { script: "latin" });
       expect(performance.now() - from).toBeLessThan(2500);
     },
   );
@@ -148,39 +151,76 @@ describe("a model file that is not whole", () => {
   };
 
   it.each([0, 3, 10, 4 + header, bytes.length >> 1, bytes.length - 5])("is refused when cut at %i", (length) => {
-    expect(() => loadModel(bytes.subarray(0, length))).toThrow(/not a model file|cut short/);
+    expect(() => readModel(bytes.subarray(0, length))).toThrow(/not a model file|cut short/);
   });
 
   it("is refused with bytes after its end", () => {
     const longer = new Uint8Array(bytes.length + 1);
     longer.set(bytes);
-    expect(() => loadModel(longer)).toThrow(/not a model file|cut short/);
+    expect(() => readModel(longer)).toThrow(/not a model file|cut short/);
   });
 
   it("is refused when newer, saying so", () => {
-    expect(() => loadModel(changed('"format":1', '"format":2'))).toThrow(/newer/);
+    expect(() => readModel(changed('"format":2', '"format":3'))).toThrow(/newer/);
   });
 
   it("is refused when it is something else", () => {
-    expect(() => loadModel(new TextEncoder().encode("<!DOCTYPE html><title>404</title>"))).toThrow(/not a model file/);
+    expect(() => readModel(new TextEncoder().encode("<!DOCTYPE html><title>404</title>"))).toThrow(/not a model file/);
   });
 
   it("says what is wrong when opening it", async () => {
     await expect(openModel(file.subarray(0, 1000))).rejects.toThrow(/cut short/);
-    await expect(openModel(undefined as unknown as string)).rejects.toThrow(TypeError);
+    await expect(openModel(undefined as unknown as string)).rejects.toMatchObject({ code: "bad-argument" });
     await expect(openModel("not base64 !!")).rejects.toThrow(/not a model file/);
     await expect(openModel(new Uint8Array(0))).rejects.toThrow(/not a model file/);
+  });
+
+  it("is refused when one byte has changed", () => {
+    for (const at of [4 + header + 1, bytes.length >> 1, bytes.length - 5, bytes.length - 1]) {
+      const damaged = new Uint8Array(bytes);
+      damaged[at] = (damaged[at] as number) ^ 1;
+      expect(() => readModel(damaged)).toThrow(expect.objectContaining({ code: "model-damaged" }));
+    }
+  });
+
+  it("says which kind of wrong it is", () => {
+    expect(() => readModel(bytes.subarray(0, 100_000))).toThrow(expect.objectContaining({ code: "model-cut-short" }));
+    expect(() => readModel(new Uint8Array(9))).toThrow(expect.objectContaining({ code: "not-a-model" }));
+    expect(() => readModel("abc" as unknown as Uint8Array)).toThrow(expect.objectContaining({ code: "bad-argument" }));
   });
 
   it("is read from bytes that do not start at an even place", () => {
     const moved = new Uint8Array(bytes.length + 1);
     moved.set(bytes, 1);
-    expect(loadModel(moved.subarray(1)).words).toBe(model.words);
+    expect(readModel(moved.subarray(1)).words).toBe(model.words);
   });
 });
 
 describe("memory", () => {
   it("keeps no view of the file it was read from", () => {
-    expect(model.kind.buffer.byteLength).toBe(model.kind.length);
+    const { kind } = dictionaryOf(model);
+    expect(kind.buffer.byteLength).toBe(kind.length);
+  });
+});
+
+describe("the dictionary form of Latin letters", () => {
+  it("is as wide as the word was typed", () => {
+    expect(split(model, "T ABC").map((word) => word.base)).toEqual(["T", "ABC"]);
+    expect(split(model, "Ｔ ＡＢＣ").map((word) => word.base)).toEqual(["Ｔ", "ＡＢＣ"]);
+  });
+});
+
+describe("wordsAt", () => {
+  it("gives the dictionary words at a place, cheapest first", () => {
+    const found = wordsAt(model, "東京都へ", 1);
+    expect(found.map((word) => word.surface)).toContain("京都");
+    expect(found.every((word) => "京都へ".startsWith(word.surface))).toBe(true);
+    expect(found.map((word) => word.cost)).toEqual(found.map((word) => word.cost).toSorted((a, b) => a - b));
+  });
+
+  it("counts places in the text as typed", () => {
+    expect(wordsAt(model, "ｶﾞｯｺｳへ", 5)[0]?.surface).toBe("へ");
+    expect(wordsAt(model, "本", 1)).toEqual([]);
+    expect(wordsAt(model, "本", -1)).toEqual([]);
   });
 });

@@ -45,7 +45,7 @@ for (const name of others) {
 }
 for (const name of others.length ? [] : models.length ? models : ["m"]) {
   const split = await kirimoji(name);
-  systems[`kirimoji ${name}`] = async (text) => read(text, split(text), "hiragana");
+  systems[`kirimoji ${name}`] = async (text) => read(text, split(text), { script: "hiragana" });
 }
 
 const listed = [];

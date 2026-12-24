@@ -1,17 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadModel, read, split } from "../src/index.js";
+import { readModel, read, split } from "../src/index.js";
 
 // The readings of whole phrases, with the model people are given. Made by scripts/model.sh; skipped without it.
 const file = new URL("../models/m.bin.gz", import.meta.url);
 
 describe.skipIf(!existsSync(file))("everyday readings", () => {
-  let model: ReturnType<typeof loadModel>;
+  let model: ReturnType<typeof readModel>;
   beforeAll(() => {
-    model = loadModel(gunzipSync(readFileSync(file)));
+    model = readModel(gunzipSync(readFileSync(file)));
   });
-  const kana = (text: string): string => read(text, split(model, text), "hiragana").replace(/[ 。、？]/g, "");
+  const kana = (text: string): string => read(text, split(model, text), { script: "hiragana" }).replace(/[ 。、？]/g, "");
   const check = (rows: string): void => {
     const got = rows.split(" ").map((row) => `${row.split(":")[0]}:${kana(row.split(":")[0] as string)}`);
     expect(got.join(" ")).toBe(rows);
@@ -61,7 +61,7 @@ describe.skipIf(!existsSync(file))("everyday readings", () => {
 
   it("says a percentage, and writes 中 onto its word in Latin letters", () => {
     expect(kana("10%と5％")).toBe("じゅっぱーせんととごぱーせんと");
-    const latin = (text: string): string => read(text, split(model, text), "latin");
+    const latin = (text: string): string => read(text, split(model, text), { script: "latin" });
     expect(latin("一日中")).toBe("ichinichijū");
     expect(latin("世界中")).toBe("sekaijū");
   });

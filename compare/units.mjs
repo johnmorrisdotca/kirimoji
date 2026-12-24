@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { gunzipSync } from "node:zlib";
-import { loadModel, split } from "../dist/index.js";
+import { readModel, split } from "../dist/index.js";
 import { corpora } from "./gold.mjs";
 
 const at = (path) => new URL(path, import.meta.url);
@@ -17,7 +17,7 @@ const tokenizer = await new Promise((resolve, reject) => {
   const dicPath = require.resolve("kuromoji/package.json").replace("package.json", "dict");
   kuromoji.builder({ dicPath }).build((error, built) => (error ? reject(error) : resolve(built)));
 });
-const model = loadModel(gunzipSync(readFileSync(at("../models/m.bin.gz"))));
+const model = readModel(gunzipSync(readFileSync(at("../models/m.bin.gz"))));
 
 const news = [...corpora["gsd-test"](), ...corpora.pud()].map((sentence) => sentence.text);
 const everyday = readFileSync(at("../data/tatoeba.tsv"), "utf8")

@@ -1,5 +1,6 @@
 // The model file: a JSON header, then the matrix and the word list as columns, which compress well.
 // src/model.ts reads it.
+import { checksum } from "../dist/checksum.js";
 import { toKatakana } from "./reading.mjs";
 
 export function pack({ words, unknown, costs, previousCount, nextCount }) {
@@ -72,7 +73,7 @@ export function pack({ words, unknown, costs, previousCount, nextCount }) {
   ];
   const header = utf8(
     JSON.stringify({
-      format: 1,
+      format: 2,
       words: sorted.length,
       previousCount,
       nextCount,
@@ -81,7 +82,8 @@ export function pack({ words, unknown, costs, previousCount, nextCount }) {
       sections: sections.map((s) => s.length),
     }),
   );
-  const total = 4 + header.length + sections.reduce((a, s) => a + s.length, 0);
+  // The last four bytes are the sum of all before them.
+  const total = 4 + header.length + sections.reduce((a, s) => a + s.length, 0) + 4;
   const out = new Uint8Array(total);
   new DataView(out.buffer).setUint32(0, header.length, true);
   out.set(header, 4);
@@ -90,5 +92,6 @@ export function pack({ words, unknown, costs, previousCount, nextCount }) {
     out.set(s, at);
     at += s.length;
   }
+  new DataView(out.buffer).setUint32(at, checksum(out.subarray(0, at)), true);
   return out;
 }

@@ -1,4 +1,5 @@
-import { loadModel, type Model } from "./model.js";
+import { KirimojiError } from "./error.js";
+import { readModel, type Model } from "./model.js";
 
 /**
  * Opens a model as the package ships it: the text of a model module, or the bytes of a `.bin.gz` file, compressed or
@@ -22,26 +23,26 @@ export async function openModel(data: string | ArrayBuffer | Uint8Array): Promis
     try {
       binary = atob(data);
     } catch {
-      throw new Error("kirimoji: not a model file: the text is not base64");
+      throw new KirimojiError("not-a-model", "not a model file: the text is not base64");
     }
     bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   } else {
     if (typeof data?.byteLength !== "number") {
-      throw new TypeError("kirimoji: openModel takes a model module's text or a model file's bytes");
+      throw new KirimojiError("bad-argument", "openModel takes a model module's text or a model file's bytes");
     }
     bytes = new Uint8Array(data as ArrayBuffer);
   }
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
     if (typeof DecompressionStream !== "function") {
-      throw new Error("No DecompressionStream here: give openModel the model already decompressed.");
+      throw new KirimojiError("no-decompression", "no DecompressionStream here: give openModel the model decompressed");
     }
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
     try {
       bytes = new Uint8Array(await new Response(stream).arrayBuffer());
     } catch {
-      throw new Error("kirimoji: the model's gzip data is cut short or damaged");
+      throw new KirimojiError("model-cut-short", "the model's gzip data is cut short or damaged");
     }
   }
-  return loadModel(bytes);
+  return readModel(bytes);
 }

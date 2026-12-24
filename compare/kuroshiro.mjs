@@ -25,8 +25,8 @@ const systems = {
   },
   "kirimoji m": {
     html: async (text) => rubyHtml(furigana(text, split(text))),
-    hiragana: async (text) => read(text, split(text), "hiragana"),
-    latin: async (text) => read(text, split(text), "latin"),
+    hiragana: async (text) => read(text, split(text), { script: "hiragana" }),
+    latin: async (text) => read(text, split(text), { script: "latin" }),
   },
 };
 

@@ -1,4 +1,4 @@
-import type { Word } from "./split.js";
+import type { Token } from "./word.js";
 
 // Numbers and what they count are read by rule: the sounds at the join change (一本 is イッポン, 三本 サンボン), and a
 // dictionary of short words cannot say so. Words keep their borders, and each gets its part of the reading; the one
@@ -184,7 +184,7 @@ function ending(value: number): string {
 }
 
 /** Changes the last of a number's readings, and the counter's, for each other. */
-function join(readings: string[], value: number, counter: Word, surface: string): void {
+function join(readings: string[], value: number, counter: Token, surface: string): void {
   const form = counters[surface] as Counter;
   const last = ending(value);
   const has = (list: string | undefined): boolean => !!list && list.split(" ").includes(last);
@@ -209,10 +209,10 @@ export const isCounter = (surface: string): boolean =>
   Object.hasOwn(counters, surface) || surface === "日" || surface === "日間" || surface === "つ" || surface === "切れ";
 
 /** Joins the digits of one number into one word, and reads numbers and their counters. */
-export function readNumbers(input: string, words: Word[]): Word[] {
-  const out: Word[] = [];
+export function readNumbers(input: string, words: Token[]): Token[] {
+  const out: Token[] = [];
   // The last word of digits, kept so that a long number is not tested again at each of its digits.
-  let figure: Word | undefined;
+  let figure: Token | undefined;
   for (const word of words) {
     const last = out[out.length - 1];
     // A point or comma joins only when digits are on both sides of it.
@@ -233,14 +233,14 @@ export function readNumbers(input: string, words: Word[]): Word[] {
   }
 
   for (let i = out.length - 1; i >= 0; i--) {
-    const word = out[i] as Word;
+    const word = out[i] as Token;
     const either = eitherOf.exec(word.surface);
     if (either) out.splice(i, 1, ...cut(word, [either[1] as string, "、", either[2] as string]));
   }
-  const circles: Word[] = [];
+  const circles: Token[] = [];
   for (let i = 1; i < out.length; i++) {
-    const word = out[i] as Word;
-    const before = out[i - 1] as Word;
+    const word = out[i] as Token;
+    const before = out[i - 1] as Token;
     if (circle.test(word.surface) && before.end === word.start && kanjiNumber.test(before.surface)) {
       // Read as 〇; the surface goes back to what was typed below.
       word.surface = word.base = "〇";
@@ -249,7 +249,7 @@ export function readNumbers(input: string, words: Word[]): Word[] {
   }
 
   for (let i = 0; i < out.length; i++) {
-    const first = out[i] as Word;
+    const first = out[i] as Token;
     // 日 after a day of the week is ビ: 木曜日.
     if (first.surface === "日" && out[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
     let inDigits = digits.test(first.surface);
@@ -268,8 +268,8 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     let end = i + 1;
     let written = first.surface;
     while (!inDigits && end < out.length) {
-      const next = out[end] as Word;
-      if (next.start !== (out[end - 1] as Word).end || !kanjiNumber.test(next.surface)) break;
+      const next = out[end] as Token;
+      if (next.start !== (out[end - 1] as Token).end || !kanjiNumber.test(next.surface)) break;
       written += next.surface;
       end++;
     }
@@ -299,7 +299,7 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     }
     const value = numberValue(written);
     const next = out[end];
-    const counter = next && next.start === (number[number.length - 1] as Word).end ? next : undefined;
+    const counter = next && next.start === (number[number.length - 1] as Token).end ? next : undefined;
     if (counter && isCounter(counter.surface)) counter.counted = true;
     const tail = readings.length - 1;
     if (counter?.surface === "日" || counter?.surface === "日間") {
@@ -342,7 +342,7 @@ export function readNumbers(input: string, words: Word[]): Word[] {
   return out;
 }
 
-function extend(word: Word, next: Word, input: string): void {
+function extend(word: Token, next: Token, input: string): void {
   word.end = next.end;
   word.surface = input.slice(word.start, word.end);
   word.base = word.surface;
@@ -350,7 +350,7 @@ function extend(word: Word, next: Word, input: string): void {
 }
 
 /** One word as several, in the order of its parts; their readings are left to the rules that follow. */
-function cut(word: Word, parts: string[]): Word[] {
+function cut(word: Token, parts: string[]): Token[] {
   let start = word.start;
   return parts.map((surface) => {
     const pos = surface === "、" ? "補助記号-読点" : word.pos;

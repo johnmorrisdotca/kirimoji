@@ -1,7 +1,8 @@
 import { hiragana, isKana } from "./kana.js";
 import { isNumber } from "./numbers.js";
 import type { Model } from "./model.js";
-import type { SplitOptions, Word } from "./split.js";
+import type { SplitOptions } from "./split.js";
+import type { Word } from "./word.js";
 import { textAndWords } from "./text.js";
 
 /**

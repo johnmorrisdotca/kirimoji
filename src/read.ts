@@ -2,7 +2,9 @@ import { hiragana, isKana, katakana } from "./kana.js";
 import { toLatin } from "./latin.js";
 import { isCounter, isNumber } from "./numbers.js";
 import type { Model } from "./model.js";
-import type { SplitOptions, Word } from "./split.js";
+import { KirimojiError } from "./error.js";
+import type { SplitOptions } from "./split.js";
+import type { Token as Word } from "./word.js";
 import { textAndWords } from "./text.js";
 
 /**
@@ -14,10 +16,27 @@ import { textAndWords } from "./text.js";
  * import data from "@johnmorrisdotca/kirimoji/models/m";
  *
  * const model = await openModel(data);
- * console.log(read(model, "本", "latin")); // hon
+ * console.log(read(model, "本", { script: "latin" })); // hon
  * ```
  */
 export type Script = "hiragana" | "katakana" | "latin";
+
+/**
+ * How a reading is made.
+ *
+ * @example
+ * ```ts
+ * import { openModel, read } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(read(model, "図書館", { script: "latin", units: "long" })); // toshokan
+ * ```
+ */
+export interface ReadOptions extends SplitOptions {
+  /** `"hiragana"` (the default), `"katakana"` or `"latin"`. */
+  script?: Script;
+}
 
 /**
  * A stretch of the reading and where it came from: `input.slice(start, end)` is what `text` reads.
@@ -28,7 +47,7 @@ export type Script = "hiragana" | "katakana" | "latin";
  * import data from "@johnmorrisdotca/kirimoji/models/m";
  *
  * const model = await openModel(data);
- * console.log(readings(model, "本を", "hiragana")[0]); // { start: 0, end: 1, text: "ほん", space: "" }
+ * console.log(readings(model, "本を")[0]); // { start: 0, end: 1, text: "ほん", space: "" }
  * ```
  */
 export interface Piece {
@@ -46,8 +65,7 @@ export interface Piece {
  *
  * @param model - The dictionary.
  * @param text - The text to read.
- * @param script - Hiragana, katakana or Latin letters.
- * @param options - How `split` cuts the text.
+ * @param options - `script` chooses the letters; `units` how `split` cuts the text.
  * @returns One piece for each word, or for each run of joined words in Latin letters.
  * @example
  * ```ts
@@ -55,26 +73,28 @@ export interface Piece {
  * import data from "@johnmorrisdotca/kirimoji/models/m";
  *
  * const model = await openModel(data);
- * console.log(readings(model, "東京へ", "latin").map((piece) => piece.text)); // [ "tōkyō", "e" ]
+ * console.log(readings(model, "東京へ", { script: "latin" }).map((piece) => piece.text)); // [ "tōkyō", "e" ]
  * ```
  */
-export function readings(text: string, words: readonly Word[], script: Script): Piece[];
-export function readings(model: Model, text: string, script: Script, options?: SplitOptions): Piece[];
-export function readings(
-  first: Model | string,
-  second: string | readonly Word[],
-  script: Script,
-  options?: SplitOptions,
-): Piece[] {
+export function readings(text: string, words: readonly Word[], options?: Pick<ReadOptions, "script">): Piece[];
+export function readings(model: Model, text: string, options?: ReadOptions): Piece[];
+export function readings(first: Model | string, second: string | readonly Word[], options?: ReadOptions): Piece[] {
+  const script = scriptOf(options);
   const [input, words] = textAndWords(first, second, options);
   return piecesOf(input, words, script);
 }
 
+function scriptOf(options: ReadOptions = {}): Script {
+  if (typeof options !== "object") throw new KirimojiError("bad-argument", 'options are an object, as { script: "latin" }');
+  const { script = "hiragana" } = options;
+  if (script !== "hiragana" && script !== "katakana" && script !== "latin") {
+    throw new KirimojiError("bad-argument", `a script is "hiragana", "katakana" or "latin", not "${script}"`);
+  }
+  return script;
+}
+
 function piecesOf(input: string, words: readonly Word[], script: Script): Piece[] {
   if (script === "latin") return latin(input, words);
-  if (script !== "hiragana" && script !== "katakana") {
-    throw new TypeError(`kirimoji: a script is "hiragana", "katakana" or "latin", not "${script}"`);
-  }
   const as = script === "hiragana" ? hiragana : katakana;
   let at = 0;
   return words.map((word) => {
@@ -97,8 +117,7 @@ function piecesOf(input: string, words: readonly Word[], script: Script): Piece[
  *
  * @param model - The dictionary.
  * @param text - The text to read.
- * @param script - Hiragana, katakana or Latin letters.
- * @param options - How `split` cuts the text.
+ * @param options - `script` chooses the letters; `units` how `split` cuts the text.
  * @returns The reading.
  * @example
  * ```ts
@@ -106,17 +125,13 @@ function piecesOf(input: string, words: readonly Word[], script: Script): Piece[
  * import data from "@johnmorrisdotca/kirimoji/models/m";
  *
  * const model = await openModel(data);
- * console.log(read(model, "東京へ行きました。", "hiragana")); // とうきょうへいきました。
+ * console.log(read(model, "東京へ行きました。")); // とうきょうへいきました。
  * ```
  */
-export function read(text: string, words: readonly Word[], script: Script): string;
-export function read(model: Model, text: string, script: Script, options?: SplitOptions): string;
-export function read(
-  first: Model | string,
-  second: string | readonly Word[],
-  script: Script,
-  options?: SplitOptions,
-): string {
+export function read(text: string, words: readonly Word[], options?: Pick<ReadOptions, "script">): string;
+export function read(model: Model, text: string, options?: ReadOptions): string;
+export function read(first: Model | string, second: string | readonly Word[], options?: ReadOptions): string {
+  const script = scriptOf(options);
   const [input, words] = textAndWords(first, second, options);
   const pieces = piecesOf(input, words, script);
   const end = pieces[pieces.length - 1]?.end ?? 0;

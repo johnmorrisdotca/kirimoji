@@ -3,11 +3,11 @@
 import { createReadStream, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { gunzipSync } from "node:zlib";
-import { loadModel, split } from "../dist/index.js";
+import { readModel, split } from "../dist/index.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const [name = "m", most = "300"] = process.argv.slice(2);
-const load = (n) => loadModel(gunzipSync(readFileSync(`${root}models/${n}.bin.gz`)));
+const load = (n) => readModel(gunzipSync(readFileSync(`${root}models/${n}.bin.gz`)));
 const model = load(name);
 const full = load("all");
 const japanese = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;

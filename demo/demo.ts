@@ -3,7 +3,7 @@ import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import figures from "../compare/figures.json" with { type: "json" };
-import { furigana, type Model, openModel, posName, read, split, type Word } from "../src/index.js";
+import { furigana, type Model, openModel, posName, read, split, type Word, wordsAt } from "../src/index.js";
 import { EXAMPLE_NAMES, EXAMPLES, WORDS } from "./words.js";
 
 type Key = keyof typeof WORDS.en;
@@ -16,6 +16,8 @@ interface Table {
   title: string;
   note: string;
   heads: string[];
+  /** The column the rows come sorted by. */
+  sortedBy?: number;
   rows: { ours: boolean; cells: Cell[] }[];
 }
 
@@ -53,6 +55,7 @@ interface Column {
 function sortable(
   columns: Column[],
   rows: { ours?: boolean; cells: (Cell & { under?: string })[] }[],
+  sortedBy?: number,
 ): HTMLTableElement {
   const body = element("tbody");
   const lines = rows.map(({ ours, cells }) => {
@@ -98,6 +101,7 @@ function sortable(
     return head;
   });
   body.append(...lines.map(({ line }) => line));
+  if (sortedBy !== undefined) heads[sortedBy]?.setAttribute("aria-sort", "ascending");
   return element("table", element("thead", element("tr", ...heads)), body);
 }
 
@@ -106,7 +110,7 @@ function sortable(
 const plain = (value: string): Cell => ({ words: value, value });
 const kindOfWord = (word: Word) => posName(word.pos, language());
 const inLatin = (word: Word) =>
-  word.reading ? read(word.surface, [{ ...word, start: 0, end: word.surface.length }], "latin") : "";
+  word.reading ? read(word.surface, [{ ...word, start: 0, end: word.surface.length }], { script: "latin" }) : "";
 const isMark = (word: Word) => /記号|空白/.test(word.pos);
 
 function drawDetails(word?: Word): void {
@@ -233,36 +237,12 @@ function drawResult(): void {
     const list = element("dl");
     list.className = "readings";
     for (const script of ["hiragana", "katakana", "latin"] as const)
-      list.append(element("dt", say(script)), element("dd", read(input, words, script)));
+      list.append(element("dt", say(script)), element("dd", read(input, words, { script })));
     result.replaceChildren(list);
   }
 }
 
 // ---- How it splits ----
-
-/** The dictionary's words that start at one character: the cheapest of each way of writing and reading. */
-function startingAt(dictionary: Model, input: string, position: number) {
-  const { trie } = dictionary;
-  const found = new Map<string, { surface: string; reading: string; cost: number }>();
-  let node = trie.start[input.charCodeAt(position)] as number;
-  for (let end = position + 1; node; end++) {
-    const surface = input.slice(position, end);
-    const first = trie.firstWord[node] as number;
-    for (let word = first; word < first + (trie.wordCount[node] as number); word++) {
-      const reading = dictionary.reading(word, surface).replaceAll("'", "");
-      const cost = dictionary.cost[word] as number;
-      const key = `${surface} ${reading}`;
-      if (cost < (found.get(key)?.cost ?? Number.POSITIVE_INFINITY)) found.set(key, { surface, reading, cost });
-    }
-    if (end >= input.length) break;
-    let next = 0;
-    const child = trie.firstChild[node] as number;
-    for (let at = child; at < child + (trie.childCount[node] as number); at++)
-      if (trie.code[at] === input.charCodeAt(end)) next = at;
-    node = next;
-  }
-  return [...found.values()].sort((one, other) => one.cost - other.cost);
-}
 
 function drawLattice(): void {
   if (!model) return;
@@ -274,7 +254,7 @@ function drawLattice(): void {
   for (let position = 0; position < sentence.length; position++) {
     const column = element("div", element("b", sentence[position] as string));
     column.className = "column";
-    const all = startingAt(model, sentence, position);
+    const all = wordsAt(model, sentence, position);
     const word = chosen.get(position);
     const same = all.filter((one) => one.surface === word?.surface);
     const taken = same.find((one) => one.reading === word?.reading) ?? same[0];
@@ -310,12 +290,15 @@ function drawTable(): void {
       return button;
     }),
   );
+  const which = $("which") as HTMLSelectElement;
+  which.replaceChildren(...list.map((one) => new Option(one.title, one.id, false, one.id === table.id)));
   $("table-title").textContent = table.title;
   $("table-note").textContent = table.note;
   $("table").replaceChildren(
     sortable(
       table.heads.map((head) => ({ head })),
       table.rows,
+      table.sortedBy,
     ),
   );
 }
@@ -348,6 +331,11 @@ const fromAddress = () =>
   show(tabs.find((tab) => `#${tab.getAttribute("aria-controls")}` === location.hash) ?? (tabs[0] as HTMLButtonElement));
 addEventListener("hashchange", fromAddress);
 
+$("which").addEventListener("change", (event) => {
+  chosenTable = (event.target as HTMLSelectElement).value;
+  drawTable();
+});
+
 function speak(): void {
   for (const node of document.querySelectorAll<HTMLElement>("[data-say]"))
     node.textContent = say(node.dataset.say as Key);
@@ -357,7 +345,7 @@ function speak(): void {
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-docs]")) link.href = `docs/${folder}`;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-guide]"))
     link.href = `docs/${folder}guides/${link.dataset.guide}.html`;
-  const percent = (one: { without: number; plain: number }) => ((100 * one.without) / one.plain).toFixed(1);
+  const percent = (one: { all: number; of: number }) => ((100 * one.all) / one.of).toFixed(1);
   const { unseen } = figures.whole;
   (document.querySelector('[data-say="pitch"]') as HTMLElement).textContent = say("pitch")
     .replace("{ours}", percent(unseen["kirimoji m"]))

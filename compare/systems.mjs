@@ -9,8 +9,8 @@ const require = createRequire(import.meta.url);
 const here = (path) => new URL(path, import.meta.url);
 
 export async function kirimoji(name) {
-  const { loadModel, split } = await import("../dist/index.js");
-  const model = loadModel(gunzipSync(readFileSync(here(`../models/${name}.bin.gz`))));
+  const { readModel, split } = await import("../dist/index.js");
+  const model = readModel(gunzipSync(readFileSync(here(`../models/${name}.bin.gz`))));
   return (text) => split(model, text);
 }
 

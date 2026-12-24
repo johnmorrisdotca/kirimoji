@@ -16,7 +16,7 @@ const words = (...list: string[]): [string, Word[]] => {
   });
   return [out.map((word) => word.surface).join(""), out];
 };
-const latin = (...list: string[]): string => read(...words(...list), "latin");
+const latin = (...list: string[]): string => read(...words(...list), { script: "latin" });
 
 describe("toLatin", () => {
   it.each([
@@ -36,8 +36,8 @@ describe("toLatin", () => {
 describe("read", () => {
   it("gives hiragana and katakana, keeping the spaces and marks of the text", () => {
     const [text, list] = words("東京/トウキョウ", "の/ノ/助詞-格助詞", "カメラ/カメラ", "。//補助記号-句点");
-    expect(read(text, list, "hiragana")).toBe("とうきょうのかめら。");
-    expect(read(text, list, "katakana")).toBe("トウキョウノカメラ。");
+    expect(read(text, list, { script: "hiragana" })).toBe("とうきょうのかめら。");
+    expect(read(text, list, { script: "katakana" })).toBe("トウキョウノカメラ。");
   });
 
   it("says the particles は, へ and を as wa, e and o", () => {
@@ -66,7 +66,7 @@ describe("read", () => {
 
   it("keeps the place of every piece in the text", () => {
     const [text, list] = words("食べ/タベ/動詞-一般/食べる", "た/タ/助動詞", "。//補助記号-句点");
-    expect(readings(text, list, "latin")).toEqual([
+    expect(readings(text, list, { script: "latin" })).toEqual([
       { start: 0, end: 3, text: "tabeta", space: "" },
       { start: 3, end: 4, text: ".", space: "" },
     ]);

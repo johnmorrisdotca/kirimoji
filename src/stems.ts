@@ -1,6 +1,6 @@
 import { katakana } from "./kana.js";
-import type { Model } from "./model.js";
-import type { Word } from "./split.js";
+import type { Dictionary } from "./model.js";
+import type { Token } from "./word.js";
 
 // A small model has some forms of a verb and lacks others: 掃く and not 掃い. The kanji reads the same in them all, so
 // the reading of one that is kept serves for the one that is missing, at no cost in the model's size.
@@ -26,7 +26,7 @@ const rows = [
 const sameRow = (one: string, other: string): boolean => rows.some((row) => row.includes(one) && row.includes(other));
 
 /** How the kanji is read in the verb or adjective of the model whose ending is nearest to what follows it. */
-function stem(model: Model, character: string, after: string): string {
+function stem(model: Dictionary, character: string, after: string): string {
   const { trie } = model;
   let reading = "";
   let best = 0;
@@ -59,7 +59,7 @@ function stem(model: Model, character: string, after: string): string {
 }
 
 /** Reads a lone kanji that the model lacks where kana of its ending follow it. */
-export function readStems(model: Model, input: string, words: Word[]): Word[] {
+export function readStems(model: Dictionary, input: string, words: Token[]): Token[] {
   for (const word of words) {
     if (word.known || word.reading || !kanji.test(word.surface)) continue;
     const after = kana.exec(input.slice(word.end, word.end + 8))?.[0];

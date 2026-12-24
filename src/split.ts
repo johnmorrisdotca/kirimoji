@@ -1,45 +1,12 @@
-import type { Model, UnknownWord } from "./model.js";
+import { KirimojiError } from "./error.js";
+import { dictionaryOf, type Dictionary, type Model, type UnknownWord } from "./model.js";
+import type { Token, Word } from "./word.js";
 import { compose, normalize } from "./normalize.js";
 import { everyday } from "./everyday.js";
 import { katakana } from "./kana.js";
 import { joinLong } from "./long.js";
 import { readNumbers } from "./numbers.js";
 import { readStems } from "./stems.js";
-
-/**
- * One word of a text. `text.slice(start, end)` is `surface`.
- *
- * @example
- * ```ts
- * import { openModel, split } from "@johnmorrisdotca/kirimoji";
- * import data from "@johnmorrisdotca/kirimoji/models/m";
- *
- * const model = await openModel(data);
- * const [word] = split(model, "行った");
- * console.log(word.surface, word.reading, word.base); // 行っ イッ 行く
- * ```
- */
-export interface Word {
-  surface: string;
-  /** Offsets into the text given, in UTF-16 units, as `String.prototype.slice` counts. */
-  start: number;
-  end: number;
-  /** How the word is read, in katakana as kana spells it (ツヅク); empty when it cannot be told. */
-  reading: string;
-  /**
-   * Places in the reading where two vowels are said apart and are no long vowel: ミズウミ (湖) has 2, before ウ.
-   * Absent when there is none.
-   */
-  apart?: number[];
-  /** True for a counter whose number stands before it. */
-  counted?: boolean;
-  /** The dictionary form: 行っ gives 行く. The surface when the word is not in the dictionary. */
-  base: string;
-  /** The part of speech, as UniDic names it: 名詞-普通名詞. */
-  pos: string;
-  /** False when the word is a guess from the kind of its characters. */
-  known: boolean;
-}
 
 // How a run of one kind of character may make a word the dictionary does not have.
 interface Kind {
@@ -133,7 +100,7 @@ export interface SplitOptions {
  * word and of each pair of neighbours. The cheapest is found by the method of Viterbi (1967). White space is between
  * words and is not returned.
  *
- * @param model - The dictionary, from `openModel` or `loadModel`.
+ * @param model - The dictionary, from `openModel` or `readModel`.
  * @param input - The text to split.
  * @param options - `units` chooses short or long words.
  * @returns The words in order, each with its place in the text.
@@ -148,12 +115,15 @@ export interface SplitOptions {
  */
 export function split(model: Model, input: string, options: SplitOptions = {}): Word[] {
   const { units = "short" } = options;
-  if (typeof input !== "string") throw new TypeError("kirimoji: the text to split is a string");
-  if (units !== "short" && units !== "long") throw new TypeError(`kirimoji: units are "short" or "long", not "${units}"`);
-  if (!/\p{M}/u.test(input)) return units === "long" ? joinLong(input, shortWords(model, input)) : shortWords(model, input);
+  const dictionary = dictionaryOf(model);
+  if (typeof input !== "string") throw new KirimojiError("bad-argument", "the text to split is a string");
+  if (units !== "short" && units !== "long") {
+    throw new KirimojiError("bad-argument", `units are "short" or "long", not "${units}"`);
+  }
+  if (!/\p{M}/u.test(input)) return units === "long" ? joinLong(input, shortWords(dictionary, input)) : shortWords(dictionary, input);
   // Split without the marks that stand apart, then give each word its place in the text as typed.
   const plain = compose(input);
-  let words = shortWords(model, plain.text);
+  let words = shortWords(dictionary, plain.text);
   if (units === "long") words = joinLong(plain.text, words);
   for (const word of words) {
     const typed = input.slice(plain.at[word.start], plain.at[word.end]);
@@ -165,7 +135,11 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
   return words;
 }
 
-function shortWords(model: Model, input: string): Word[] {
+// The dictionary writes Latin letters and figures full width; a form of a word typed narrow is given narrow.
+const inWidthOf = (surface: string, base: string): string =>
+  base.charCodeAt(0) > 0xff00 && /[!-~]/.test(surface) ? base.replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)) : base;
+
+function shortWords(model: Dictionary, input: string): Token[] {
   const { text, at } = normalize(input);
   const length = text.length;
   const { costs, nextCount, trie } = model;
@@ -359,7 +333,7 @@ function shortWords(model: Model, input: string): Word[] {
     }
   }
 
-  const words: Word[] = [];
+  const words: Token[] = [];
   for (let node = last; node > 0; node = back[node] as number) {
     const start = at[from[node] as number] as number;
     const end = at[to[node] as number] as number;
@@ -380,12 +354,12 @@ function shortWords(model: Model, input: string): Word[] {
         apart ??= [];
         apart.push(at);
       }
-      const made: Word = {
+      const made: Token = {
         surface,
         start,
         end,
         reading,
-        base: model.base(word, written),
+        base: inWidthOf(surface, model.base(word, written)),
         pos: model.pos[model.kind[word] as number] as string,
         known: true,
       };

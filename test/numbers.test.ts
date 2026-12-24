@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readNumbers } from "../src/numbers.js";
-import type { Word } from "../src/split.js";
+import type { Token as Word } from "../src/word.js";
 
 const read = (...surfaces: string[]): string => {
   let at = 0;

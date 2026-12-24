@@ -1,4 +1,4 @@
-import type { Word } from "./split.js";
+import type { Token } from "./word.js";
 
 // The one place where the everyday reading is chosen over the one the dictionary gives. UniDic reads formally
 // (私 as わたくし) and gives a word the same neighbours whichever way it is read, so the costs of its neighbours
@@ -132,7 +132,7 @@ const adjectives: Record<string, [string, string]> = { 熱: ["ネツ", "アツ"]
 const nan =
   /^(だ|で|の|と|です|でし|だろ|でしょ|じゃ|な|なん|なら|て|って|十|百|千|万|億|度|曜|番|名|倍|社|校|件|種|秒|週|通|組|丁目|キロ|メートル|センチ|グラム|パーセント|ページ|ドル|カ|ヵ|ヶ)/u;
 
-const say = (word: Word, reading: string): void => {
+const say = (word: Token, reading: string): void => {
   word.reading = reading;
   if (word.apart) delete word.apart;
 };
@@ -180,7 +180,7 @@ function clues(input: string): (clue: RegExp, from: number, to: number) => boole
 }
 
 /** Puts the everyday reading on the words of one text. */
-export function everyday(input: string, words: Word[]): Word[] {
+export function everyday(input: string, words: Token[]): Token[] {
   // Made at the first clue asked for: most texts ask for none.
   let looked: ReturnType<typeof clues> | undefined;
   const found = (clue: RegExp, from: number, to: number): boolean => {
@@ -189,7 +189,7 @@ export function everyday(input: string, words: Word[]): Word[] {
   };
   const around = (clue: RegExp, at: number): boolean => found(clue, at - near, at + near);
   for (let i = 0; i < words.length; i++) {
-    const word = words[i] as Word;
+    const word = words[i] as Token;
     if (!cared.has(word.surface[0])) continue;
     const before = words[i - 1]?.end === word.start ? words[i - 1] : undefined;
     const after = words[i + 1]?.start === word.end ? words[i + 1] : undefined;

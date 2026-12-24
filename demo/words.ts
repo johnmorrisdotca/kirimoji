@@ -1,7 +1,7 @@
 export const WORDS = {
   en: {
     pitch:
-      "Words and furigana for Japanese text from a {size} download (kuromoji: {their_size}), with {ours}% of whole sentences read right (kuroshiro, on kuromoji: {theirs}%).",
+      "Words and furigana for Japanese text from a {size} download (kuromoji: {their_size}), with {ours}% of Tatoeba’s unseen sentences read right from end to end (kuroshiro, on kuromoji: {theirs}%).",
     name: "The name is “cut letters”: a text is cut into its words.",
     nameLink: "About the name",
     install: "Not on npm yet.",
@@ -13,6 +13,7 @@ export const WORDS = {
     try: "Try it",
     how: "How it splits",
     compare: "Compare",
+    table: "Table",
     text: "Japanese text",
     examples: "Examples",
     length: "Words",
@@ -42,7 +43,7 @@ export const WORDS = {
   },
   ja: {
     pitch:
-      "日本語の文章を語に分けてふりがなを付けます。ダウンロードは{size}（kuromojiは{their_size}）、文全体を正しく読めた割合は{ours}%（kuromojiを使うkuroshiroは{theirs}%）。",
+      "日本語の文章を語に分けてふりがなを付けます。ダウンロードは{size}（kuromojiは{their_size}）、Tatoebaの未使用の文を丸ごと正しく読めた割合は{ours}%（kuromojiを使うkuroshiroは{theirs}%）。",
     name: "名前は「切り文字」です。文章を語に切り分けます。",
     nameLink: "名前について",
     install: "まだnpmにありません。",
@@ -54,6 +55,7 @@ export const WORDS = {
     try: "試す",
     how: "分け方",
     compare: "比較",
+    table: "表",
     text: "日本語の文章",
     examples: "例",
     length: "語の長さ",
