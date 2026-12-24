@@ -6,6 +6,9 @@ import type { Word } from "./split.js";
 
 const digits = /^[0-9０-９]+(?:[,.，．][0-9０-９]+)*$/u;
 const kanjiNumber = /^[〇一二三四五六七八九十百千万億兆]+$/u;
+// A circle typed for 〇 between or after kanji digits, and two counts side by side, such as 一、二 (one or two).
+const circle = /^[○◯]$/u;
+const eitherOf = /^([一二三四五六七八九十]+)、([一二三四五六七八九十]+)$/u;
 const one = ["ゼロ", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュウ"];
 const kanjiDigit = "〇一二三四五六七八九";
 const places: Record<string, string> = { 十: "ジュウ", 百: "ヒャク", 千: "セン", 万: "マン", 億: "オク", 兆: "チョウ" };
@@ -35,14 +38,22 @@ function readKanji(text: string): string[] {
   return out;
 }
 
+const spell = (written: string): string =>
+  [...written.normalize("NFKC")].map((d) => one[Number(d)] ?? "").join("");
+
+/** Whether kanji digits are places of one number: with a 〇 among them, four or more, or a year. */
+function positional(written: string, after: string | undefined): boolean {
+  if (written.length < 2 || [...written].some((c) => !kanjiDigit.includes(c))) return false;
+  return written.includes("〇") || written.length > 3 || (written.length > 2 && !!after?.startsWith("年"));
+}
+
 /** A number written in digits, as it is said: 1,500 is センゴヒャク, 3.5 サンテンゴ. */
 function readDigits(written: string): string {
   const plain = written.normalize("NFKC").replace(/,/g, "");
   const [whole = "", ...rest] = plain.split(".");
-  const spelled = (s: string): string => [...s].map((d) => one[Number(d)]).join("");
   let out = "";
   // Codes and telephone numbers, which start with 0 or are very long, are said digit by digit.
-  if (whole.length > 16 || (whole.length > 1 && whole.startsWith("0"))) out = spelled(whole);
+  if (whole.length > 16 || (whole.length > 1 && whole.startsWith("0"))) out = spell(whole);
   else if (/^0$/.test(whole)) out = "ゼロ";
   else {
     let kanji = "";
@@ -60,7 +71,7 @@ function readDigits(written: string): string {
     }
     out = readKanji(kanji).join("");
   }
-  for (const part of rest) out += `テン${spelled(part)}`;
+  for (const part of rest) out += `テン${spell(part)}`;
   return out;
 }
 
@@ -198,11 +209,24 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     out.push(word);
   }
 
+  for (let i = out.length - 1; i >= 0; i--) {
+    const word = out[i] as Word;
+    const either = eitherOf.exec(word.surface);
+    if (either) out.splice(i, 1, ...cut(word, [either[1] as string, "、", either[2] as string]));
+  }
+  for (let i = 1; i < out.length; i++) {
+    const word = out[i] as Word;
+    const before = out[i - 1] as Word;
+    if (circle.test(word.surface) && before.end === word.start && kanjiNumber.test(before.surface)) {
+      word.surface = "〇";
+    }
+  }
+
   for (let i = 0; i < out.length; i++) {
     const first = out[i] as Word;
     // 日 after a day of the week is ビ: 木曜日.
     if (first.surface === "日" && out[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
-    const inDigits = digits.test(first.surface);
+    let inDigits = digits.test(first.surface);
     if (!inDigits && !kanjiNumber.test(first.surface)) continue;
     let end = i + 1;
     let written = first.surface;
@@ -212,9 +236,21 @@ export function readNumbers(input: string, words: Word[]): Word[] {
       written += next.surface;
       end++;
     }
+    // 二〇二六 and 一九九五 are written figure by figure, like digits, and are read as the same digits would be.
+    const run = out.slice(i, end);
+    if (!inDigits && positional(written, out[end]?.surface)) {
+      for (const word of run.slice(1)) extend(first, word, input);
+      out.splice(i + 1, run.length - 1);
+      written = [...written].map((c) => kanjiDigit.indexOf(c)).join("");
+      inDigits = true;
+      end = i + 1;
+    }
     const number = out.slice(i, end);
     let readings: string[];
-    if (inDigits) readings = [readDigits(written)];
+    const after = `${out[end]?.surface ?? ""}${out[end + 1]?.surface ?? ""}`;
+    // A room's number is said figure by figure, with マル for nought: 三〇五号室.
+    if (inDigits && written.length > 2 && after.startsWith("号室")) readings = [spell(written).replaceAll("ゼロ", "マル")];
+    else if (inDigits) readings = [readDigits(written)];
     else {
       const each = readKanji(written);
       let at = 0;
@@ -266,4 +302,15 @@ function extend(word: Word, next: Word, input: string): void {
   word.surface = input.slice(word.start, word.end);
   word.base = word.surface;
   word.known = word.known && next.known;
+}
+
+/** One word as several, in the order of its parts; their readings are left to the rules that follow. */
+function cut(word: Word, parts: string[]): Word[] {
+  let start = word.start;
+  return parts.map((surface) => {
+    const pos = surface === "、" ? "補助記号-読点" : word.pos;
+    const piece = { ...word, start, end: start + surface.length, surface, base: surface, pos, reading: "" };
+    start = piece.end;
+    return piece;
+  });
 }
