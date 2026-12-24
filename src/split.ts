@@ -72,6 +72,8 @@ function kindOf(code: number): Kind {
   if (code >= 0xf900 && code <= 0xfaff) return kinds.KANJI as Kind;
   if (code >= 0xff10 && code <= 0xff19) return kinds.NUMERIC as Kind;
   if ((code >= 0xff21 && code <= 0xff3a) || (code >= 0xff41 && code <= 0xff5a)) return kinds.ALPHA as Kind;
+  // Letters with marks, as in Günter.
+  if (code >= 0xc0 && code <= 0x24f && code !== 0xd7 && code !== 0xf7) return kinds.ALPHA as Kind;
   if (code >= 0xd800 && code <= 0xdfff) return kinds.DEFAULT as Kind;
   return kinds.SYMBOL as Kind;
 }
@@ -171,6 +173,14 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
   let knownBest = 0;
   let knownNode = -1;
 
+  // The offsets that stand between two Latin letters.
+  const inWord = new Uint8Array(length + 1);
+  for (let at = 1, before = false; at <= length; at++) {
+    const letter = kindOf(text.charCodeAt(at - 1)) === kinds.ALPHA;
+    if (letter && before) inWord[at - 1] = 1;
+    before = letter;
+  }
+
   const add = (
     start: number,
     end: number,
@@ -180,6 +190,8 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
     next: number,
     cost: number,
   ): void => {
+    // A run of Latin letters is never cut: the dictionary has each letter as a word, so SMBC would come out as four.
+    if (inWord[end] && end - start < 64) return;
     let best = Number.POSITIVE_INFINITY;
     let bestNode = -1;
     // The first character is asked before the word is cut out of the text, which few words then need.

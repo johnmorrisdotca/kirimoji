@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { furigana, loadModel, read, readings, rubyHtml, split } from "../src/index.js";
+import { furigana, loadModel, posName, read, readings, rubyHtml, split } from "../src/index.js";
 
 const model = loadModel(gunzipSync(readFileSync(new URL("../models/m.bin.gz", import.meta.url))));
 const long = (text: string) => split(model, text, { units: "long" });
@@ -85,5 +85,30 @@ describe("long units", () => {
   it("keeps every place in the text", () => {
     const text = "不可能ではないと科学者の田中さんが言った。";
     for (const word of long(text)) expect(text.slice(word.start, word.end)).toBe(word.surface);
+  });
+});
+
+describe("Latin letters", () => {
+  it.each([
+    ["SMBCへ行く", "SMBC"],
+    ["ChatGPTに聞く", "ChatGPT"],
+    ["Günterが来た", "Günter"],
+    ["ＮＨＫの番組", "ＮＨＫ"],
+  ])("keeps the run in %s whole", (text, run) => {
+    expect(split(model, text)[0]?.surface).toBe(run);
+  });
+
+  it("still ends a run where the letters end", () => {
+    expect(split(model, "Tシャツを買う").map((word) => word.surface)).toEqual(["T", "シャツ", "を", "買う"]);
+  });
+});
+
+describe("posName", () => {
+  it("names every part of speech the model has", () => {
+    for (const pos of model.pos) expect(posName(pos), pos).toMatch(/^[a-z ]+$/);
+  });
+
+  it("leaves what it does not know", () => {
+    expect(posName("?")).toBe("?");
   });
 });

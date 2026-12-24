@@ -1,0 +1,34 @@
+const names: Record<string, string> = {
+  名詞: "noun",
+  "名詞-固有名詞": "proper noun",
+  "名詞-数詞": "number",
+  代名詞: "pronoun",
+  形状詞: "adjectival noun",
+  連体詞: "determiner",
+  副詞: "adverb",
+  接続詞: "conjunction",
+  感動詞: "interjection",
+  動詞: "verb",
+  形容詞: "adjective",
+  助動詞: "auxiliary",
+  助詞: "particle",
+  接頭辞: "prefix",
+  接尾辞: "suffix",
+  記号: "symbol",
+  補助記号: "mark",
+  空白: "space",
+};
+
+/**
+ * The English name of a part of speech: noun, proper noun, particle, verb and so on.
+ *
+ * @param pos - A word's `pos`, as UniDic names it: 名詞-固有名詞.
+ * @returns The English name, or `pos` itself when it has none.
+ * @example
+ * ```ts
+ * import { posName } from "@johnmorrisdotca/kirimoji";
+ *
+ * console.log(posName("名詞-固有名詞"), posName("助詞-格助詞")); // proper noun particle
+ * ```
+ */
+export const posName = (pos: string): string => names[pos] ?? names[pos.split("-")[0] as string] ?? pos;
