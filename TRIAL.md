@@ -13,7 +13,7 @@ is about the same quality as `kuromoji` for a seventeenth of the download, not b
 | --- | --- | --- | --- |
 | Borders | 5 points above `Intl.Segmenter` at 1 MB or less | +12.4, +10.4, +3.9 (blogs) at 1.05 MB; +4.3 at 213 kB | Yes on the two test corpora, 49 kB over the size line; no on blogs |
 | Readings | within 2 points of `kuromoji` at 3 MB or less, or above it | +3.8, +5.4, -2.4 (blogs) at 1.05 MB | Yes on the two test corpora; 0.4 short on blogs |
-| Speed | at most 2 times slower than the fastest JavaScript package with readings | 2.3 times faster than `kuromoji`, level with native `lindera` on long text | Yes (provisional) |
+| Speed | at most 2 times slower than the fastest JavaScript package with readings | 1.5 times as fast as `kuromoji` on long text and 1.4 on short messages; native `lindera` IPADIC is 1.13 times as fast as it on long text (MacBook figures, model `m`, "Browsers, phones and runtimes" below) | Yes |
 
 ## 1. Licences of the dictionaries (read before any code)
 
@@ -146,7 +146,7 @@ after a number, 708 words UniDic 2.1.2 does not have):
 
 "Not in UniDic" is measured against our own dictionary, so it is hard on everything built from UniDic.
 
-**Speed**, provisional: the computer had a load of 27 to 36 on 20 cores. Compare ratios only. Best of 9 turns in one
+**Speed** on the older computer (a Mac Studio), provisional and replaced by the MacBook figures below: it had a load of 27 to 36 on 20 cores. Compare ratios only. Best of 9 turns in one
 process; first result is import, dictionary load and one sentence in a new process, best of 5, from local disk.
 
 | Package | Long text, characters/s | Short messages | First result |
@@ -215,7 +215,7 @@ The model to use is `m`: 217,000 words, 512 classes, 1,497,460 bytes to download
 | After a number | 95.0 | 99.2 | 98.8 | 94.7 | 98.7 | 98.7 | 82.8 | 87.9 | 87.6 |
 | Not in UniDic | 75.7 | 15.4 | 15.4 | 78.8 | 26.0 | 26.0 | 17.4 | 0.6 | 0.6 |
 
-Speed of `m`, provisional (busy computer): 843,000 characters a second on long text and 1,081,000 on short messages,
+Speed of `m` on the older, busy computer: 843,000 characters a second on long text and 1,081,000 on short messages,
 against 453,000 and 474,000 for `kuromoji`; first result 42 ms against 140 ms. `s` (206 kB) now splits about as well
 as `tiny-segmenter` (87.8 against 87.2 on GSD, 91.0 against 89.2 on PUD), which changes the trial's finding for that
 size on these two corpora.
@@ -264,7 +264,7 @@ What changed:
 The 1.5 MB model is 1,489,000 bytes with its code. Against step 1 on the test corpora (borders / readings):
 GSD 96.6 / 95.3 to 98.3 / 95.7, PUD 96.0 / 96.6 to 98.7 / 96.7, KNBC 77.8 / 74.7 to 78.4 / 74.9. Words the
 dictionary lacks that are found: GSD 15% to 67%, PUD 26% to 80%, much of it numbers in digits, which are nearly half
-of those words. The 1 MB model reads 0.35 points less of PUD than in step 1. Speed was not measured again.
+of those words. The 1 MB model reads 0.35 points less of PUD than in step 1. Speed is under "Browsers, phones and runtimes".
 
 **Where the gain in borders comes from.** Most of it is numbers: the corpora count the digits of a number as one word,
 and some dictionaries give them apart. `compare/eval.mjs` therefore scores every package twice, as it answers and with
@@ -316,17 +316,22 @@ configuration file and no plugin: Vite 8.4 (build and dev), webpack 5.114, esbui
 the one bundle unless `--splitting --format=esm` is given) and a page with no build and an import map. The CDN was
 imitated by a local server, since nothing is published.
 
-**Speed** on the same computer, load about 6, characters a second (best of 9 turns):
+**Speed** on the same computer, load about 2, characters a second (best of 9 turns):
 
 | Package | Long text | Short messages | First result |
 | --- | --- | --- | --- |
-| `lindera` 7.4.2 IPADIC (native) | 1,616,000 | 1,270,000 | 4 ms |
-| `lindera` 7.4.2 UniDic (native) | 959,000 | 804,000 | 4 ms |
-| kirimoji m | 865,000 | 1,238,000 | 25 ms |
-| `kuromoji` | 858,000 | 973,000 | 82 ms |
+| `lindera` 7.4.2 IPADIC (native) | 1,782,000 | 1,404,000 | 4 ms |
+| kirimoji m | 1,574,000 | 1,471,000 | 24 ms |
+| `lindera` 7.4.2 UniDic (native) | 1,043,000 | 880,000 | 4 ms |
+| `kuromoji` | 1,030,000 | 1,051,000 | 75 ms |
 
-So `kirimoji` is level with `kuromoji` on long text and 1.3 times faster on short messages. The trial's "2.3 times
-faster" was on another computer and does not hold on this one. `lindera` 7.4.3 was a day old and was not installed.
+The versions: speed was measured with `lindera` **7.4.2**, because 7.4.3 was a day old and that computer does not
+install releases so new. Quality and download sizes are from 7.4.3.
+
+One round of profiling on long text (64% of the time was in adding a word to the lattice, 9% in collecting garbage)
+took `m` from 865,000 to the figure above with the same 2,036-sentence checksum. Kept: one search for the cheapest way
+into all words of one class (6% faster), and the lattice in typed arrays (55% faster). Nothing tried was dropped. Not
+tried: the tests of a character's kind, about 6% of the time.
 
 ## Running it again
 
