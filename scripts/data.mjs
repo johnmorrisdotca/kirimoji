@@ -218,6 +218,29 @@ const furigana = {
   }),
 };
 
+const memory = {
+  id: "memory",
+  title: ["Memory use", "メモリの使用量"],
+  note: [
+    "What each package adds to a process by loading and splitting 100,000 characters, in MB (Node 26 on Linux, arm64, in Docker; the middle of 3 runs by total); sudachi was given only 5,000. Private memory belongs to the process alone. File pages are parts of files read from disk, such as a dictionary; the system can drop them, and several processes can share them.",
+    "パッケージを読み込んで10万文字を分けたときに、プロセスが増やすメモリ（MB）です（Docker上のLinux arm64のNode 26、合計が中央の回の値、3回）。sudachiは5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などディスクから読んだファイルの部分で、システムが手放すことができ、複数のプロセスで共有できます。",
+  ],
+  heads: [
+    ["Package", "パッケージ"],
+    ["Total", "合計"],
+    ["Private", "専有"],
+    ["File pages", "ファイルのページ"],
+  ],
+  rows: [...packages.slice(0, 4), "@sglkc/kuromoji", ...packages.slice(4)]
+    .filter((key) => figures.memory[key])
+    .map((key) =>
+      row(
+        key,
+        ["total", "private", "file"].map((kind) => cell(number(figures.memory[key][kind]), figures.memory[key][kind])),
+      ),
+    ),
+};
+
 // The summary: one row for each package, one column for each thing a chooser asks about. An accuracy figure is the
 // average over the three test texts, so no text is picked for being kind to anybody.
 const compared = [
@@ -281,8 +304,9 @@ const measures = [
     weight: 2,
   },
   {
+    memory: true,
     head: ["Memory, MB", "メモリ（MB）"],
-    of: (key) => figures.memory[key] ?? null,
+    of: (key) => figures.memory[key]?.total ?? null,
     kind: "cost",
     show: number,
     weight: 2,
@@ -300,8 +324,8 @@ const summary = {
   id: "summary",
   title: ["Summary of all packages", "全パッケージのまとめ"],
   note: [
-    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is the resident memory a package adds by loading and splitting 100,000 characters in a process of its own (Node, the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. lindera reads its dictionary from disk as it needs it, so its figure changes between computers: on a second Mac it was 40 MB (IPADIC) and 126 MB (UniDic).",
-    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときに増える常駐メモリです（Node、パッケージごとに別のプロセス、3回の中央の値）。sudachiは10万文字が現実的な時間で終わらないので、5,000文字で測りました。linderaは辞書を必要な分だけディスクから読むので、値はコンピューターによって変わります。別のMacでは40 MB（IPADIC）と126 MB（UniDic）でした。`,
+    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is what a package adds to a process by loading and splitting 100,000 characters, private memory and file pages together (Node 26 on Linux, arm64, in Docker; the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. Private memory belongs to the process alone. File pages are parts of files read from disk, such as a dictionary; the system can drop them, and several processes can share them.",
+    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときにプロセスが増やすメモリで、専有メモリとファイルのページの合計です（Docker上のLinux arm64のNode 26、3回の中央の値）。sudachiは10万文字が現実的な時間で終わらないので、5,000文字で測りました。専有メモリは、そのプロセスだけが使うメモリです。ファイルのページは、辞書などディスクから読んだファイルの部分で、システムが手放すことができ、複数のプロセスで共有できます。`,
   ],
   heads: [["Package", "パッケージ"], ...measures.map((measure) => measure.head)],
   rows: compared.map((key) =>
@@ -320,10 +344,10 @@ const summary = {
 
 // The overall ranking: only packages that give readings, since that is what this one is for.
 const ranked = compared.filter((key) => wholeOf(key) !== null && average(key, "reading") !== null);
-function score(key, weights, plain) {
+function score(key, weights, plain, list = measures) {
   let sum = 0;
   let total = 0;
-  measures.forEach((measure, i) => {
+  list.forEach((measure, i) => {
     const value = measure.of(key);
     const values = ranked.map(measure.of);
     const top = measure.kind === "cost" ? Math.min(...values) : Math.max(...values);
@@ -335,9 +359,9 @@ function score(key, weights, plain) {
   return Math.exp(sum / total);
 }
 const weights = measures.map((measure) => measure.weight);
-const order = (w, plain) => [...ranked].sort((a, b) => score(b, w, plain) - score(a, w, plain));
+const order = (w, plain, list) => [...ranked].sort((a, b) => score(b, w, plain, list) - score(a, w, plain, list));
 // Would another choice of weights change who is first? Ten thousand random choices, the same ones every time.
-function firsts(plain) {
+function firsts(plain, list) {
   let seed = 1;
   const random = () => {
     seed = (seed * 48271) % 2147483647;
@@ -350,19 +374,38 @@ function firsts(plain) {
       order(
         measures.map(() => -Math.log(random())),
         plain,
+        list,
       )[0]
     ]++;
   return Object.fromEntries(Object.entries(count).map(([key, n]) => [key, (100 * n) / draws]));
 }
 const chance = firsts(false);
 const placePlain = order(weights, true);
+// The same three, with private memory alone counted in place of all of it.
+const privately = measures.map((measure) =>
+  measure.memory ? { ...measure, of: (key) => figures.memory[key]?.private ?? null } : measure,
+);
+const own = (() => {
+  const [first, second] = order(weights, false, privately);
+  const share = firsts(false, privately);
+  const [often] = [...ranked].sort((a, b) => share[b] - share[a]);
+  return {
+    first: name(first),
+    score: score(first, weights, false, privately).toFixed(2),
+    second: name(second),
+    next: score(second, weights, false, privately).toFixed(2),
+    often: name(often),
+    share: share[often].toFixed(1),
+    plain: name(order(weights, true, privately)[0]),
+  };
+})();
 
 const ranking = {
   id: "ranking",
   title: ["Overall ranking", "総合順位"],
   note: [
-    "Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.",
-    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリはダウンロードと同じ決め方と重みで採点します。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
+    `Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. If only private memory is counted, ${own.first} comes first by the main score (${own.score}; ${own.second} ${own.next}), ${own.often} comes first under the most random weights (${own.share}%), and ${own.plain} is first under the second scoring. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.`,
+    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリは専有メモリとファイルのページの合計です。辞書の読み込み方にかかわらず、パッケージがコンピューターに使わせるメモリの全部だからです。ダウンロードと同じ決め方と重みで採点します。専有メモリだけを数えると、基本の採点では${own.first}が1位（${own.score}、${own.second}は${own.next}）、ランダムな重みでは${own.often}が最も多く1位になり（${own.share}％）、別の採点では${own.plain}が1位です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
   ],
   heads: [
     ["Place", "順位"],
@@ -434,7 +477,9 @@ function behind() {
   add(["Speed, long text (characters/s)", "速さ：長い文章（文字/秒）"], times("longCharsPerSecond"));
   add(["Speed, short messages (characters/s)", "速さ：短い文（文字/秒）"], times("shortCharsPerSecond"));
   add(["First split (ms, lower is better)", "初回の分割（ミリ秒、小さいほど良い）"], times("firstResultMs"), true);
-  add(["Memory (MB, lower is better)", "メモリ（MB、小さいほど良い）"], figures.memory, true);
+  const memoryOf = (kind) => Object.fromEntries(Object.entries(figures.memory).map(([key, one]) => [key, one[kind]]));
+  add(["Memory (MB, lower is better)", "メモリ（MB、小さいほど良い）"], memoryOf("total"), true);
+  add(["Private memory (MB, lower is better)", "専有メモリ（MB、小さいほど良い）"], memoryOf("private"), true);
   add(["Download (bytes, lower is better)", "ダウンロード（バイト、小さいほど良い）"], figures.sizes, true);
   return rows;
 }
@@ -460,7 +505,7 @@ const ahead = {
 // not ranked has none and comes after. kuroshiro is how kuromoji is used for readings, so it has kuromoji's place.
 const places = new Map(order(weights, false).map((key, i) => [key, i + 1]));
 places.set("kuroshiro", places.get("kuromoji"));
-for (const table of [summary, borders, readings, hard, sentences, daily, speed]) {
+for (const table of [summary, borders, readings, hard, sentences, daily, speed, memory]) {
   const place = (one) => places.get(one.key) ?? Number.POSITIVE_INFINITY;
   table.heads.splice(1, 0, ["Rank", "順位"]);
   table.rows = [...table.rows].sort((a, b) => place(a) - place(b) || 0);
@@ -487,7 +532,7 @@ export const facts = {
   "cost.東+京都": number(costs.東 + costs.京都),
 };
 
-export const tables = [summary, ranking, ahead, borders, readings, sentences, daily, hard, speed, furigana];
+export const tables = [summary, ranking, ahead, borders, readings, sentences, daily, hard, speed, memory, furigana];
 
 // The row labels that are English words.
 const japanese = {
