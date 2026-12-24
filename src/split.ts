@@ -170,7 +170,8 @@ export function split(model: Model, input: string): Word[] {
     // A surrogate pair is one character.
     const step = code >= 0xd800 && code <= 0xdbff && position + 1 < length ? 2 : 1;
     let runEnd = position + step;
-    while (runEnd < length && runEnd - position < 64 && step === 1 && kindOf(text.charCodeAt(runEnd)) === kind) runEnd++;
+    while (runEnd < length && runEnd - position < 64 && step === 1 && kindOf(text.charCodeAt(runEnd)) === kind)
+      runEnd++;
     const guesses = model.unknown.get(kind.name) ?? model.unknown.get("DEFAULT") ?? anyGuess;
     for (const unknown of guesses) {
       if (kind.run) add(position, runEnd, -1, unknown, unknown.previous, unknown.next, unknown.cost);

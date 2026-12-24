@@ -122,7 +122,8 @@ export function loadModel(bytes: Uint8Array): Model {
     base: (word, surface) =>
       baseKind[word] === 0
         ? surface
-        : surface.slice(0, surface.length - (baseCut[baseAt[word] as number] as number)) + bases[baseAt[word] as number],
+        : surface.slice(0, surface.length - (baseCut[baseAt[word] as number] as number)) +
+          bases[baseAt[word] as number],
   };
 }
 

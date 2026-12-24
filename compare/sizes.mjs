@@ -6,7 +6,10 @@ import { gzipSync } from "node:zlib";
 const here = (path) => new URL(path, import.meta.url);
 const size = (path) => statSync(here(path)).size;
 const zipped = (path) => gzipSync(readFileSync(here(path)), { level: 9 }).length;
-const all = (dir, end) => readdirSync(here(dir)).filter((f) => f.endsWith(end)).map((f) => `${dir}/${f}`);
+const all = (dir, end) =>
+  readdirSync(here(dir))
+    .filter((f) => f.endsWith(end))
+    .map((f) => `${dir}/${f}`);
 const sum = (list, measure) => list.reduce((a, f) => a + measure(f), 0);
 
 const code = sum(all("../dist", ".js"), zipped);
@@ -17,7 +20,9 @@ const sizes = {
   "lindera (IPADIC)": size("../data/lindera-ipadic.zip") + zipped("node_modules/lindera-wasm/lindera_wasm_bg.wasm"),
   "lindera (UniDic)": size("../data/lindera-unidic.zip") + zipped("node_modules/lindera-wasm/lindera_wasm_bg.wasm"),
   "sudachi (mode C)": zipped("node_modules/sudachi/sudachi.js"),
-  ...Object.fromEntries(["xs", "s", "m", "l", "all"].map((n) => [`viterbite ${n}`, size(`../models/${n}.bin.gz`) + code])),
+  ...Object.fromEntries(
+    ["xs", "s", "m", "l", "all"].map((n) => [`viterbite ${n}`, size(`../models/${n}.bin.gz`) + code]),
+  ),
 };
 sizes["@sglkc/kuromoji"] = sizes.kuromoji;
 console.table(sizes);

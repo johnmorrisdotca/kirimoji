@@ -16,7 +16,11 @@ if (process.argv[2] === "first") {
 
 const all = [...corpora["gsd-test"](), ...corpora.pud()];
 const long = all.map((s) => s.text).join("");
-const short = corpora.knbc().map((s) => s.text).filter((t) => t.length <= 40).slice(0, 2000);
+const short = corpora
+  .knbc()
+  .map((s) => s.text)
+  .filter((t) => t.length <= 40)
+  .slice(0, 2000);
 const shortLength = short.reduce((a, t) => a + t.length, 0);
 
 // sudachi 0.1.5 takes about a tenth of a second for any call, so it gets a small sample and fewer turns.
@@ -48,7 +52,14 @@ for (let round = 0; round < 5; round++) {
     best[name].first = Math.min(best[name].first, Number(out.split(" ")[0]));
   }
 }
-const results = { load: loadavg(), longLength: long.length, shortLength, shortCount: short.length, checked, systems: {} };
+const results = {
+  load: loadavg(),
+  longLength: long.length,
+  shortLength,
+  shortCount: short.length,
+  checked,
+  systems: {},
+};
 for (const name of names) {
   results.systems[name] = {
     longCharsPerSecond: Math.round(1000 / best[name].long),

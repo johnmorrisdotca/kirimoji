@@ -46,7 +46,8 @@ export function scorer(isUnknown) {
         count("recall", !!same);
         if (word.upos === "PROPN" || /固有名詞|人名|地名|組織名/u.test(word.xpos ?? "")) count("names", !!same);
         if (katakana.test(word.surface) && word.surface.length > 1) count("katakana", !!same);
-        if (previous && /^[0-9０-９〇一二三四五六七八九十百千万億]+$/u.test(previous.surface)) count("counters", !!same);
+        if (previous && /^[0-9０-９〇一二三四五六七八九十百千万億]+$/u.test(previous.surface))
+          count("counters", !!same);
         if (isUnknown(word.surface)) count("unknown", !!same);
         if (kanji.test(word.surface) && word.reading) {
           count("reading", !!same && sound(same.reading) === sound(word.reading));

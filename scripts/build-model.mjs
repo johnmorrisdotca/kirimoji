@@ -94,7 +94,10 @@ function cluster(count, asPrevious) {
   const vectors = Array.from({ length: ids }, (_, id) => vector(id));
   const k = Math.min(count, ids);
   // Id 0, the start and end of a text, always has a class of its own.
-  let centres = order.filter((id) => id !== 0).slice(0, k - 1).map((id) => vectors[id].slice());
+  let centres = order
+    .filter((id) => id !== 0)
+    .slice(0, k - 1)
+    .map((id) => vectors[id].slice());
   const of = new Int32Array(ids);
   for (let round = 0; round < 6; round++) {
     for (let id = 1; id < ids; id++) {
@@ -160,13 +163,13 @@ const frequency = (entry) => {
 const rank = (lambda) =>
   entries
     .map((entry) => {
-    const length = [...entry.surface].length;
-    // Particles, endings, marks and single characters are few and are in nearly every sentence.
-    const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
-    const seen = lambda * Math.log(frequency(entry) + 0.01);
-    return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed ? 20000 : 0) };
-  })
-  .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
+      const length = [...entry.surface].length;
+      // Particles, endings, marks and single characters are few and are in nearly every sentence.
+      const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
+      const seen = lambda * Math.log(frequency(entry) + 0.01);
+      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed ? 20000 : 0) };
+    })
+    .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 
 mkdirSync("models", { recursive: true });
 const made = new Map();
