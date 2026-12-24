@@ -56,7 +56,7 @@ console.log(split(model, "図書館で勉強した", { units: "long" }).map((wor
 
 Long units are not IPADIC's words either. They take 人, 者, 性 and 的 into the word before, which `kuromoji` often leaves
 apart; honorifics, plurals and place endings stay apart, and so do two nouns such as 腕 and 時計. Of 1,000 news
-sentences, 93.8% of `kuromoji`'s words come out the same in short units and 89.7% in long ones; of 1,000 everyday
+sentences, 94.0% of `kuromoji`'s words come out the same in short units and 89.8% in long ones; of 1,000 everyday
 sentences, 94.4% and 93.1%. That is why short units are the default.
 
 White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as

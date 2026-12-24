@@ -35,7 +35,7 @@ Only the packages that give readings are ranked. In each column of the summary, 
 | Place | Package | Score | First with random weights, % | Place, simple ratios |
 | ---: | --- | ---: | ---: | ---: |
 | **1** | Kirimoji (m) | 0.84 | 74.8 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 23.0 | 2 |
+| 2 | lindera (IPADIC) | 0.52 | 23.1 | 2 |
 | 3 | lindera (UniDic) | 0.43 | 2.2 | 3 |
 | 4 | kuromoji | 0.36 | 0.0 | 4 |
 | 5 | sudachi (mode C) | 0.20 | 0.0 | 5 |
@@ -64,7 +64,7 @@ One row for every measure on these pages where another package does better than 
 | Speed, long text (characters/s) | Intl.Segmenter | 7,903,940 | 991,806 | 3 |
 | Speed, short messages (characters/s) | Intl.Segmenter | 5,892,778 | 924,902 | 3 |
 | First result (ms, lower is better) | tiny-segmenter | 2 | 29 | 4 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,501,562 | 2 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,504,014 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -86,8 +86,8 @@ Words with both ends right, in percent (word F1). GSD (sentences from web pages)
 | lindera (IPADIC) | 11.39 MB | 92.4 | 92.3 | 94.0 | 93.9 | 78.1 |
 | **Kirimoji (m)** | 1.50 MB | 98.4 | 98.4 | 99.0 | 99.0 | 78.5 |
 | **Kirimoji (m1)** | 1.13 MB | 97.2 | 97.2 | 98.5 | 98.5 | 77.7 |
-| **Kirimoji (s)** | 235 kB | 90.0 | 90.0 | 94.4 | 94.4 | 72.7 |
-| **Kirimoji (xs)** | 93 kB | 59.9 | 59.9 | 65.6 | 65.6 | 51.0 |
+| **Kirimoji (s)** | 237 kB | 90.0 | 90.0 | 94.4 | 94.4 | 72.7 |
+| **Kirimoji (xs)** | 95 kB | 59.9 | 59.9 | 65.6 | 65.6 | 51.0 |
 | budoux | 11 kB | 4.9 | 4.9 | 4.4 | 4.4 | 11.2 |
 | tiny-segmenter | 9 kB | 87.2 | 88.8 | 89.2 | 91.4 | 71.4 |
 | Intl.Segmenter | 0 | 80.4 | 80.4 | 83.3 | 83.3 | 72.6 |
@@ -206,7 +206,7 @@ The share of `kuromoji`'s words that come out the same, on 1,000 sentences of ea
 
 | Sentences | Short | Long |
 | --- | ---: | ---: |
-| News (GSD test and PUD) | 93.8% | 89.7% |
+| News (GSD test and PUD) | 94.0% | 89.8% |
 | Everyday (Tatoeba) | 94.4% | 93.1% |
 
 ## Another test

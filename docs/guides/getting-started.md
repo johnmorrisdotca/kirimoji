@@ -51,4 +51,4 @@ console.log(read(model, "東京に行った", "latin"));
 | --- | ---: | ---: | --- |
 | `models/m` | 214,000 | 1.50 MB | As a rule. |
 | `models/m1` | 150,000 | 1.13 MB | The download matters more than rare words and names. |
-| `models/s` | 30,000 | 233 kB | Very small, for rough splitting: see [the comparison](comparison.md). |
+| `models/s` | 30,000 | 237 kB | Very small, for rough splitting: see [the comparison](comparison.md). |

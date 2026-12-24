@@ -99,7 +99,7 @@ Only the packages that give readings are ranked. In each column of the summary, 
 | Place | Package | Score | First with random weights, % | Place, simple ratios |
 | ---: | --- | ---: | ---: | ---: |
 | **1** | Kirimoji (m) | 0.84 | 74.8 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 23.0 | 2 |
+| 2 | lindera (IPADIC) | 0.52 | 23.1 | 2 |
 | 3 | lindera (UniDic) | 0.43 | 2.2 | 3 |
 | 4 | kuromoji | 0.36 | 0.0 | 4 |
 | 5 | sudachi (mode C) | 0.20 | 0.0 | 5 |
@@ -113,7 +113,7 @@ Only the packages that give readings are ranked. In each column of the summary, 
 | 順位 | パッケージ | 得点 | 無作為の重みで一位（％） | 単純な比の順位 |
 | ---: | --- | ---: | ---: | ---: |
 | **1** | Kirimoji (m) | 0.84 | 74.8 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 23.0 | 2 |
+| 2 | lindera (IPADIC) | 0.52 | 23.1 | 2 |
 | 3 | lindera (UniDic) | 0.43 | 2.2 | 3 |
 | 4 | kuromoji | 0.36 | 0.0 | 4 |
 | 5 | sudachi (mode C) | 0.20 | 0.0 | 5 |
@@ -140,7 +140,7 @@ One row for every measure on these pages where another package does better than 
 | Speed, long text (characters/s) | Intl.Segmenter | 7,903,940 | 991,806 | 3 |
 | Speed, short messages (characters/s) | Intl.Segmenter | 5,892,778 | 924,902 | 3 |
 | First result (ms, lower is better) | tiny-segmenter | 2 | 29 | 4 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,501,562 | 2 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,504,014 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -164,7 +164,7 @@ One row for every measure on these pages where another package does better than 
 | 速さ・長い文章（字/秒） | Intl.Segmenter | 7,903,940 | 991,806 | 3 |
 | 速さ・短い文（字/秒） | Intl.Segmenter | 5,892,778 | 924,902 | 3 |
 | 最初の結果（ミリ秒、小さいほうが良い） | tiny-segmenter | 2 | 29 | 4 |
-| ダウンロード（バイト、小さいほうが良い） | tiny-segmenter | 8,897 | 1,501,562 | 2 |
+| ダウンロード（バイト、小さいほうが良い） | tiny-segmenter | 8,897 | 1,504,014 | 2 |
 
 <!-- /bench:ahead:ja -->
 
