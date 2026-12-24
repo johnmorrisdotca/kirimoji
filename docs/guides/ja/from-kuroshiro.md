@@ -23,7 +23,7 @@ await kuroshiro.init(new KuromojiAnalyzer());
 const model = await openModel(data);
 ```
 
-`kuroshiro` は変換のたびに待ちます。このパッケージで待つのは読み込みだけです。`read`、`readings`、`furigana`、`rubyHtml` は、モデルと文章を受け取り、すぐに返します。
+`kuroshiro` の変換はすべて非同期です。このパッケージで非同期なのは、読み込みだけです。`read`、`readings`、`furigana`、`rubyHtml` は、モデルと文章を受け取り、結果をそのまま返します。
 
 ## ひらがなとカタカナ
 
@@ -41,7 +41,7 @@ console.log(read(model, text, { script: "katakana" }));
 
 ## ローマ字
 
-`to: "romaji"` は `"latin"` にあたります。つねにヘボン式で、語ごとに空白を入れます。動詞に続く部分はつなげます。
+`to: "romaji"` は `"latin"` にあたります。つねにヘボン式で、単語ごとに空白を入れます。動詞に続く部分はつなげます。
 
 ```js no-run
 const trip = "友達と京都へ行きました。";
@@ -74,9 +74,9 @@ console.log(parts.map((part) => (part.reading ? `${part.text}(${part.reading})` 
 //> 食(た)べ物(もの)を買(か)う
 ```
 
-## 語の間の空白
+## 単語の間の空白
 
-`mode: "spaced"` は `readings` にあたります。語ごとの読みを位置付きで返します。
+`mode: "spaced"` は `readings` にあたります。単語ごとの読みを、位置と一緒に返します。
 
 ```js no-run
 const short = "雨が降っています";
@@ -100,7 +100,7 @@ console.log(readings(model, short, { script: "hiragana" }).map((piece) => piece.
 </script>
 ```
 
-このパッケージはimport mapか、バンドラーだけで使えます。
+このパッケージに必要なのは、import mapかバンドラーだけです。
 
 ```html kirimoji
 <script type="importmap">
@@ -141,5 +141,5 @@ console.log(readings(model, short, { script: "hiragana" }).map((piece) => piece.
 - **ヘボン式だけです。** 日本式とパスポート式はありません。
 - **文字の判定やかなの変換だけをする補助関数はありません。**
 - **ほかの解析器は使えません。** 分割はこのパッケージ独自のものです。
-- **読みが違う箇所があります。** 多くは、一方が改まった読み、もう一方がふだんの読みを選ぶ場合です。
-- **文章中のローマ字**（CD、UFOなど）はそのままです。
+- **読みが違う箇所があります。** 多くは、一方が改まった読みを、もう一方がふだんの読みを選ぶ場合です。
+- **文章中のアルファベット**（CD、UFOなど）はそのままです。
