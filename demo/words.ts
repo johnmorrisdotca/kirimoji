@@ -1,8 +1,8 @@
 export const WORDS = {
   en: {
     pitch:
-      "Words and furigana for Japanese text from a {size} download (kuromoji: {their_size}), with {ours}% of Tatoeba’s unseen sentences read right from end to end (kuroshiro, on kuromoji: {theirs}%).",
-    name: "The name is “cut letters”: a text is cut into its words.",
+      "Splits Japanese text into words with readings and furigana from a {size} download (kuromoji: {their_size}). It reads {ours}% of Tatoeba test sentences completely correctly (kuroshiro with kuromoji: {theirs}%).",
+    name: "Kirimoji means “cut letters”: here, a text is cut into words.",
     nameLink: "About the name",
     install: "Not on npm yet.",
     docs: "Docs",
@@ -16,7 +16,7 @@ export const WORDS = {
     table: "Table",
     text: "Japanese text",
     examples: "Examples",
-    length: "Words",
+    length: "Word length",
     short: "Short",
     long: "Long",
     show: "Show",
@@ -33,11 +33,11 @@ export const WORDS = {
     katakana: "Katakana",
     loading: "Loading the dictionary ({size})…",
     failed: "The dictionary could not be loaded.",
-    split: "{words} words in {ms} ms. Nothing is sent anywhere.",
+    split: "{words} words in {ms} ms. Your text stays in your browser.",
     howIntro:
-      "The dictionary words that start at each character of your first sentence, cheapest first, with their costs. The ones marked are the cheapest way through: a word's cost is added to the cost of following its neighbour.",
+      "Dictionary words that start at each character of your first sentence (up to 24 characters), with their costs; a lower cost means a likelier word. The highlighted words are the result: the sequence with the lowest total of word costs and costs for each pair of neighbouring words.",
     howAfter:
-      "Afterwards a few rules read numbers with their counters and choose the everyday reading. The guide “How a sentence is split” shows each step.",
+      "Then a few rules read numbers with their counters and choose everyday readings. See the guide “How a sentence is split”.",
     lattice: "Dictionary words at each character",
     none: "none",
   },

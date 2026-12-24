@@ -5,7 +5,7 @@
  * - `model-cut-short`: part of the file is missing, or something was added to it.
  * - `model-newer`: a later version of the package made the model.
  * - `model-damaged`: the file is whole and its contents have changed.
- * - `no-decompression`: the model is compressed and this place cannot decompress it.
+ * - `no-decompression`: the model is compressed and this runtime cannot decompress it.
  * - `bad-argument`: a function was given something it does not take.
  *
  * @example
