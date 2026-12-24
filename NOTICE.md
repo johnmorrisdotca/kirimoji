@@ -2,8 +2,15 @@
 
 The code is MIT (see `LICENSE`). A model file made by `scripts/build-model.mjs` holds words and costs from
 UniDic-mecab 2.1.2, taken here under its BSD licence, and must travel with this notice. Which words a small model
-keeps is decided partly by counting them in Tatoeba's Japanese sentences (https://tatoeba.org, CC BY 2.0 FR); no
-sentence is in a model.
+keeps, and how its classes of words are drawn, are decided partly by counting words in free text:
+
+- Tatoeba's Japanese sentences (https://tatoeba.org), CC BY 2.0 FR.
+- The first 40 MB of the first part of the Japanese Wikipedia dump of 1 December 2026
+  (https://dumps.wikimedia.org/jawiki/), by Wikipedia's contributors, CC BY-SA 4.0 and GFDL
+  (https://dumps.wikimedia.org/legal.html).
+
+No sentence of either is in a model or in this repository: only the choice of dictionary words and the grouping of
+their ids come from the counts.
 
 ## UniDic
 

@@ -25,8 +25,10 @@ for (const word of split(model, "東京に行った")) console.log(word.surface,
 
 ## Results so far
 
-A 1.05 MB model splits about as well as `kuromoji` (17.9 MB) and is about twice as fast; on blog text `kuromoji` is
-a little ahead. Under 500 kB, `tiny-segmenter` splits better. The tables and their limits are in `TRIAL.md`.
+A 1.50 MB model is ahead of `kuromoji` (17.9 MB) on word borders, readings and dictionary forms on two checked
+corpora, and about twice as fast. On blog text it is slightly behind on borders (77.8 against 78.0) and readings
+(74.7 against 75.4). The corpora follow UniDic's idea of a word, which favours this package over `kuromoji`. The
+tables and their limits are in `TRIAL.md`.
 
 ## What it does not do
 

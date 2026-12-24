@@ -189,7 +189,49 @@ Untested: any browser, a phone, memory use, Bun and Deno. The 66 to 1,049 kB set
    read the licence of a newer UniDic.
 3. Try it in browsers and on a phone (load time, memory, a worker), then decide the model files' packaging.
 
+## Step 1: the gaps to kuromoji
+
+Three changes, each chosen on GSD dev only. The test sets were run once, with the settings already chosen.
+
+1. **How much each context id is used is counted, not guessed.** The trial took a word's own cost as a sign of how
+   common it is, and drew the classes of words from that. The ids of common function words got little weight and were
+   grouped with others. The weight now comes from counting words in free text. This is the large gain: on GSD dev at
+   about 1.5 MB, dictionary forms went from 80.8 to 98.4 and word F1 from 93.7 to 95.5.
+2. **More free text.** 41 MB of lines from the Japanese Wikipedia beside Tatoeba's sentences. With the weights as in
+   the trial, this alone moved word F1 from 92.5 to 93.7 and names from 71 to 86.
+3. **A correction for each word** for what its class loses: fitted by weighted least squares and added to the word's
+   own cost, so it takes no room. The gain is small (names 84.3 to 85.1, word F1 95.46 to 95.52).
+
+The model to use is `m`: 217,000 words, 512 classes, 1,497,460 bytes to download with the code. Figures in percent,
+`kuromoji` (17.9 MB) first, then `m` at 1.50 MB and `m1` at 1.09 MB:
+
+| Line | GSD `kuromoji` | `m` | `m1` | PUD `kuromoji` | `m` | `m1` | Blogs `kuromoji` | `m` | `m1` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Word F1 | 92.2 | 96.6 | 95.3 | 93.2 | 96.0 | 95.5 | 78.0 | 77.8 | 77.0 |
+| Readings | 87.6 | 95.3 | 93.4 | 89.0 | 96.6 | 95.9 | 75.4 | 74.7 | 73.9 |
+| Dictionary forms | 86.9 | 97.9 | 95.8 | 88.8 | 98.5 | 97.4 | 43.0 | 46.1 | 44.6 |
+| Names | 83.1 | 85.9 | 78.3 | 80.8 | 88.8 | 88.5 | — | — | — |
+| Katakana words | 82.4 | 98.1 | 98.0 | 80.1 | 93.7 | 93.7 | 89.2 | 93.4 | 93.5 |
+| After a number | 95.0 | 99.2 | 98.8 | 94.7 | 98.7 | 98.7 | 82.8 | 87.9 | 87.6 |
+| Not in UniDic | 75.7 | 15.4 | 15.4 | 78.8 | 26.0 | 26.0 | 17.4 | 0.6 | 0.6 |
+
+Speed of `m`, provisional (busy computer): 843,000 characters a second on long text and 1,081,000 on short messages,
+against 453,000 and 474,000 for `kuromoji`; first result 42 ms against 140 ms. `s` (206 kB) now splits about as well
+as `tiny-segmenter` (87.8 against 87.2 on GSD, 91.0 against 89.2 on PUD), which changes the trial's finding for that
+size on these two corpora.
+
+**Not reached.**
+
+- Blog borders: 77.8 against 78.0. The whole of UniDic (47.2 MB, `lindera`) gives 78.2.
+- Blog readings: 74.7 against 75.4. The whole of UniDic gives 74.9, so no cut of this dictionary reaches the line.
+- Words the dictionary lacks, though the test favours IPADIC: it counts what UniDic 2.1.2 does not have.
+
+**A newer UniDic.** UniDic-cwj 202512 is offered under GPL 2.0, LGPL 2.1 or the modified BSD licence (NINJAL's
+download page), as 2.1.2 is, so it could be used. It was not tried: it is a much larger dictionary with its own matrix.
+
 ## Running it again
 
 `npm run data`, `npm run build`, `npm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install
 `compare/` with `npm install --ignore-scripts`; `lindera`'s dictionaries go in `data/` from its 7.4.3 release).
+The tables of sections 5 and 6 are the trial's, made before step 1. The Wikipedia dump's address points at the latest
+dump, so a later run counts other text.
