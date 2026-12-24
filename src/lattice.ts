@@ -1,5 +1,6 @@
 import { dictionaryOf, type Model } from "./model.js";
-import { normalize } from "./normalize.js";
+import { KirimojiError } from "./error.js";
+import { compose, normalize } from "./normalize.js";
 
 /**
  * A word of the dictionary as one place in a text could start it.
@@ -40,12 +41,24 @@ export interface Candidate {
 export function wordsAt(model: Model, text: string, start: number): Candidate[] {
   const dictionary = dictionaryOf(model);
   const { trie } = dictionary;
-  const written = normalize(text);
+  if (typeof text !== "string") throw new KirimojiError("bad-argument", "the text is a string");
+  if (!Number.isInteger(start)) {
+    throw new KirimojiError("bad-argument", "the place in the text is a whole number");
+  }
+  // As split does: marks that stand apart are taken into the character before them.
+  const plain = /\p{M}/u.test(text) ? compose(text) : undefined;
+  const written = normalize(plain ? plain.text : text);
+  /** The offset in the text as typed of an offset in the text the dictionary reads. */
+  const typed = (at: number): number => {
+    const before = written.at[at] as number;
+    return plain ? (plain.at[before] as number) : before;
+  };
   const found = new Map<string, Candidate>();
-  const first = written.at.indexOf(start);
+  const from = plain ? plain.at.indexOf(start) : start;
+  const first = from < 0 ? -1 : written.at.indexOf(from);
   let node = first < 0 || first >= written.text.length ? 0 : (trie.start[written.text.charCodeAt(first)] as number);
   for (let end = first + 1; node !== 0; end++) {
-    const surface = text.slice(start, written.at[end]);
+    const surface = text.slice(start, typed(end));
     const spelled = written.text.slice(first, end);
     const row = trie.firstWord[node] as number;
     for (let word = row; word < row + (trie.wordCount[node] as number); word++) {

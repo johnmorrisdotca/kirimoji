@@ -1,3 +1,5 @@
+import { KirimojiError } from "./error.js";
+
 const names: Record<string, string> = {
   名詞: "noun",
   "名詞-固有名詞": "proper noun",
@@ -34,5 +36,8 @@ const named = (pos: string): string | undefined => (Object.hasOwn(names, pos) ? 
  * console.log(posName("名詞-固有名詞"), posName("助詞-格助詞")); // proper noun particle
  * ```
  */
-export const posName = (pos: string, language: "en" | "ja" = "en"): string =>
-  language === "ja" ? pos : (named(pos) ?? named(pos.split("-")[0] as string) ?? pos);
+export const posName = (pos: string, language: "en" | "ja" = "en"): string => {
+  if (typeof pos !== "string") throw new KirimojiError("bad-argument", "a part of speech is a string, as a word's pos");
+  if (language !== "en" && language !== "ja") throw new KirimojiError("bad-argument", 'a language is "en" or "ja"');
+  return language === "ja" ? pos : (named(pos) ?? named(pos.split("-")[0] as string) ?? pos);
+};

@@ -2,6 +2,7 @@ import { KirimojiError } from "./error.js";
 import { dictionaryOf, type Dictionary, type Model, type UnknownWord } from "./model.js";
 import type { Token, Word } from "./word.js";
 import { compose, normalize } from "./normalize.js";
+import { optionsOf } from "./options.js";
 import { everyday } from "./everyday.js";
 import { katakana } from "./kana.js";
 import { joinLong } from "./long.js";
@@ -113,8 +114,8 @@ export interface SplitOptions {
  * console.log(split(model, "東京に行った").map((word) => word.surface)); // [ "東京", "に", "行っ", "た" ]
  * ```
  */
-export function split(model: Model, input: string, options: SplitOptions = {}): Word[] {
-  const { units = "short" } = options;
+export function split(model: Model, input: string, options?: SplitOptions): Word[] {
+  const { units = "short" } = optionsOf(options);
   const dictionary = dictionaryOf(model);
   if (typeof input !== "string") throw new KirimojiError("bad-argument", "the text to split is a string");
   if (units !== "short" && units !== "long") {
@@ -134,6 +135,11 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
   }
   return words;
 }
+
+// Emoji made of several code points: flags, keycaps, and pictures with skin tones, joiners or tags.
+const joined = /\p{RI}\p{RI}|[#*0-9＃＊０-９]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|[\u{E0020}-\u{E007F}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})*)*/gu;
+// What a text with such an emoji has in it.
+const joining = /[\u200D\u20E3\p{RI}\p{Emoji_Modifier}\u{E0020}-\u{E007F}]/u;
 
 // The dictionary writes Latin letters and figures full width; a form of a word typed narrow is given narrow.
 const inWidthOf = (surface: string, base: string): string =>
@@ -191,6 +197,18 @@ function shortWords(model: Dictionary, input: string): Token[] {
     before = letter;
   }
 
+  // The length of the emoji that starts at each offset; no word starts or ends inside one.
+  let emoji: Map<number, number> | undefined;
+  let inEmoji: Uint8Array | undefined;
+  if (joining.test(text)) {
+    emoji = new Map();
+    inEmoji = new Uint8Array(length + 1);
+    for (const match of text.matchAll(joined)) {
+      emoji.set(match.index, match[0].length);
+      inEmoji.fill(1, match.index + 1, match.index + match[0].length);
+    }
+  }
+
   const add = (
     start: number,
     end: number,
@@ -202,6 +220,7 @@ function shortWords(model: Dictionary, input: string): Token[] {
   ): void => {
     // A run of Latin letters is never cut: the dictionary has each letter as a word, so SMBC would come out as four.
     if (inWord[end] && end - start < 64) return;
+    if (inEmoji?.[end]) return;
     let best = Number.POSITIVE_INFINITY;
     let bestNode = -1;
     // The first character is asked before the word is cut out of the text, which few words then need.
@@ -270,6 +289,16 @@ function shortWords(model: Dictionary, input: string): Token[] {
     }
     boundary = position;
 
+    const picture = emoji?.get(position);
+    if (picture) {
+      const first = text.codePointAt(position) as number;
+      const as = first > 0xffff ? "DEFAULT" : "SYMBOL";
+      for (const unknown of model.unknown.get(as) ?? anyGuess) {
+        add(position, position + picture, -1, unknown, unknown.previous, unknown.next, unknown.cost);
+      }
+      continue;
+    }
+
     let found = false;
     let node = trie.start[code] as number;
     for (let end = position + 1; node !== 0; end++) {
@@ -306,9 +335,9 @@ function shortWords(model: Dictionary, input: string): Token[] {
 
     if (found && !kind.always) continue;
     // A surrogate pair is one character.
-    const step = code >= 0xd800 && code <= 0xdbff && position + 1 < length ? 2 : 1;
+    const step = (text.codePointAt(position) as number) > 0xffff ? 2 : 1;
     let runEnd = position + step;
-    while (runEnd < length && runEnd - position < 64 && step === 1 && kindOf(text.charCodeAt(runEnd)) === kind)
+    while (runEnd < length && runEnd - position < 64 && step === 1 && !emoji?.has(runEnd) && kindOf(text.charCodeAt(runEnd)) === kind)
       runEnd++;
     const guesses = model.unknown.get(kind.name) ?? model.unknown.get("DEFAULT") ?? anyGuess;
     for (const unknown of guesses) {

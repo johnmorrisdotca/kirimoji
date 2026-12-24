@@ -97,7 +97,9 @@ function readHeader(bytes: Uint8Array, decoder: TextDecoder) {
 
 /** The inside of a model, after making sure it is one. */
 export function dictionaryOf(model: Model): Dictionary {
-  if (!model || !("trie" in model)) throw new KirimojiError("bad-argument", "the model comes from openModel or readModel");
+  if (typeof model !== "object" || model === null || !("trie" in model)) {
+    throw new KirimojiError("bad-argument", "the model comes from openModel or readModel");
+  }
   return model as Dictionary;
 }
 

@@ -4,6 +4,7 @@ import type { Model } from "./model.js";
 import type { SplitOptions } from "./split.js";
 import type { Word } from "./word.js";
 import { textAndWords } from "./text.js";
+import { KirimojiError } from "./error.js";
 
 /**
  * A stretch of the text, with the kana to set over it when it needs any. `text.slice(start, end)` is `text`.
@@ -223,7 +224,13 @@ const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => esc
 export function rubyHtml(parts: readonly Part[]): string;
 export function rubyHtml(model: Model, text: string, options?: SplitOptions): string;
 export function rubyHtml(first: Model | readonly Part[], text?: string, options?: SplitOptions): string {
+  if (typeof first === "string") {
+    throw new KirimojiError("bad-argument", "the model is missing: give a model and a text, or the parts furigana gave");
+  }
   const parts = Array.isArray(first) ? (first as readonly Part[]) : furigana(first as Model, text as string, options);
+  if (!parts.every((part) => typeof part?.text === "string")) {
+    throw new KirimojiError("bad-argument", "each part is one that furigana gave, with its text");
+  }
   return parts
     .map(({ text, reading }) =>
       reading

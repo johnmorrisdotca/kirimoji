@@ -102,8 +102,9 @@ describe("what is asked wrongly", () => {
   });
 
   it("aligns a reading that does not fit in good time", () => {
-    const surface = `${"漢あ".repeat(10)}い`;
-    const word = { surface, start: 0, end: surface.length, reading: "あ".repeat(30), base: surface, pos: "", known: true };
+    // Without remembering what fits nowhere, this takes some C(42, 11) tries.
+    const surface = `${"漢あ".repeat(11)}い`;
+    const word = { surface, start: 0, end: surface.length, reading: "あ".repeat(42), base: surface, pos: "", known: true };
     expect(furigana(surface, [word]).map((part) => part.text).join("")).toBe(surface);
   }, 2000);
 });
@@ -222,5 +223,91 @@ describe("wordsAt", () => {
     expect(wordsAt(model, "ｶﾞｯｺｳへ", 5)[0]?.surface).toBe("へ");
     expect(wordsAt(model, "本", 1)).toEqual([]);
     expect(wordsAt(model, "本", -1)).toEqual([]);
+  });
+});
+
+describe("half a character written in two", () => {
+  it.each(["abc \uD83Dxyz def", "a\uD800bc", "\uD800 ab", "本\uDC00を読む", "\uD800"])("loses nothing: %j", (text) => {
+    holds(text);
+    expect(surfaces(text).join("")).toBe(text.replaceAll(" ", ""));
+  });
+});
+
+describe("emoji made of several code points", () => {
+  const emoji = ["👨‍👩‍👧", "👍🏽", "🇯🇵", "❤️‍🔥", "☝🏽", "🏳️‍🌈", "1️⃣", "#️⃣", "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"];
+
+  it.each(emoji)("%s is one word, unchanged when read", (one) => {
+    for (const text of [one, `今日は${one}です`, `★${one}★`, `abc${one}12`]) {
+      expect(surfaces(text)).toContain(one);
+      expect(split(model, text, { units: "long" }).map((word) => word.surface)).toContain(one);
+      for (const script of ["hiragana", "katakana", "latin"] as const) expect(read(model, text, { script })).toContain(one);
+      holds(text);
+    }
+  });
+
+  it("stay apart side by side", () => {
+    expect(surfaces("🇯🇵🇨🇦👍🏽👍")).toEqual(["🇯🇵", "🇨🇦", "👍🏽", "👍"]);
+    expect(surfaces("1️⃣2️⃣")).toEqual(["1️⃣", "2️⃣"]);
+  });
+});
+
+describe("options that are no object", () => {
+  it.each([null, "long", 1, []])("are refused by every function: %j", (options) => {
+    const given = options as unknown as object;
+    for (const call of [
+      () => split(model, "図書館", given),
+      () => read(model, "図書館", given),
+      () => readings(model, "図書館", given),
+      () => furigana(model, "図書館", given),
+      () => rubyHtml(model, "図書館", given),
+      () => read("図書館", split(model, "図書館"), given),
+    ]) {
+      expect(call).toThrow(expect.objectContaining({ name: "KirimojiError", code: "bad-argument" }));
+    }
+  });
+});
+
+describe("a model that is missing or not opened", () => {
+  const refused = expect.objectContaining({ name: "KirimojiError", code: "bad-argument" });
+  const any = (value: unknown) => value as never;
+
+  it("is said briefly when the model's text is given unopened", () => {
+    const data = "H4sIA".repeat(1000);
+    for (const call of [() => split(any(data), "本"), () => wordsAt(any(data), "本", 0), () => read(any(data), "本")]) {
+      expect(call).toThrow(refused);
+      try {
+        call();
+      } catch (error) {
+        expect((error as Error).message.length).toBeLessThan(200);
+      }
+    }
+  });
+
+  it.each([
+    () => read(any("abc")),
+    () => readings(any("abc")),
+    () => furigana(any("abc")),
+    () => rubyHtml(any("本")),
+    () => rubyHtml(any([null])),
+    () => read(any("abc"), any({})),
+    () => read("abc", any([null])),
+    () => furigana("abc", any([{}])),
+    () => split(any(undefined), "本"),
+    () => wordsAt(model, any(undefined), 0),
+    () => wordsAt(model, "本", any(undefined)),
+    () => posName(any(undefined)),
+    () => posName("名詞", any("fr")),
+  ])("is an error of this package: %s", (call) => {
+    expect(call).toThrow(refused);
+  });
+});
+
+describe("the words at a place", () => {
+  it("takes a mark typed apart into its kana, as split does", () => {
+    const text = "か\u3099っこうへ行く";
+    const [word] = split(model, text);
+    expect(wordsAt(model, text, 0).map((one) => one.surface)).toContain(word?.surface);
+    expect(wordsAt(model, text, 2).every((one) => text.slice(2).startsWith(one.surface))).toBe(true);
+    expect(wordsAt(model, text, 1)).toEqual([]);
   });
 });

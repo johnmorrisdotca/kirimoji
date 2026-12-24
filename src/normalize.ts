@@ -54,7 +54,8 @@ export function compose(input: string): Normalized {
   let offset = 0;
   for (const c of input) {
     const before = characters[characters.length - 1];
-    if (before !== undefined && !blank.test(before) && mark.test(c)) {
+    // The keycap's frame is a mark, and stays: without it 1️⃣ would be the figure 1.
+    if (before !== undefined && !blank.test(before) && mark.test(c) && c !== "\u20E3") {
       const one = (before + c).normalize("NFC");
       if (one.length === before.length) characters[characters.length - 1] = one;
     } else {

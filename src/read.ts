@@ -3,6 +3,7 @@ import { toLatin } from "./latin.js";
 import { isCounter, isNumber } from "./numbers.js";
 import type { Model } from "./model.js";
 import { KirimojiError } from "./error.js";
+import { optionsOf } from "./options.js";
 import type { SplitOptions } from "./split.js";
 import type { Token as Word } from "./word.js";
 import { textAndWords } from "./text.js";
@@ -84,9 +85,8 @@ export function readings(first: Model | string, second: string | readonly Word[]
   return piecesOf(input, words, script);
 }
 
-function scriptOf(options: ReadOptions = {}): Script {
-  if (typeof options !== "object") throw new KirimojiError("bad-argument", 'options are an object, as { script: "latin" }');
-  const { script = "hiragana" } = options;
+function scriptOf(options: ReadOptions | undefined): Script {
+  const { script = "hiragana" } = optionsOf(options);
   if (script !== "hiragana" && script !== "katakana" && script !== "latin") {
     throw new KirimojiError("bad-argument", `a script is "hiragana", "katakana" or "latin", not "${script}"`);
   }
