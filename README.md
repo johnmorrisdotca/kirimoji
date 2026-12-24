@@ -43,7 +43,7 @@ formal: 私 is わたし, 日本 にほん. A few words are decided by their nei
 ## Results so far
 
 The model to use is 1.5 MB with the code. On 6,408 everyday sentences from Tatoeba that were not looked at while
-working, it reads the whole sentence right in 95.4%, and `kuroshiro` (on `kuromoji`, 17.9 MB) in 92.0%. On two checked
+working, it reads the whole sentence right in 95.5%, and `kuroshiro` (on `kuromoji`, 17.9 MB) in 92.0%. On two checked
 corpora it is ahead of `kuromoji` on word borders, readings and dictionary forms; on blog text the two are close. The
 corpora follow UniDic's idea of a word, which favours this package. The tables and their limits are in `TRIAL.md`.
 

@@ -384,7 +384,7 @@ repository. The rules below were settled on the even-numbered sentences; the odd
 
 | Sentences | Checked | `kuroshiro` | kirimoji m |
 | --- | --- | --- | --- |
-| unseen, without figures | 6,408 | 92.0% | 95.4% |
+| unseen, without figures | 6,408 | 92.0% | 95.5% |
 | unseen, all | 6,757 | 87.3% | 95.1% |
 | working, without figures | 6,466 | 91.2% | 95.7% |
 | working, all | 6,779 | 87.0% | 95.4% |
@@ -394,6 +394,10 @@ them. The counts choose words, not readings. Before the changes of this section 
 working sentences without figures, and a test of 300 everyday sentences written by someone else had us behind
 `kuroshiro` (80% against 85% on those without figures), although the marked words above favoured us.
 
+**300 everyday sentences written for this test by someone who had not seen the program**, read in hiragana, right only
+when the whole sentence is. After the changes of this section, kirimoji m read 283 of the 300 right, and 249 of the 266
+without figures (before them 214; `kuroshiro` 227).
+
 What was changed, by our own rules:
 
 - Readings are in kana spelling (つづく, おおきい, いう), not as they sound; the sound is used for Latin letters only.
@@ -402,10 +406,12 @@ What was changed, by our own rules:
   reading of the 500 commonest words with more than one reading and of the sentences that were wrong.
 - Numbers, counters and dates have more rules; the forms of common verbs are ranked higher, so that fewer are missing.
 
+A verb form the model lacks (掃い beside 掃く) takes its stem's reading from a form it has.
+
 **Still wrong, or not decided by neighbours.** 上手 (jōzu or umai), 人気 (ninki or hitoke), 生物 (seibutsu or
 namamono), 辛い (karai or tsurai, decided only by food words in the same text), 金, 間, 角 and 行った (itta or
 okonatta) are chosen by a few signs and can be wrong. Names with two readings get the commoner one. Rare verbs can be
-missing from the 1.5 MB model and stay in kanji. Latin capitals (CD, UFO) are left as they are.
+missing from the 1.5 MB model altogether and stay in kanji (俯く, 呻く, 孵る). Latin capitals (CD, UFO) are left as they are.
 
 **The checked corpora** write the formal readings. Their reading scores are therefore given twice: as written, and
 taking 私, 日本, 明日, 今日 and 他 either way, for every package alike (percent):
@@ -419,7 +425,7 @@ taking 私, 日本, 明日, 今日 and 他 either way, for every package alike (
 Word borders of `m` are 98.2, 98.7 and 78.4 (`kuromoji` 92.2, 93.2, 78.0). The everyday test's unseen part is 94.8
 cut and 91.8 read.
 
-**Size and speed.** `m` has 214,000 words: 1,469,712 bytes, 1,495,729 with the package's code. It splits 1,133,000
+**Size and speed.** `m` has 214,000 words: 1,469,712 bytes, 1,498,497 with the package's code. It splits 1,133,000
 characters a second on long text and 1,034,000 on short messages on the MacBook (`kuromoji` 882,000 and 916,000,
 native `lindera` IPADIC 1,629,000 and 1,237,000), about 14% slower than before these rules. Browsers and runtimes
 again agree on one checksum.
