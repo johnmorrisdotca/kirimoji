@@ -266,8 +266,67 @@ GSD 96.6 / 95.3 to 98.3 / 95.7, PUD 96.0 / 96.6 to 98.7 / 96.7, KNBC 77.8 / 74.7
 dictionary lacks that are found: GSD 15% to 67%, PUD 26% to 80%, much of it numbers in digits, which are nearly half
 of those words. The 1 MB model reads 0.35 points less of PUD than in step 1. Speed was not measured again.
 
+**Where the gain in borders comes from.** Most of it is numbers: the corpora count the digits of a number as one word,
+and some dictionaries give them apart. `compare/eval.mjs` therefore scores every package twice, as it answers and with
+adjacent digits joined (word F1):
+
+| Package | GSD as given | GSD digits joined | PUD as given | PUD digits joined |
+| --- | --- | --- | --- | --- |
+| `sudachi` | 97.3 | 99.0 | 96.5 | 98.8 |
+| `lindera`, the whole of UniDic | 96.9 | 98.5 | 96.2 | 98.5 |
+| kirimoji m | 98.3 | 98.3 | 98.7 | 98.7 |
+| `lindera` IPADIC | 92.4 | 92.3 | 94.0 | 93.9 |
+| `kuromoji` | 92.2 | 92.1 | 93.2 | 93.1 |
+
+The lead over `kuromoji` is real. Against the whole of UniDic `kirimoji` is level, not ahead: 0.2 behind on GSD and 0.3
+ahead on PUD. `sudachi` is ahead of it on both.
+
 **Wikipedia** is worth keeping. With Aozora Bunko's public-domain works in its place, GSD dev falls from 97.7 to 96.8
-in borders and from 95.0 to 93.4 in readings (93.2 with the other weight tried).
+in borders and from 95.0 to 93.4 in readings (93.2 with the other weight tried). With Tatoeba alone (`WIKIPEDIA=0`) they are 97.0 and 93.7, so the loss
+without Wikipedia is 0.8 points of borders and 1.4 of readings.
+
+## Browsers, phones and runtimes
+
+Measured on an 18-core M5 Max MacBook Pro, the model and code served from the same machine (so no network time), with
+`compare/platform/`. The "phone" figures are emulations on that computer, not a real phone; only Chromium can slow
+its processor, and it does not slow a worker.
+
+| Platform | First words | Longest pause, 100,000 characters at once | by sentence | with a worker |
+| --- | --- | --- | --- | --- |
+| Chromium 156 | 34 ms | 70 ms | 32 ms | 6 ms |
+| Chromium, Pixel 7 profile, processor 4x slower | 115 ms | 271 ms | 34 ms | 5 ms |
+| Firefox 157 | 52 ms | 74 ms | 22 ms | 8 ms |
+| WebKit 27.2 (Safari's engine) | 40 ms | 71 ms | 17 ms | 10 ms |
+| WebKit, iPhone 15 profile | 36 ms | 71 ms | 17 ms | 16 ms |
+
+First words in Node 22: 76 ms, Node 26: 48 ms, Bun 1.5: 37 ms, Deno 2.9: 45 ms. Every one of these gives the same
+words, readings and dictionary forms for 2,036 test sentences (one checksum).
+
+- **Memory:** the model's arrays are 6.5 MB; Chromium holds 21 MB more with the model open. In Node, kirimoji m holds
+  19 MB and `kuromoji` 169 MB.
+- **Long text:** split it by sentence with a pause between, or in a worker.
+- **`DecompressionStream`** (Chrome 80, Safari 16.4, Firefox 113, Node 18): without it `openModel` says so, and takes
+  the model already decompressed. No decompressor of our own is shipped.
+
+**How the models ship:** one module for each model, its `.bin.gz` as base64 text (`scripts/wrap-model.mjs`), opened
+with `openModel`. A bundler sees an `import` and needs no setting. Served with gzip or Brotli, `models/m` is
+1,493,032 or 1,478,353 bytes, the same as the file itself; unserved it is 1,973,211 bytes, which the engine must
+parse. With the 10 kB of code the download is 1.5 MB. Shown working in Chromium, Firefox and WebKit with no
+configuration file and no plugin: Vite 8.4 (build and dev), webpack 5.114, esbuild 0.28 (which puts the model inside
+the one bundle unless `--splitting --format=esm` is given) and a page with no build and an import map. The CDN was
+imitated by a local server, since nothing is published.
+
+**Speed** on the same computer, load about 6, characters a second (best of 9 turns):
+
+| Package | Long text | Short messages | First result |
+| --- | --- | --- | --- |
+| `lindera` 7.4.2 IPADIC (native) | 1,616,000 | 1,270,000 | 4 ms |
+| `lindera` 7.4.2 UniDic (native) | 959,000 | 804,000 | 4 ms |
+| kirimoji m | 865,000 | 1,238,000 | 25 ms |
+| `kuromoji` | 858,000 | 973,000 | 82 ms |
+
+So `kirimoji` is level with `kuromoji` on long text and 1.3 times faster on short messages. The trial's "2.3 times
+faster" was on another computer and does not hold on this one. `lindera` 7.4.3 was a day old and was not installed.
 
 ## Running it again
 

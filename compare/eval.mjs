@@ -1,7 +1,7 @@
 // Quality of every package on every corpus. usage: node eval.mjs [corpus ...]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { corpora } from "./gold.mjs";
-import { scorer } from "./score.mjs";
+import { joinDigits, scorer } from "./score.mjs";
 import { systems } from "./systems.mjs";
 
 // Unknown: a word that the whole dictionary our models are cut from does not have.
@@ -26,11 +26,18 @@ for (const [system, load] of Object.entries(systems)) {
   }
   for (const name of names) {
     const score = scorer(isUnknown);
-    for (const sentence of sentences[name]) score.add(sentence, run(sentence.text));
+    const joined = scorer(isUnknown);
+    for (const sentence of sentences[name]) {
+      const tokens = run(sentence.text);
+      score.add(sentence, tokens);
+      joined.add(sentence, joinDigits(sentence.text, tokens));
+    }
     results[name] ??= {};
-    results[name][system] = score.result();
+    results[name][system] = { ...score.result(), joined: joined.result() };
   }
-  console.log(system, names.map((n) => `${n} ${(100 * results[n][system].f1).toFixed(2)}`).join("  "));
+  const percent = (value) => (100 * value).toFixed(2);
+  const line = names.map((n) => `${n} ${percent(results[n][system].f1)} (${percent(results[n][system].joined.f1)})`);
+  console.log(system, line.join("  "), "(digits joined)");
 }
 mkdirSync(new URL("results/", import.meta.url), { recursive: true });
 writeFileSync(

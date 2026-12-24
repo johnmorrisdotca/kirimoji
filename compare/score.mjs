@@ -23,6 +23,36 @@ export function spans(text, tokens) {
   return out;
 }
 
+const figures = /^[0-9０-９]+$/u;
+const point = /^[,.，．]$/u;
+
+/**
+ * The same tokens with the digits of one number in one word, for every package alike: some dictionaries give each
+ * digit apart and the checked corpora do not.
+ */
+export function joinDigits(text, tokens) {
+  const out = [];
+  for (const token of spans(text, tokens)) {
+    const last = out.at(-1);
+    if (last && last.end === token.start && figures.test(token.surface)) {
+      const before = out.at(-2);
+      if (point.test(last.surface) && before?.end === last.start && /[0-9０-９]$/u.test(before.surface)) {
+        out.pop();
+        before.surface += last.surface + token.surface;
+        before.end = token.end;
+        continue;
+      }
+      if (/[0-9０-９]$/u.test(last.surface) && /^[0-9０-９,.，．]+$/u.test(last.surface)) {
+        last.surface += token.surface;
+        last.end = token.end;
+        continue;
+      }
+    }
+    out.push({ ...token });
+  }
+  return out;
+}
+
 export function scorer(isUnknown) {
   const sum = {};
   const count = (name, hit) => {
