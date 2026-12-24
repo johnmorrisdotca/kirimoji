@@ -5,8 +5,8 @@ UniDic-mecab 2.1.2, taken here under its BSD licence, and must travel with this 
 keeps, and how its classes of words are drawn, are decided partly by counting words in free text:
 
 - Tatoeba's Japanese sentences (https://tatoeba.org), CC BY 2.0 FR.
-- The first 40 MB of the first part of the Japanese Wikipedia dump of 1 December 2026
-  (https://dumps.wikimedia.org/jawiki/), by Wikipedia's contributors, CC BY-SA 4.0 and GFDL
+- The first 41,943,040 bytes of the first part of the Japanese Wikipedia dump of 1 December 2026
+  (https://dumps.wikimedia.org/jawiki/20261201/), by Wikipedia's contributors, CC BY-SA 4.0 and GFDL
   (https://dumps.wikimedia.org/legal.html).
 
 Personal names and their readings in the models come from `@johnmorrisdotca/nanori` (its name tables, made from
@@ -17,6 +17,8 @@ Wikidata (CC0 1.0).
 
 Aozora Bunko's public-domain works (https://www.aozora.gr.jp, taken from the `globis-university/aozorabunko-clean`
 collection, CC BY 4.0) were tried in Wikipedia's place (`SECOND=aozora`). The models do not use them.
+
+`WIKIPEDIA=0` (see `scripts/model.sh`) makes models that count Tatoeba alone and take nothing from Wikipedia.
 
 No sentence of Tatoeba or Wikipedia is in a model or in this repository: only the choice of dictionary words and the grouping of
 their ids come from the counts.

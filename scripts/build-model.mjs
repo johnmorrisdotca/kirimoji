@@ -124,7 +124,8 @@ if (existsSync(cache)) {
 }
 
 // The weight of Wikipedia beside Tatoeba in the counts.
-const wiki = Number(process.env.WIKI ?? 0.6);
+// WIKIPEDIA=0 makes a model that owes Wikipedia nothing.
+const wiki = process.env.WIKIPEDIA === "0" ? 0 : Number(process.env.WIKI ?? 0.6);
 // The text counted beside Tatoeba, and its weight (WIKI is the name of that weight).
 const second = process.env.SECOND ?? "wiki";
 // How often the word was seen in free text, if it has been counted (scripts/count-words.mjs). A form that was
