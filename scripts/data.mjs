@@ -280,6 +280,13 @@ const measures = [
     show: (v) => (v ? size(v) : "0"),
     weight: 2,
   },
+  {
+    head: ["Memory, MB", "メモリ（MB）"],
+    of: (key) => figures.memory[key] ?? null,
+    kind: "cost",
+    show: number,
+    weight: 2,
+  },
 ];
 const best = measures.map((measure) => {
   const values = compared.map(measure.of).filter((value) => value !== null && !(measure.kind === "cost" && !value));
@@ -293,8 +300,8 @@ const summary = {
   id: "summary",
   title: ["Summary of all packages", "全パッケージのまとめ"],
   note: [
-    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download.",
-    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。`,
+    "★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is the resident memory a package adds by loading and splitting 100,000 characters in a process of its own (Node, the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. lindera reads its dictionary from disk as it needs it, so its figure changes between computers: on a second Mac it was 40 MB (IPADIC) and 126 MB (UniDic).",
+    `★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときに増える常駐メモリです（Node、パッケージごとに別のプロセス、3回の中央の値）。sudachiは10万文字が現実的な時間で終わらないので、5,000文字で測りました。linderaは辞書を必要な分だけディスクから読むので、値はコンピューターによって変わります。別のMacでは40 MB（IPADIC）と126 MB（UniDic）でした。`,
   ],
   heads: [["Package", "パッケージ"], ...measures.map((measure) => measure.head)],
   rows: compared.map((key) =>
@@ -354,8 +361,8 @@ const ranking = {
   id: "ranking",
   title: ["Overall ranking", "総合順位"],
   note: [
-    "Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split and download, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first split 1. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.",
-    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割とダウンロードは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、長い文章1、初回の分割1です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
+    "Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.",
+    `順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリはダウンロードと同じ決め方と重みで採点します。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。`,
   ],
   heads: [
     ["Place", "順位"],
@@ -427,6 +434,7 @@ function behind() {
   add(["Speed, long text (characters/s)", "速さ：長い文章（文字/秒）"], times("longCharsPerSecond"));
   add(["Speed, short messages (characters/s)", "速さ：短い文（文字/秒）"], times("shortCharsPerSecond"));
   add(["First split (ms, lower is better)", "初回の分割（ミリ秒、小さいほど良い）"], times("firstResultMs"), true);
+  add(["Memory (MB, lower is better)", "メモリ（MB、小さいほど良い）"], figures.memory, true);
   add(["Download (bytes, lower is better)", "ダウンロード（バイト、小さいほど良い）"], figures.sizes, true);
   return rows;
 }
@@ -481,6 +489,15 @@ export const facts = {
 
 export const tables = [summary, ranking, ahead, borders, readings, sentences, daily, hard, speed, furigana];
 
+// The row labels that are English words.
+const japanese = {
+  "sudachi (mode C)": "sudachi（Cモード）",
+  "ruby HTML": "ルビのHTML",
+  hiragana: "ひらがな",
+  romaji: "ローマ字",
+};
+const inJapanese = (one) => (Object.hasOwn(japanese, one.words) ? cell(japanese[one.words], one.value) : one);
+
 /** A table in one language: heads, and rows of cells. */
 export function inLanguage(table, language) {
   const at = language === "ja" ? 1 : 0;
@@ -492,7 +509,7 @@ export function inLanguage(table, language) {
     heads: table.heads.map((head) => head[at]),
     rows: table.rows.map(({ cells, ours, ja }) => ({
       ours: Boolean(ours),
-      cells: at && ja ? [cell(ja), ...cells.slice(1)] : cells,
+      cells: at ? (ja ? [cell(ja), ...cells.slice(1)] : cells).map(inJapanese) : cells,
     })),
   };
 }

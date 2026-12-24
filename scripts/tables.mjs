@@ -24,10 +24,20 @@ export function markdown(id, language) {
   ].join("\n");
 }
 
-export const fill = (page, language) =>
+// The README has the summary without the tables that define its measures, so what a note says is below is linked to.
+const elsewhere = [
+  ["The tables for each measure give", "The [tables for each measure](docs/guides/comparison.md) give"],
+  ["under the tables below", "under [the tables for each measure](docs/guides/comparison.md)"],
+  ["項目ごとの表にあります", "[項目ごとの表](docs/guides/ja/comparison.md)にあります"],
+  ["下の各表の説明にあります", "[各表の説明](docs/guides/ja/comparison.md)にあります"],
+];
+const linked = (text) => elsewhere.reduce((out, [said, link]) => out.replace(said, link), text);
+
+export const fill = (page, language, away = false) =>
   page
     .replace(/<!-- bench:(\w+)(:ja)? -->[\s\S]*?<!-- \/bench:\1\2 -->/g, (_all, id, japanese = "") => {
-      const text = markdown(id, japanese ? "ja" : language);
+      const table = markdown(id, japanese ? "ja" : language);
+      const text = away ? linked(table) : table;
       return `<!-- bench:${id}${japanese} -->\n\n${text}\n\n<!-- /bench:${id}${japanese} -->`;
     })
     .replace(/<!--f:([^>]+?)-->[\s\S]*?<!--\/f-->/g, (_all, key) => {
@@ -52,7 +62,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const old = [];
   for (const [page, language] of pages()) {
     const before = readFileSync(ROOT + page, "utf8");
-    const filled = fill(before, language);
+    const filled = fill(before, language, page === "README.md");
     if (filled === before) continue;
     old.push(page);
     if (!check) writeFileSync(ROOT + page, filled);

@@ -8,6 +8,7 @@
 //   node compare/units.mjs                     short and long units
 //   OUT=-laptop node compare/bench.mjs         speed of splitting
 //   node compare/kuroshiro.mjs speed           speed of furigana and readings
+//   node compare/platform/memory.mjs           resident memory
 //   node compare/figures.mjs
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -36,6 +37,7 @@ for (const file of ["quality-gsd-test+pud+knbc", "quality-gsd-test+pud+knbc-suda
 const figures = {
   quality,
   sizes: read("sizes"),
+  memory: Object.fromEntries(Object.entries(read("memory")).map(([name, one]) => [name, one.megabytes])),
   speed: read("speed-laptop").systems,
   furiganaSpeed: read("speed-furigana"),
   whole: { unseen: { ...read("whole-unseen"), ...read("whole-unseen-others") }, working: read("whole-working") },

@@ -320,98 +320,112 @@
   "lindera (IPADIC)": 11389523,
   "lindera (UniDic)": 47229604,
   "sudachi (mode C)": 69575936,
-  "kirimoji xs": 97975,
-  "kirimoji s": 239658,
-  "kirimoji m1": 1133884,
-  "kirimoji m": 1506123,
+  "kirimoji xs": 99435,
+  "kirimoji s": 241118,
+  "kirimoji m1": 1135344,
+  "kirimoji m": 1507583,
   "@sglkc/kuromoji": 17859288
+ },
+ "memory": {
+  "Intl.Segmenter": 9,
+  "tiny-segmenter": 9,
+  "budoux": 35,
+  "kuromoji": 409,
+  "@sglkc/kuromoji": 419,
+  "lindera (IPADIC)": 4,
+  "lindera (UniDic)": 11,
+  "sudachi (mode C)": 739,
+  "kirimoji xs": 37,
+  "kirimoji s": 32,
+  "kirimoji m1": 49,
+  "kirimoji m": 56
  },
  "speed": {
   "Intl.Segmenter": {
-   "longCharsPerSecond": 7917016,
-   "shortCharsPerSecond": 6189389,
+   "longCharsPerSecond": 7527092,
+   "shortCharsPerSecond": 6126805,
    "firstResultMs": 6
   },
   "tiny-segmenter": {
-   "longCharsPerSecond": 753624,
-   "shortCharsPerSecond": 803085,
+   "longCharsPerSecond": 752562,
+   "shortCharsPerSecond": 791041,
    "firstResultMs": 1
   },
   "budoux": {
-   "longCharsPerSecond": 2231647,
-   "shortCharsPerSecond": 2352218,
+   "longCharsPerSecond": 2187282,
+   "shortCharsPerSecond": 2332089,
    "firstResultMs": 40
   },
   "kuromoji": {
-   "longCharsPerSecond": 880579,
-   "shortCharsPerSecond": 959084,
-   "firstResultMs": 74
+   "longCharsPerSecond": 875708,
+   "shortCharsPerSecond": 962590,
+   "firstResultMs": 76
   },
   "@sglkc/kuromoji": {
-   "longCharsPerSecond": 885512,
-   "shortCharsPerSecond": 944937,
-   "firstResultMs": 78
+   "longCharsPerSecond": 868405,
+   "shortCharsPerSecond": 959855,
+   "firstResultMs": 74
   },
   "lindera (IPADIC)": {
-   "longCharsPerSecond": 1609678,
-   "shortCharsPerSecond": 1314636,
+   "longCharsPerSecond": 1626829,
+   "shortCharsPerSecond": 1320823,
    "firstResultMs": 4
   },
   "lindera (UniDic)": {
-   "longCharsPerSecond": 733814,
-   "shortCharsPerSecond": 653887,
+   "longCharsPerSecond": 726522,
+   "shortCharsPerSecond": 658976,
    "firstResultMs": 4
   },
   "sudachi (mode C)": {
-   "longCharsPerSecond": 18930,
-   "shortCharsPerSecond": 298,
-   "firstResultMs": 1745
+   "longCharsPerSecond": 19017,
+   "shortCharsPerSecond": 300,
+   "firstResultMs": 1695
   },
   "kirimoji xs": {
-   "longCharsPerSecond": 1494030,
-   "shortCharsPerSecond": 1400131,
-   "firstResultMs": 7
+   "longCharsPerSecond": 1476139,
+   "shortCharsPerSecond": 1355971,
+   "firstResultMs": 8
   },
   "kirimoji s": {
-   "longCharsPerSecond": 1241295,
-   "shortCharsPerSecond": 1175790,
+   "longCharsPerSecond": 1253850,
+   "shortCharsPerSecond": 1170135,
    "firstResultMs": 11
   },
   "kirimoji m1": {
-   "longCharsPerSecond": 1081843,
-   "shortCharsPerSecond": 1035181,
+   "longCharsPerSecond": 1102470,
+   "shortCharsPerSecond": 1048497,
    "firstResultMs": 23
   },
   "kirimoji m": {
-   "longCharsPerSecond": 1033428,
-   "shortCharsPerSecond": 1002211,
+   "longCharsPerSecond": 1080518,
+   "shortCharsPerSecond": 1008200,
    "firstResultMs": 29
   }
  },
  "furiganaSpeed": {
   "kuroshiro, html": {
-   "long": 720646,
-   "short": 685626
+   "long": 703106,
+   "short": 694374
   },
   "kuroshiro, hiragana": {
-   "long": 759346,
-   "short": 777570
+   "long": 763245,
+   "short": 770711
   },
   "kuroshiro, latin": {
-   "long": 348327,
-   "short": 354266
+   "long": 353782,
+   "short": 348346
   },
   "kirimoji m, html": {
-   "long": 954499,
-   "short": 866359
+   "long": 950120,
+   "short": 865979
   },
   "kirimoji m, hiragana": {
-   "long": 1043404,
-   "short": 918218
+   "long": 1037678,
+   "short": 922973
   },
   "kirimoji m, latin": {
-   "long": 741533,
-   "short": 666733
+   "long": 753223,
+   "short": 681628
   }
  },
  "whole": {
