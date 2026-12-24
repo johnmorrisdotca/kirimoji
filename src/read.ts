@@ -72,6 +72,9 @@ export function readings(
 
 function piecesOf(input: string, words: readonly Word[], script: Script): Piece[] {
   if (script === "latin") return latin(input, words);
+  if (script !== "hiragana" && script !== "katakana") {
+    throw new TypeError(`kirimoji: a script is "hiragana", "katakana" or "latin", not "${script}"`);
+  }
   const as = script === "hiragana" ? hiragana : katakana;
   let at = 0;
   return words.map((word) => {
@@ -190,7 +193,7 @@ function joint(before: Word, word: Word): string | undefined {
   if (before.pos.startsWith("動詞") && /^[ンイ]$/.test(before.reading.slice(-1)) && /^(だ|だら|だり)$/.test(surface)) {
     return "";
   }
-  if (before.pos.startsWith("名詞-") && before.pos !== "名詞-数詞" && endings[surface]?.split(" ").includes(word.reading)) {
+  if (before.pos.startsWith("名詞-") && before.pos !== "名詞-数詞" && Object.hasOwn(endings, surface) && endings[surface]?.split(" ").includes(word.reading)) {
     return "";
   }
   if (inflecting.test(before.pos)) {
@@ -270,7 +273,7 @@ function latin(input: string, all: readonly Word[]): Piece[] {
     }
     const gap = input.slice(at, start);
     const beside = sign.test((group.words[0] as Word).surface) || sign.test(groups[n - 1]?.words.at(-1)?.surface ?? "");
-    const space = gap.includes("\n") ? gap : open || closes || (beside && !gap) ? "" : " ";
+    const space = /[\n\r\u2028\u2029]/.test(gap) ? gap : open || closes || (beside && !gap) ? "" : " ";
     at = end;
     open = opens;
     return { start, end, text, space };

@@ -211,22 +211,25 @@ export const isCounter = (surface: string): boolean =>
 /** Joins the digits of one number into one word, and reads numbers and their counters. */
 export function readNumbers(input: string, words: Word[]): Word[] {
   const out: Word[] = [];
+  // The last word of digits, kept so that a long number is not tested again at each of its digits.
+  let figure: Word | undefined;
   for (const word of words) {
     const last = out[out.length - 1];
     // A point or comma joins only when digits are on both sides of it.
     if (last && last.end === word.start && digits.test(word.surface)) {
-      if (digits.test(last.surface)) {
+      if (last === figure) {
         extend(last, word, input);
         continue;
       }
       const before = out[out.length - 2];
-      if (/^[,.，．]$/u.test(last.surface) && before && before.end === last.start && digits.test(before.surface)) {
+      if (/^[,.，．]$/u.test(last.surface) && before && before === figure && before.end === last.start) {
         out.pop();
         extend(before, word, input);
         continue;
       }
     }
     out.push(word);
+    if (digits.test(word.surface)) figure = word;
   }
 
   for (let i = out.length - 1; i >= 0; i--) {
@@ -234,11 +237,14 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     const either = eitherOf.exec(word.surface);
     if (either) out.splice(i, 1, ...cut(word, [either[1] as string, "、", either[2] as string]));
   }
+  const circles: Word[] = [];
   for (let i = 1; i < out.length; i++) {
     const word = out[i] as Word;
     const before = out[i - 1] as Word;
     if (circle.test(word.surface) && before.end === word.start && kanjiNumber.test(before.surface)) {
-      word.surface = "〇";
+      // Read as 〇; the surface goes back to what was typed below.
+      word.surface = word.base = "〇";
+      circles.push(word);
     }
   }
 
@@ -332,6 +338,7 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     });
     i = end - 1;
   }
+  for (const word of circles) word.surface = input.slice(word.start, word.end);
   return out;
 }
 

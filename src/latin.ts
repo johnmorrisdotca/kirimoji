@@ -60,7 +60,8 @@ const lengthens: Record<string, string> = { a: "あ", u: "う", e: "え", o: "�
  * made of what stands on both sides.
  */
 export function toLatin(kana: string, apart: ReadonlySet<number> = new Set()): string {
-  let out = "";
+  // One entry for each sound: a long string cut and joined at every step takes the square of its length.
+  const out: string[] = [];
   let double = false;
   for (let i = 0; i < kana.length; i++) {
     const c = kana[i] as string;
@@ -68,15 +69,16 @@ export function toLatin(kana: string, apart: ReadonlySet<number> = new Set()): s
       double = true;
       continue;
     }
-    const vowel = out.slice(-1);
+    const last = out[out.length - 1] ?? "";
+    const vowel = last.slice(-1);
     if (c === "ー" || (!apart.has(i) && lengthens[vowel]?.includes(c))) {
-      if (macron[vowel]) out = out.slice(0, -1) + macron[vowel];
+      if (macron[vowel]) out[out.length - 1] = last.slice(0, -1) + macron[vowel];
       continue;
     }
     if (c === "ん") {
       // n' before a vowel or y, so that こんや (kon'ya) is not こにゃ (konya).
       const next = table[kana[i + 1] as string];
-      out += next && /^[aiueoy]/.test(next) ? "n'" : "n";
+      out.push(next && /^[aiueoy]/.test(next) ? "n'" : "n");
       continue;
     }
     const pair = table[kana.slice(i, i + 2)];
@@ -84,9 +86,9 @@ export function toLatin(kana: string, apart: ReadonlySet<number> = new Set()): s
     if (pair && i + 1 < kana.length) i++;
     sound ??= c;
     // っ doubles the consonant that follows; before ch it is t: まっちゃ is matcha.
-    if (double && /^[^aiueon]/.test(sound)) out += sound.startsWith("ch") ? "t" : sound[0];
+    if (double && /^[^aiueon]/.test(sound)) out.push(sound.startsWith("ch") ? "t" : (sound[0] as string));
     double = false;
-    out += sound;
+    out.push(sound);
   }
-  return out;
+  return out.join("");
 }

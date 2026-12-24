@@ -151,8 +151,38 @@ const cared = new Set(
   ].map((word) => word[0]),
 );
 
+// Clues looked for close to a word.
+const hour = /まで|時間|開|閉/u;
+const metals = /鉄|銀|銅|貴/u;
+const metalThings = /延べ|指輪|メダル|像|塊/u;
+const brow = /傷|汗|前髪|熱|こぶ|しわ|皺|さす|撫|なで/u;
+const buys = /買|仕入れ/u;
+
+// How many characters each side of a word a clue may stand.
+const near = 100;
+
+/** Looks for a clue close to a word. Places must be asked in the order of the text. */
+function clues(input: string): (clue: RegExp, from: number, to: number) => boolean {
+  // Each clue is looked for once in the whole text, and each place in it passed over once.
+  const found = new Map<RegExp, { places: [number, number][]; next: number }>();
+  return (clue, from, to) => {
+    let all = found.get(clue);
+    if (!all) {
+      const places: [number, number][] = [];
+      for (const match of input.matchAll(new RegExp(clue, "gu"))) places.push([match.index, match.index + match[0].length]);
+      all = { places, next: 0 };
+      found.set(clue, all);
+    }
+    while (all.next < all.places.length && (all.places[all.next] as [number, number])[0] < from) all.next++;
+    const first = all.places[all.next];
+    return !!first && first[1] <= to;
+  };
+}
+
 /** Puts the everyday reading on the words of one text. */
 export function everyday(input: string, words: Word[]): Word[] {
+  const found = clues(input);
+  const around = (clue: RegExp, at: number): boolean => found(clue, at - near, at + near);
   for (let i = 0; i < words.length; i++) {
     const word = words[i] as Word;
     if (!cared.has(word.surface[0])) continue;
@@ -170,7 +200,7 @@ export function everyday(input: string, words: Word[]): Word[] {
     // 何時も and 何時か are いつも and いつか; 何時まで and 何時ですか ask the hour.
     if (surface === "何時") {
       if (next === "も" || next === "か") say(word, "イツ");
-      else if (/^(まで|です|ごろ|頃)$/.test(next) || (next === "から" && /まで|時間|開|閉/u.test(input))) say(word, "ナンジ");
+      else if (/^(まで|です|ごろ|頃)$/.test(next) || (next === "から" && around(hour, word.start))) say(word, "ナンジ");
     }
     // Said voiced after any noun: 時間通り どおり, 睡眠不足 ぶそく, 我慢強い づよい, 通り沿い ぞい.
     if (before?.pos.startsWith("名詞") && !word.counted) {
@@ -221,11 +251,11 @@ export function everyday(input: string, words: Word[]): Word[] {
     }
     // 辛い food is からい; a hard time is つらい.
     if (surface.startsWith("辛") && /^(ツラ|カラ)/.test(reading)) {
-      say(word, `${taste.test(input) ? "カラ" : "ツラ"}${reading.slice(2)}`);
+      say(word, `${around(taste, word.start) ? "カラ" : "ツラ"}${reading.slice(2)}`);
     }
     // 金 alone is money, かね; the metal is きん, and きむ only somebody's name.
     if (surface === "金" && /^(キム|キン|カネ)$/.test(reading) && !/^(さん|氏|君)$/.test(next)) {
-      const metal = next === "は" ? /鉄|銀|銅|貴/u.test(input) : next === "の" && /延べ|指輪|メダル|像|塊/u.test(input);
+      const metal = next === "は" ? around(metals, word.start) : next === "の" && around(metalThings, word.start);
       say(word, metal ? "キン" : "カネ");
     }
 
@@ -276,14 +306,14 @@ export function everyday(input: string, words: Word[]): Word[] {
     }
     // 行った is いった; おこなった takes what is done: 調査を行った.
     if (surface.startsWith("行っ") && reading === "オコナッ" && last !== "を" && last !== "が") say(word, "イッ");
-    if (surface.startsWith("通っ") && reading === "カヨッ" && passed.test(input.slice(0, word.start))) say(word, "トオッ");
+    if (surface.startsWith("通っ") && reading === "カヨッ" && found(passed, word.start - near, word.start)) say(word, "トオッ");
     // 今 before a noun is こん only in the words the dictionary has whole.
     if (surface === "今" && reading === "コン" && !/^(度|回|期|般|後)/.test(next)) say(word, "イマ");
     if (surface === "家" && reading === "カ" && (!before || last === "中" || /^(助詞|補助記号)/.test(before.pos))) {
       say(word, "イエ");
     }
     if (surface === "群" && reading === "グン" && last === "の") say(word, "ムレ");
-    if (surface === "額" && reading === "ガク" && /傷|汗|前髪|熱|こぶ|しわ|皺|さす|撫|なで/u.test(input)) say(word, "ヒタイ");
+    if (surface === "額" && reading === "ガク" && around(brow, word.start)) say(word, "ヒタイ");
 
     const tail = afterName[surface];
     if (tail && before?.pos === "名詞-固有名詞" && tail[0].test(reading)) say(word, tail[1]);
@@ -297,7 +327,7 @@ export function everyday(input: string, words: Word[]): Word[] {
 
     // 方: ほう for a side or a choice (行った方がいい), かた for a person (あの方は).
     // 既読 and 未読 are read by their on readings.
-    if (/^[既未再]$/.test(surface) && after && on[next]) {
+    if (/^[既未再]$/.test(surface) && after && Object.hasOwn(on, next)) {
       say(word, on[surface] as string);
       say(after, on[next] as string);
     }
@@ -319,7 +349,7 @@ export function everyday(input: string, words: Word[]): Word[] {
       say(word, `ス${reading.slice(1)}`);
     }
     // Cold air over a country is かんき.
-    if (surface === "寒気" && reading === "サムケ" && second?.base !== "する" && weather.test(input)) say(word, "カンキ");
+    if (surface === "寒気" && reading === "サムケ" && second?.base !== "する" && around(weather, word.start)) say(word, "カンキ");
 
     // 話し方 and 扱い方 are かた: how a thing is done.
     const stem = surface === "方" && before?.pos.startsWith("動詞") && last !== before.base && !/[ただ]$/.test(last);
@@ -333,7 +363,7 @@ export function everyday(input: string, words: Word[]): Word[] {
 
     // A market one goes to is いちば; a market in money or in trade is しじょう.
     if (surface === "市場" && reading === "シジョウ") {
-      const buying = next === "に" && /買|仕入れ/u.test(input);
+      const buying = next === "に" && around(buys, word.start);
       if (/^(で|へ|まで)$/.test(next) || /^(魚|朝|青物)$/.test(last) || buying) say(word, "イチバ");
     }
     // 体中 is からだじゅう.
@@ -345,7 +375,7 @@ export function everyday(input: string, words: Word[]): Word[] {
     // 最中 one eats is a もなか.
     if (surface === "最中" && next === "を" && second?.surface.startsWith("食")) say(word, "モナカ");
     // 弾く is to play where an instrument is named, はじく otherwise.
-    if (surface.startsWith("弾") && reading.startsWith("ハジ") && instrument.test(input)) say(word, `ヒ${reading.slice(2)}`);
+    if (surface.startsWith("弾") && reading.startsWith("ハジ") && around(instrument, word.start)) say(word, `ヒ${reading.slice(2)}`);
 
     // Idioms: お腹が空く is すく, not あく; 寒気がする is さむけ; 大人気ない is おとなげない.
     if (/^(お腹|腹|小腹)$/.test(surface) && /^(が|も)$/.test(next) && second?.surface.startsWith("空")) {
