@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs";
 export const figures = JSON.parse(readFileSync(new URL("../compare/figures.json", import.meta.url), "utf8"));
 
 const OURS = "kirimoji m";
+// Every package is called what you install.
 const names = {
-  "kirimoji m": "Kirimoji (m)",
-  "kirimoji m1": "Kirimoji (m1)",
-  "kirimoji s": "Kirimoji (s)",
-  "kirimoji xs": "Kirimoji (xs)",
+  "kirimoji m": "kirimoji (m)",
+  "kirimoji m1": "kirimoji (m1)",
+  "kirimoji s": "kirimoji (s)",
+  "kirimoji xs": "kirimoji (xs)",
   "lindera (IPADIC)": "lindera (IPADIC)",
   "lindera (UniDic)": "lindera (UniDic)",
   "sudachi (mode C)": "sudachi (mode C)",
@@ -22,7 +23,7 @@ const cell = (words, value = words) => ({ words, value });
 const percent = (value) => (value ? cell(value.toFixed(1), value) : cell("—", null));
 const label = (key) => cell(name(key));
 const download = (key) => (figures.sizes[key] ? cell(size(figures.sizes[key]), figures.sizes[key]) : cell("0", 0));
-const row = (key, cells) => ({ ours: key.startsWith("kirimoji"), cells: [label(key), ...cells] });
+const row = (key, cells) => ({ key, ours: key.startsWith("kirimoji"), cells: [label(key), ...cells] });
 
 // The order of most tables: by download, the largest first.
 const packages = [
@@ -126,8 +127,8 @@ const speed = {
   id: "speed",
   title: ["Speed of splitting", "分割の速さ"],
   note: [
-    "Characters a second on an 18-core M5 Max MacBook Pro in Node, best of 9 turns, and the time to the first result in a new process. lindera was timed as its native add-on (version 7.4.2), not the WebAssembly build whose size is given. sudachi takes about a tenth of a second for any call, so it was timed on a smaller sample.",
-    "18コアのM5 Max搭載MacBook ProのNodeで測った一秒あたりの文字数（9回のうち最速）と、新しいプロセスで最初の結果が出るまでの時間。linderaはネイティブ版（7.4.2）を測りました。サイズはWebAssembly版のものです。sudachiは一回の呼び出しに約0.1秒かかるので、少ない文で測りました。",
+    "Characters a second on an 18-core M5 Max MacBook Pro in Node, best of 9 turns, and the time to the first result in a new process. lindera was timed as its native add-on (version 7.4.3), not the WebAssembly build whose size is given. sudachi takes about a tenth of a second for any call, so it was timed on a smaller sample.",
+    "18コアのM5 Max搭載MacBook ProのNodeで測った一秒あたりの文字数（9回のうち最速）と、新しいプロセスで最初の結果が出るまでの時間。linderaはネイティブ版（7.4.3）を測りました。サイズはWebAssembly版のものです。sudachiは一回の呼び出しに約0.1秒かかるので、少ない文で測りました。",
   ],
   heads: [
     ["Package", "パッケージ"],
@@ -200,9 +201,9 @@ const furigana = {
   heads: [
     ["Output", "出力"],
     ["kuroshiro, long text", "kuroshiro（長い文章）"],
-    ["Kirimoji, long text", "Kirimoji（長い文章）"],
+    ["kirimoji, long text", "kirimoji（長い文章）"],
     ["kuroshiro, short messages", "kuroshiro（短い文）"],
-    ["Kirimoji, short messages", "Kirimoji（短い文）"],
+    ["kirimoji, short messages", "kirimoji（短い文）"],
   ],
   rows: ["html", "hiragana", "latin"].map((kind) => {
     const theirs = figures.furiganaSpeed[`kuroshiro, ${kind}`];
@@ -359,6 +360,7 @@ const ranking = {
     ["First with random weights, %", "無作為の重みで一位（％）"],
     ["Place, simple ratios", "単純な比の順位"],
   ],
+  sortedBy: 0,
   rows: order(weights, false).map((key, i) => ({
     ours: key === OURS,
     cells: [
@@ -371,7 +373,9 @@ const ranking = {
   })),
 };
 
-// Every measure where another package does better than the 1.5 MB model, one row each: found from the figures, not
+const mb = `${(figures.sizes["kirimoji m"] / 1e6).toFixed(1)} MB`;
+
+// Every measure where another package does better than the ${mb} model, one row each: found from the figures, not
 // chosen.
 function behind() {
   const rows = [];
@@ -427,17 +431,48 @@ const ahead = {
   id: "ahead",
   title: ["Where others are better", "ほかのパッケージが上の項目"],
   note: [
-    "One row for every measure on these pages where another package does better than the 1.5 MB model, found from the figures: the best such package, and how many are ahead. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand.",
-    "このページの測定のうち、ほかのパッケージが1.5 MBのモデルより良い項目を、一項目一行で並べています。いちばん良いパッケージと、上にあるパッケージの数です。数字から自動で選んでいます。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、人が手で印を付けています。",
+    `One row for every measure on these pages where another package does better than the ${mb} model, found from the figures: the best such package, and how many are ahead. GSD is sentences from web pages, PUD from news and Wikipedia, KNBC from blogs, all marked by hand.`,
+    `このページの測定のうち、ほかのパッケージが${mb}のモデルより良い項目を、一項目一行で並べています。いちばん良いパッケージと、上にあるパッケージの数です。数字から自動で選んでいます。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、人が手で印を付けています。`,
   ],
   heads: [
     ["Measure", "項目"],
     ["Best other package", "いちばん良いパッケージ"],
     ["Its figure", "その値"],
-    ["Kirimoji (m)", "Kirimoji（m）"],
+    ["kirimoji (m)", "kirimoji（m）"],
     ["Packages ahead", "上の数"],
   ],
   rows: behind(),
+};
+
+// Every table of packages opens in the order of the overall ranking, with the place beside the name; a package that is
+// not ranked has none and comes after. kuroshiro is how kuromoji is used for readings, so it has kuromoji's place.
+const places = new Map(order(weights, false).map((key, i) => [key, i + 1]));
+places.set("kuroshiro", places.get("kuromoji"));
+for (const table of [summary, borders, readings, hard, sentences, daily, speed]) {
+  const place = (one) => places.get(one.key) ?? Number.POSITIVE_INFINITY;
+  table.heads.splice(1, 0, ["Rank", "順位"]);
+  table.rows = [...table.rows].sort((a, b) => place(a) - place(b) || 0);
+  for (const one of table.rows) {
+    const at = places.get(one.key);
+    one.cells.splice(1, 0, at ? cell(String(at), at) : cell("—", null));
+  }
+  table.sortedBy = 1;
+}
+
+// The figures the guides give in running text, filled in between <!--f:key--> and <!--/f-->.
+const { words: held, costs } = figures.models;
+const unit = (key) => `${((100 * figures.units[key].same) / figures.units[key].all).toFixed(1)}%`;
+export const facts = {
+  "download.m.short": `${(figures.sizes["kirimoji m"] / 1e6).toFixed(1)} MB`,
+  ...Object.fromEntries(["s", "m1", "m"].map((n) => [`download.${n}`, size(figures.sizes[`kirimoji ${n}`])])),
+  ...Object.fromEntries(Object.entries(held).map(([n, count]) => [`words.${n}`, number(count)])),
+  "units.news.short": unit("news short"),
+  "units.news.long": unit("news long"),
+  "units.everyday.short": unit("everyday short"),
+  "units.everyday.long": unit("everyday long"),
+  ...Object.fromEntries(Object.entries(costs).map(([surface, cost]) => [`cost.${surface}`, number(cost)])),
+  "cost.東京+都": number(costs.東京 + costs.都),
+  "cost.東+京都": number(costs.東 + costs.京都),
 };
 
 export const tables = [summary, ranking, ahead, borders, readings, sentences, daily, hard, speed, furigana];
@@ -447,6 +482,7 @@ export function inLanguage(table, language) {
   const at = language === "ja" ? 1 : 0;
   return {
     id: table.id,
+    sortedBy: table.sortedBy,
     title: table.title[at],
     note: table.note[at],
     heads: table.heads.map((head) => head[at]),

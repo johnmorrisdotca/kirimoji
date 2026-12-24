@@ -1,11 +1,12 @@
 // Fills the tables in the README and the guides, between <!-- bench:NAME --> and <!-- /bench:NAME -->. A block called
-// NAME:ja is in Japanese; every block in docs/guides/ja is.
+// NAME:ja is in Japanese; every block in docs/guides/ja is. One figure in running text stands between <!--f:KEY--> and
+// <!--/f-->.
 //
 //   node scripts/tables.mjs            fill them all
 //   node scripts/tables.mjs --check    change nothing, and fail when one is not what the figures give
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { inLanguage, tables } from "./data.mjs";
+import { facts, inLanguage, tables } from "./data.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -24,10 +25,15 @@ export function markdown(id, language) {
 }
 
 export const fill = (page, language) =>
-  page.replace(/<!-- bench:(\w+)(:ja)? -->[\s\S]*?<!-- \/bench:\1\2 -->/g, (_all, id, japanese = "") => {
-    const text = markdown(id, japanese ? "ja" : language);
-    return `<!-- bench:${id}${japanese} -->\n\n${text}\n\n<!-- /bench:${id}${japanese} -->`;
-  });
+  page
+    .replace(/<!-- bench:(\w+)(:ja)? -->[\s\S]*?<!-- \/bench:\1\2 -->/g, (_all, id, japanese = "") => {
+      const text = markdown(id, japanese ? "ja" : language);
+      return `<!-- bench:${id}${japanese} -->\n\n${text}\n\n<!-- /bench:${id}${japanese} -->`;
+    })
+    .replace(/<!--f:([^>]+?)-->[\s\S]*?<!--\/f-->/g, (_all, key) => {
+      if (!(key in facts)) throw new Error(`There is no figure called ${key}`);
+      return `<!--f:${key}-->${facts[key]}<!--/f-->`;
+    });
 
 export const pages = () => [
   ["README.md", "en"],

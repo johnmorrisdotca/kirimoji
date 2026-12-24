@@ -18,21 +18,21 @@ const safe = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const graphs = {
   size: {
     table: "borders",
-    column: 1,
+    column: 2,
     lower: true,
     title: ["Download: smaller is better", "ダウンロード：小さいほど良い"],
   },
   borders: {
     table: "borders",
-    column: 3,
+    column: 4,
     title: ["Word borders, GSD, digits joined (%)", "語の区切り GSD・数字まとめ（％）"],
   },
   sentences: {
     table: "sentences",
-    column: 1,
+    column: 2,
     title: ["Whole sentences read right (%)", "文全体を正しく読めた割合（％）"],
   },
-  speed: { table: "speed", column: 1, title: ["Splitting long text, characters a second", "長い文章の分割（字/秒）"] },
+  speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（字/秒）"] },
 };
 
 function draw(graph, language) {
