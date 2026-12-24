@@ -20,6 +20,11 @@ collection, CC BY 4.0) were tried in Wikipedia's place (`SECOND=aozora`). The mo
 
 `WIKIPEDIA=0` (see `scripts/model.sh`) makes models that count Tatoeba alone and take nothing from Wikipedia.
 
+How often each word was seen is kept in the repository, in `counts/`, so that the models can be made again:
+`tatoeba.json.gz` is made from Tatoeba's sentences (CC BY 2.0 FR, https://creativecommons.org/licenses/by/2.0/fr/) and
+`wiki.json.gz` from the piece of Wikipedia named above (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/),
+and each is under the licence of its source. They are not in the package.
+
 No sentence of Tatoeba or Wikipedia is in a model or in this repository: only the choice of dictionary words and the grouping of
 their ids come from the counts.
 

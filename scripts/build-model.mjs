@@ -4,7 +4,7 @@
 // lambda is how much being seen in free text counts against the dictionary's own cost.
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { brotliCompressSync, gzipSync } from "node:zlib";
+import { brotliCompressSync, gunzipSync, gzipSync } from "node:zlib";
 import { pack } from "./pack.mjs";
 import { readingOf, toKatakana } from "./reading.mjs";
 
@@ -153,9 +153,9 @@ for (const [name, part] of [
   ["tatoeba", 1 - wiki],
   [second, wiki],
 ]) {
-  const file = `data/counts-${name}.json`;
-  if (!part || !existsSync(file)) continue;
-  const counts = JSON.parse(readFileSync(file, "utf8"));
+  // The model of every word, made only to count with, has no counts yet.
+  if (!part || !existsSync(`counts/${name}.json.gz`)) continue;
+  const counts = JSON.parse(gunzipSync(readFileSync(`counts/${name}.json.gz`)));
   // Back to the scale of Tatoeba's counts, which the rank's lambda was set for.
   const scale = (part * 3e6) / counts.total;
   for (const [key, n] of counts.forms) formCount.set(key, (formCount.get(key) ?? 0) + n * scale);

@@ -6,10 +6,10 @@
 // usage: node scripts/count-words.mjs [source ...]
 import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { gunzipSync } from "node:zlib";
-import { loadModel, split } from "../dist/index.js";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { readModel, split } from "../dist/index.js";
 
-const model = loadModel(gunzipSync(readFileSync("models/all.bin.gz")));
+const model = readModel(gunzipSync(readFileSync("models/all.bin.gz")));
 const plain = (line) => line;
 const sources = {
   tatoeba: ["data/tatoeba.tsv", (line) => line.split("\t")[2]],
@@ -33,6 +33,7 @@ for (const name of wanted) {
       add(bases, `${word.base.normalize("NFKC")}\t${word.pos}`);
     }
   }
-  writeFileSync(`data/counts-${name}.json`, JSON.stringify({ total, forms: [...forms], bases: [...bases] }));
+  const counts = JSON.stringify({ total, forms: [...forms], bases: [...bases] });
+  writeFileSync(`counts/${name}.json.gz`, gzipSync(counts, { level: 9 }));
   console.log(`${name}: ${total} words, ${forms.size} forms, ${bases.size} dictionary forms`);
 }

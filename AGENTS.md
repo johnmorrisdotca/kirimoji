@@ -17,3 +17,6 @@
 - **The dictionary's notice travels with every model** (UniDic, BSD): copyright, conditions and disclaimer.
 - **Choose on GSD dev, report on GSD test, PUD and KNBC.** No model is built from the corpora.
 - `data/` and `models/` are not committed: `pnpm run data`, then `pnpm run model`.
+- **The models are the same on any computer:** the word counts are in `counts/`, and `scripts/model.sha256` records the
+  models they give. A change that gives other models needs every figure measured again.
+- Comparison files beyond `pnpm run data`: `sh scripts/fetch-compare.sh`.

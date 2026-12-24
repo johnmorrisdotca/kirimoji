@@ -12,3 +12,4 @@ site/
 examples/*/node_modules/
 .docs-examples/
 .usage/
+counts/aozora.json.gz

@@ -3,8 +3,14 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p data/unidic data/gsd data/pud data/knbc
+# "sh scripts/fetch-data.sh model" fetches only what a model is made from: the counts of free text are in counts/.
 curl -sfL -o data/unidic.zip https://clrd.ninjal.ac.jp/unidic_archive/cwj/2.1.2/unidic-mecab-2.1.2_src.zip
+if ! echo "6cce98269214ce7de6159f61a25ffc5b436375c098cc86d6aa98c0605cbf90d4  data/unidic.zip" | shasum -a 256 -c - >/dev/null; then
+  echo "data/unidic.zip is not the UniDic 2.1.2 source the models are made from" >&2
+  exit 1
+fi
 unzip -o -q -j data/unidic.zip -d data/unidic
+[ "$1" != model ] || exit 0
 # The commits the figures were measured on.
 gsd=c662dc96ed5ee5ac0fc8b5e44261557e431f50e6
 pud=cf69c5c100e8dfd2439f6e97924188db83ae39d7
