@@ -25,7 +25,8 @@ const shortLength = short.reduce((a, t) => a + t.length, 0);
 
 // sudachi 0.1.5 takes about a tenth of a second for any call, so it gets a small sample and fewer turns.
 const slow = (name) => name.startsWith("sudachi");
-const names = Object.keys(systems);
+const only = process.env.SYSTEMS?.split(",");
+const names = Object.keys(systems).filter((name) => !only || only.includes(name));
 const runs = {};
 for (const name of names) runs[name] = await systems[name]();
 const best = Object.fromEntries(names.map((n) => [n, { long: Infinity, short: Infinity, first: Infinity }]));
@@ -69,4 +70,4 @@ for (const name of names) {
 }
 console.table(results.systems);
 mkdirSync(new URL("results/", import.meta.url), { recursive: true });
-writeFileSync(new URL("results/speed.json", import.meta.url), JSON.stringify(results, null, 1));
+writeFileSync(new URL(`results/speed${process.env.OUT ?? ""}.json`, import.meta.url), JSON.stringify(results, null, 1));

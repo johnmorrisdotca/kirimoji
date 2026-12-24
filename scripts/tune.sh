@@ -1,14 +1,17 @@
 #!/bin/sh
-# Which words to keep, and how many classes: each setting is scored on GSD dev, the only corpus anything is
-# chosen on. usage: sh scripts/tune.sh "<lambda> <share> <name:words:classes>..." ...
+# Each setting is built and scored on GSD dev. A setting is the environment the builder reads and the models:
+# usage: sh scripts/tune.sh "ROUNDS=3 WIKI=0.5 p:240000:512" ...
 set -e
 cd "$(dirname "$0")/.."
 for setting in "$@"; do
-  set -- $setting
-  lambda=$1 share=$2
-  shift 2
-  echo "== lambda $lambda share $share $*"
-  LAMBDA=$lambda SHARE=$share node --max-old-space-size=8000 scripts/build-model.mjs "$@"
-  names=$(printf 'kirimoji %s,' "${@%%:*}")
-  (cd compare && SYSTEMS="${names%,}" node eval.mjs gsd-dev)
+  vars="" models="" names=""
+  for part in $setting; do
+    case $part in
+      *=*) vars="$vars $part" ;;
+      *) models="$models $part" names="$names ${part%%:*}" ;;
+    esac
+  done
+  echo "== $setting"
+  env $vars node --max-old-space-size=8000 scripts/build-model.mjs $models
+  node compare/dev.mjs $names
 done

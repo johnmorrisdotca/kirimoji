@@ -20,9 +20,7 @@ const sizes = {
   "lindera (IPADIC)": size("../data/lindera-ipadic.zip") + zipped("node_modules/lindera-wasm/lindera_wasm_bg.wasm"),
   "lindera (UniDic)": size("../data/lindera-unidic.zip") + zipped("node_modules/lindera-wasm/lindera_wasm_bg.wasm"),
   "sudachi (mode C)": zipped("node_modules/sudachi/sudachi.js"),
-  ...Object.fromEntries(
-    ["xs", "s", "m", "l", "all"].map((n) => [`kirimoji ${n}`, size(`../models/${n}.bin.gz`) + code]),
-  ),
+  ...Object.fromEntries(["xs", "s", "m1", "m"].map((n) => [`kirimoji ${n}`, size(`../models/${n}.bin.gz`) + code])),
 };
 sizes["@sglkc/kuromoji"] = sizes.kuromoji;
 console.table(sizes);

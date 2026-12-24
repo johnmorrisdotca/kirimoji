@@ -76,7 +76,6 @@ export const systems = {
   },
   "kirimoji xs": () => kirimoji("xs"),
   "kirimoji s": () => kirimoji("s"),
+  "kirimoji m1": () => kirimoji("m1"),
   "kirimoji m": () => kirimoji("m"),
-  "kirimoji l": () => kirimoji("l"),
-  "kirimoji all": () => kirimoji("all"),
 };
