@@ -35,17 +35,22 @@ read(text, words, "hiragana"); // とうきょうへいきました。
 read(text, words, "latin"); // tōkyō e ikimashita.   ("I went to Tokyo.")
 ```
 
+## Readings
+
+Readings are in kana spelling (つづく, おおきい), and the everyday one is chosen where a dictionary's standard one is
+formal: 私 is わたし, 日本 にほん. A few words are decided by their neighbours (何人, 市場で), by rules that can be wrong.
+
 ## Results so far
 
-A 1.50 MB model is ahead of `kuromoji` (17.9 MB) on word borders, readings and dictionary forms on two checked
-corpora, and about twice as fast. On blog text it is slightly behind on borders (77.8 against 78.0) and readings
-(74.7 against 75.4). The corpora follow UniDic's idea of a word, which favours this package over `kuromoji`. The
-tables and their limits are in `TRIAL.md`.
+The model to use is 1.5 MB with the code. On 6,408 everyday sentences from Tatoeba that were not looked at while
+working, it reads the whole sentence right in 95.4%, and `kuroshiro` (on `kuromoji`, 17.9 MB) in 92.0%. On two checked
+corpora it is ahead of `kuromoji` on word borders, readings and dictionary forms; on blog text the two are close. The
+corpora follow UniDic's idea of a word, which favours this package. The tables and their limits are in `TRIAL.md`.
 
 ## What it does not do
 
 No translation or meanings, no line breaking, no furigana layout. It does not guess the reading of a word the
-dictionary does not have. It has not been tried in a browser.
+dictionary does not have.
 
 ## The name
 

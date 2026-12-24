@@ -352,9 +352,9 @@ words with カ月 (kagetsu, "months"). This tests the alignment alone: each word
 
 **Latin letters** are Hepburn as commonly written: ō and ū for long o and u (and for おう, おお, うう), えい and いい as ei
 and ii, a verb's own final う kept (思う omou), は, へ, を as wa, e, o, n' before a vowel or y, tch for っ before ch. What
-belongs to a verb or adjective is joined to it (tabemashita, yonde), as are a number and its counter and a suffix;
-です, だ, particles and 円 (en, "yen") stand apart. A long vowel across two roots, as in 湖 (mizuumi, "lake"), is wrongly
-written with a macron (mizūmi): the reading does not say where the roots meet.
+belongs to a verb or adjective is joined to it (tabemashita, yonda), as are a number and its counter, a suffix and a
+noun of one kanji after a noun (yūbinkyoku); です, particles and 円 (en, "yen") stand apart. No long vowel crosses the
+parts of a word: 湖 is mizuumi ("lake").
 
 **Beside `kuroshiro` 1.2.0 on `kuromoji`**, both giving furigana as HTML, read back the same way. Right: the reading
 over a word with kanji and no figures.
@@ -362,20 +362,67 @@ over a word with kanji and no figures.
 | Words | Checked | `kuroshiro` | kirimoji m |
 | --- | --- | --- | --- |
 | everyday test, unseen part | 533 | 84.2% | 91.9% |
-| everyday test, working part | 1,326 | 83.3% | 91.8% |
-| GSD test | 4,393 | 91.1% | 96.6% |
-| Latin letters, 20 sentences we wrote, one rule each | 20 | 17 | 19 |
+| everyday test, working part | 1,326 | 83.3% | 91.5% |
+| GSD test | 4,393 | 91.1% | 97.1% |
+| Latin letters, 20 sentences we wrote, one rule each | 20 | 17 | 20 |
 
-The GSD readings follow UniDic, as ours do and `kuromoji`'s do not, and we wrote the other two tests. Speed on the
-MacBook, characters a second:
+The GSD readings follow UniDic, as ours do and `kuromoji`'s do not, and we wrote the other two tests. Marked words
+alone say little about whole sentences: see the next section. Speed on the MacBook, characters a second:
 
 | Output | `kuroshiro`, long / short | kirimoji m, long / short |
 | --- | --- | --- |
-| ruby HTML | 657,000 / 671,000 | 1,187,000 / 1,096,000 |
-| hiragana | 747,000 / 754,000 | 1,351,000 / 1,206,000 |
-| Latin letters | 360,000 / 359,000 | 907,000 / 814,000 |
+| ruby HTML | 693,000 / 626,000 | 975,000 / 882,000 |
+| hiragana | 723,000 / 746,000 | 1,075,000 / 939,000 |
+| Latin letters | 335,000 / 335,000 | 769,000 / 687,000 |
 
-Both are only as right as the splitting: 一日中 is read ichinichi naka, not ichinichijū ("all day").
+## Everyday readings and whole sentences
+
+**The whole-sentence measure** (`compare/whole.mjs`): a sentence is right only when its whole reading in hiragana is,
+marks and spaces aside. The sentences and readings are Tatoeba's Japanese transcriptions (CC BY 2.0 FR), those checked
+by a named member, every eighth one; they are downloaded to test with and are in neither the package nor the
+repository. The rules below were settled on the even-numbered sentences; the odd-numbered ones were not looked at.
+
+| Sentences | Checked | `kuroshiro` | kirimoji m |
+| --- | --- | --- | --- |
+| unseen, without figures | 6,408 | 92.0% | 95.4% |
+| unseen, all | 6,757 | 87.3% | 95.1% |
+| working, without figures | 6,466 | 91.2% | 95.7% |
+| working, all | 6,779 | 87.0% | 95.4% |
+
+One limit: the words a model keeps are chosen by counting free text that includes Tatoeba's sentences, these among
+them. The counts choose words, not readings. Before the changes of this section the same model read 80.1% of the
+working sentences without figures, and a test of 300 everyday sentences written by someone else had us behind
+`kuroshiro` (80% against 85% on those without figures), although the marked words above favoured us.
+
+What was changed, by our own rules:
+
+- Readings are in kana spelling (つづく, おおきい, いう), not as they sound; the sound is used for Latin letters only.
+- `src/everyday.ts` is the one place where an everyday reading is chosen over a formal or rarer one (私 watashi,
+  日本 Nihon), and where neighbours decide (何, 中, 方, 市場, 空く and others). It has no other source than our own
+  reading of the 500 commonest words with more than one reading and of the sentences that were wrong.
+- Numbers, counters and dates have more rules; the forms of common verbs are ranked higher, so that fewer are missing.
+
+**Still wrong, or not decided by neighbours.** 上手 (jōzu or umai), 人気 (ninki or hitoke), 生物 (seibutsu or
+namamono), 辛い (karai or tsurai, decided only by food words in the same text), 金, 間, 角 and 行った (itta or
+okonatta) are chosen by a few signs and can be wrong. Names with two readings get the commoner one. Rare verbs can be
+missing from the 1.5 MB model and stay in kanji. Latin capitals (CD, UFO) are left as they are.
+
+**The checked corpora** write the formal readings. Their reading scores are therefore given twice: as written, and
+taking 私, 日本, 明日, 今日 and 他 either way, for every package alike (percent):
+
+| Package | GSD test | PUD | KNBC blogs |
+| --- | --- | --- | --- |
+| `kuromoji` and `lindera` IPADIC | 87.6 / 87.7 | 89.0 / 89.2 | 75.4 / 75.6 |
+| kirimoji m1 | 94.5 / 94.8 | 97.2 / 97.3 | 76.4 / 76.6 |
+| kirimoji m | 96.3 / 96.5 | 98.0 / 98.1 | 77.1 / 77.3 |
+
+Word borders of `m` are 98.2, 98.7 and 78.4 (`kuromoji` 92.2, 93.2, 78.0). The everyday test's unseen part is 94.8
+cut and 91.8 read.
+
+**Size and speed.** `m` has 214,000 words: 1,469,712 bytes, 1,495,729 with the package's code. It splits 1,133,000
+characters a second on long text and 1,034,000 on short messages on the MacBook (`kuromoji` 882,000 and 916,000,
+native `lindera` IPADIC 1,629,000 and 1,237,000), about 14% slower than before these rules. Browsers and runtimes
+again agree on one checksum.
 
 ## Running it again
 
