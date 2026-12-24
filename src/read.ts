@@ -1,7 +1,9 @@
 import { hiragana, isKana, katakana } from "./kana.js";
 import { toLatin } from "./latin.js";
 import { isCounter, isNumber } from "./numbers.js";
-import type { Word } from "./split.js";
+import type { Model } from "./model.js";
+import type { SplitOptions, Word } from "./split.js";
+import { textAndWords } from "./text.js";
 
 export type Script = "hiragana" | "katakana" | "latin";
 
@@ -14,8 +16,28 @@ export interface Piece {
   space: string;
 }
 
-/** The reading of a whole text as pieces that keep their place in it. */
-export function readings(input: string, words: readonly Word[], script: Script): Piece[] {
+/**
+ * The reading of a whole text as pieces that keep their place in it, from a model and a text, or from a text and the
+ * words {@link split} gave for it.
+ *
+ * @example
+ * ```ts
+ * readings(model, "東京へ", "latin").map((piece) => piece.text); // ["tōkyō", "e"]
+ * ```
+ */
+export function readings(model: Model, text: string, script: Script, options?: SplitOptions): Piece[];
+export function readings(text: string, words: readonly Word[], script: Script): Piece[];
+export function readings(
+  first: Model | string,
+  second: string | readonly Word[],
+  script: Script,
+  options?: SplitOptions,
+): Piece[] {
+  const [input, words] = textAndWords(first, second, options);
+  return piecesOf(input, words, script);
+}
+
+function piecesOf(input: string, words: readonly Word[], script: Script): Piece[] {
   if (script === "latin") return latin(input, words);
   const as = script === "hiragana" ? hiragana : katakana;
   let at = 0;
@@ -34,9 +56,22 @@ export function readings(input: string, words: readonly Word[], script: Script):
  * verb that ends in う keeps it (思う omou). The particles は, へ and を are wa, e and o. ん before a vowel or y is n'.
  * What belongs to a verb or adjective is joined to it (食べました tabemashita, 読んで yonde), as are the parts of a
  * number, its counter and a suffix; です, だ and the other particles stand apart.
+ *
+ * @example
+ * ```ts
+ * read(model, "東京へ行きました。", "hiragana"); // "とうきょうへいきました。"
+ * ```
  */
-export function read(input: string, words: readonly Word[], script: Script): string {
-  const pieces = readings(input, words, script);
+export function read(model: Model, text: string, script: Script, options?: SplitOptions): string;
+export function read(text: string, words: readonly Word[], script: Script): string;
+export function read(
+  first: Model | string,
+  second: string | readonly Word[],
+  script: Script,
+  options?: SplitOptions,
+): string {
+  const [input, words] = textAndWords(first, second, options);
+  const pieces = piecesOf(input, words, script);
   const end = pieces[pieces.length - 1]?.end ?? 0;
   return pieces.map((piece) => piece.space + piece.text).join("") + input.slice(end);
 }

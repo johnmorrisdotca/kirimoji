@@ -1,6 +1,8 @@
 import { hiragana, isKana } from "./kana.js";
 import { isNumber } from "./numbers.js";
-import type { Word } from "./split.js";
+import type { Model } from "./model.js";
+import type { SplitOptions, Word } from "./split.js";
+import { textAndWords } from "./text.js";
 
 /** A stretch of the text, with the kana to set over it when it needs any. `text.slice(start, end)` is `text`. */
 export interface Part {
@@ -23,10 +25,17 @@ const kanji = /[一-鿿㐀-䶿豈-﫿々〆ヶヵ]|[\u{20000}-\u{3ffff}]/u;
  *
  * @example
  * ```ts
- * furigana("食べる", split(model, "食べる")); // [{ text: "食", reading: "た", … }, { text: "べる", … }]
+ * furigana(model, "食べる"); // [{ text: "食", reading: "た", … }, { text: "べる", … }]
  * ```
  */
-export function furigana(input: string, words: readonly Word[]): Part[] {
+export function furigana(model: Model, text: string, options?: SplitOptions): Part[];
+export function furigana(text: string, words: readonly Word[]): Part[];
+export function furigana(first: Model | string, second: string | readonly Word[], options?: SplitOptions): Part[] {
+  const [input, words] = textAndWords(first, second, options);
+  return partsOf(input, words);
+}
+
+function partsOf(input: string, words: readonly Word[]): Part[] {
   const parts: Part[] = [];
   const plain = (start: number, end: number): void => {
     if (end <= start) return;
@@ -152,10 +161,18 @@ const escaped: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;"
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => escaped[c] as string);
 
 /**
- * The parts as HTML with `<ruby>`, and `<rp>` for a browser that cannot set it. Text and readings are escaped, so
- * markup in the input is shown and never run.
+ * The text as HTML with `<ruby>`, from a model and a text, or from the parts {@link furigana} gave; `<rp>` is there for a
+ * browser that cannot set it. Text and readings are escaped, so markup in the input is shown and never run.
+ *
+ * @example
+ * ```ts
+ * element.innerHTML = rubyHtml(model, "食べる");
+ * ```
  */
-export function rubyHtml(parts: readonly Part[]): string {
+export function rubyHtml(model: Model, text: string, options?: SplitOptions): string;
+export function rubyHtml(parts: readonly Part[]): string;
+export function rubyHtml(first: Model | readonly Part[], text?: string, options?: SplitOptions): string {
+  const parts = Array.isArray(first) ? (first as readonly Part[]) : furigana(first as Model, text as string, options);
   return parts
     .map(({ text, reading }) =>
       reading
