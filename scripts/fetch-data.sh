@@ -5,14 +5,22 @@ cd "$(dirname "$0")/.."
 mkdir -p data/unidic data/gsd data/pud data/knbc
 curl -sfL -o data/unidic.zip https://clrd.ninjal.ac.jp/unidic_archive/cwj/2.1.2/unidic-mecab-2.1.2_src.zip
 unzip -o -q -j data/unidic.zip -d data/unidic
+# The commits the figures were measured on.
+gsd=c662dc96ed5ee5ac0fc8b5e44261557e431f50e6
+pud=cf69c5c100e8dfd2439f6e97924188db83ae39d7
 for part in dev test; do
-  curl -sfL -o data/gsd/$part.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-GSD/master/ja_gsd-ud-$part.conllu
+  curl -sfL -o data/gsd/$part.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-GSD/$gsd/ja_gsd-ud-$part.conllu
 done
-curl -sfL -o data/pud/test.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-PUD/master/ja_pud-ud-test.conllu
+curl -sfL -o data/pud/test.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-PUD/$pud/ja_pud-ud-test.conllu
 curl -sfL -o data/knbc.tar.bz2 https://nlp.ist.i.kyoto-u.ac.jp/kuntt/KNBC_v1.0_090925_utf8.tar.bz2
 tar xjf data/knbc.tar.bz2 -C data/knbc --strip-components=1
 curl -sfL -o data/tatoeba.tsv.bz2 https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences.tsv.bz2
 bunzip2 -kf data/tatoeba.tsv.bz2
+# Readings people wrote, for compare/whole.mjs. Both Tatoeba files are made anew each week, so a later copy gives other
+# counts, another model and other figures.
+mkdir -p data/tatoeba-read
+curl -sfL -o data/tatoeba-read/jpn_transcriptions.tsv.bz2 https://downloads.tatoeba.org/exports/per_language/jpn/jpn_transcriptions.tsv.bz2
+bunzip2 -kf data/tatoeba-read/jpn_transcriptions.tsv.bz2
 # The first 40 MB of the first part of the Japanese Wikipedia dump of 1 December 2026; a cut bzip2 file still gives
 # its whole blocks. WIKIPEDIA=0 leaves it out.
 if [ "${WIKIPEDIA:-1}" != 0 ]; then

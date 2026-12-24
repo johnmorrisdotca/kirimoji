@@ -16,5 +16,7 @@ if [ -n "$missing" ]; then
   node scripts/count-words.mjs $texts
   rm -f data/unidic/classes-*.json
 fi
+# The classes are drawn from the counts: ones kept from an earlier count would give another model.
+rm -f data/unidic/classes-*.json
 # m is the model to use: under 1.5 MB to download. m1 is about 1 MB, s about 200 kB.
 $build xs:8000:96:1500 s:30000:128:1500 m1:150000:512 m:214000:512
