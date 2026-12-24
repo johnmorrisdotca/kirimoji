@@ -31,6 +31,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@johnmorrisdotca/nanori": "0.4.0",
+    "kuromoji": "0.1.2",
+    "kuroshiro": "1.2.0",
+    "kuroshiro-analyzer-kuromoji": "1.1.0",
     "typescript": "~5.9.0",
     "vitest": "5.1.2"
   },

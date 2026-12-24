@@ -1,0 +1,215 @@
+# Moving from kuromoji
+
+The five things people do with `kuromoji`, with both programs side by side. Every example here and its output is run by
+`test/guides.test.ts` against `kuromoji` 0.1.2 and this package; the lines that start `//>` are what it prints.
+
+## Loading in Node
+
+`kuromoji` reads a folder of dictionary files and calls you back. This package takes one model, imported like any other
+module, and after that works without waiting.
+
+```js setup
+import kuromoji from "kuromoji";
+import { furigana, openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
+import data from "@johnmorrisdotca/kirimoji/models/m";
+
+// kuromoji
+const tokenizer = await new Promise((resolve, reject) => {
+  kuromoji.builder({ dicPath: "node_modules/kuromoji/dict" }).build((error, built) => {
+    if (error) reject(error);
+    else resolve(built);
+  });
+});
+
+// kirimoji
+const model = await openModel(data);
+```
+
+The examples below follow on from this one.
+
+## 1. Words
+
+```js
+const text = "東京へ行きました。";
+console.log(tokenizer.tokenize(text).map((token) => token.surface_form).join(" | "));
+console.log(split(model, text).map((word) => word.surface).join(" | "));
+//> 東京 | へ | 行き | まし | た | 。
+//> 東京 | へ | 行き | まし | た | 。
+```
+
+The units are shorter here: a suffix is a word of its own.
+
+```js
+console.log(tokenizer.tokenize("図書館で勉強した").map((token) => token.surface_form).join(" | "));
+console.log(split(model, "図書館で勉強した").map((word) => word.surface).join(" | "));
+//> 図書館 | で | 勉強 | し | た
+//> 図書 | 館 | で | 勉強 | し | た
+```
+
+White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as
+`start` and `end` (from 0, ready for `slice`); `kuromoji` gives `word_position`, the start counted from 1.
+
+```js
+const spaced = "猫と 犬";
+console.log(tokenizer.tokenize(spaced).map((token) => `${token.surface_form}@${token.word_position}`).join(" | "));
+console.log(split(model, spaced).map((word) => `${word.surface}@${word.start}-${word.end}`).join(" | "));
+//> 猫@1 | と@2 |  @3 | 犬@4
+//> 猫@0-1 | と@1-2 | 犬@3-4
+```
+
+## 2. Readings
+
+Both give a word's reading in katakana. Here it is the kana spelling; `kuromoji` also has `pronunciation`, the sound
+(トーキョー), which this package does not give.
+
+```js
+const sentence = "私は日本で大きい犬を飼っている。";
+console.log(tokenizer.tokenize(sentence).map((token) => token.reading).join(" "));
+console.log(split(model, sentence).map((word) => word.reading).join(" "));
+//> ワタシ ハ ニッポン デ オオキイ イヌ ヲ カッ テ イル 。
+//> ワタシ ハ ニホン デ オオキイ イヌ ヲ カッ テ イル
+```
+
+A mark has the mark itself as its reading in `kuromoji` and an empty string here. For the reading of a whole text, use
+`read`, which also reads numbers with their counters:
+
+```js
+const counted = "3本の鉛筆を1人で使った。";
+console.log(tokenizer.tokenize(counted).map((token) => token.reading ?? token.surface_form).join(""));
+console.log(read(counted, split(model, counted), "katakana"));
+//> 3ホンノエンピツヲ1ニンデツカッタ。
+//> サンボンノエンピツヲヒトリデツカッタ。
+```
+
+## 3. Dictionary forms
+
+`basic_form` is `base`.
+
+```js
+const past = "昨日は寒くなかったので、歩いて帰りました。";
+console.log(tokenizer.tokenize(past).map((token) => token.basic_form).join(" "));
+console.log(split(model, past).map((word) => word.base).join(" "));
+//> 昨日 は 寒い ない た ので 、 歩く て 帰る ます た 。
+//> 昨日 は 寒い ない た の だ 、 歩く て 帰る ます た 。
+```
+
+## 4. Part of speech
+
+`kuromoji` gives IPADIC's names in `pos` and `pos_detail_1` to `pos_detail_3`. This package gives UniDic's, the first two
+levels in one string.
+
+```js
+const mixed = "これは静かな図書館です。";
+console.log(tokenizer.tokenize(mixed).map((token) => `${token.surface_form}:${token.pos}-${token.pos_detail_1}`).join(" "));
+console.log(split(model, mixed).map((word) => `${word.surface}:${word.pos}`).join(" "));
+//> これ:名詞-代名詞 は:助詞-係助詞 静か:名詞-形容動詞語幹 な:助動詞-* 図書館:名詞-一般 です:助動詞-* 。:記号-句点
+//> これ:代名詞 は:助詞-係助詞 静か:形状詞-一般 な:助動詞 図書:名詞-普通名詞 館:接尾辞-名詞的 です:助動詞 。:補助記号-句点
+```
+
+To keep the content words, test the start of `pos`:
+
+```js
+const content = /^(名詞|動詞|形容詞|形状詞|副詞)/;
+const story = "赤い花が静かに咲いた。";
+console.log(tokenizer.tokenize(story).filter((t) => /^(名詞|動詞|形容詞|副詞)/.test(t.pos)).map((t) => t.basic_form).join(" "));
+console.log(split(model, story).filter((word) => content.test(word.pos)).map((word) => word.base).join(" "));
+//> 赤い 花 静か 咲く
+//> 赤い 花 静か 咲く
+```
+
+## 5. Furigana
+
+`kuromoji` has no furigana: people add `kuroshiro` (see [Moving from kuroshiro](from-kuroshiro.md)) or set the reading of
+each token over it, kana and all. Here `furigana` puts readings over the kanji only.
+
+```js
+const read_ = "食べ物を買う";
+console.log(tokenizer.tokenize(read_).map((token) => `${token.surface_form}(${token.reading})`).join(""));
+console.log(rubyHtml(furigana(read_, split(model, read_))));
+//> 食べ物(タベモノ)を(ヲ)買う(カウ)
+//> <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby>べ<ruby>物<rp>(</rp><rt>もの</rt><rp>)</rp></ruby>を<ruby>買<rp>(</rp><rt>か</rt><rp>)</rp></ruby>う
+```
+
+## Loading in a browser
+
+`kuromoji` loads its script and then fetches twelve dictionary files from the folder you name:
+
+```html kuromoji
+<script src="/node_modules/kuromoji/build/kuromoji.js"></script>
+<script type="module">
+  kuromoji.builder({ dicPath: "/node_modules/kuromoji/dict/" }).build((error, tokenizer) => {
+    document.body.textContent = tokenizer.tokenize("東京へ行く").map((token) => token.surface_form).join(" | ");
+  });
+</script>
+```
+
+This package is made of ES modules. With a bundler the `import` lines above are all there is to do. Without one, an
+import map says where the package is:
+
+```html kirimoji
+<script type="importmap">
+  {
+    "imports": {
+      "@johnmorrisdotca/kirimoji": "/dist/index.js",
+      "@johnmorrisdotca/kirimoji/models/m": "/dist/models/m.js"
+    }
+  }
+</script>
+<script type="module">
+  import { openModel, split } from "@johnmorrisdotca/kirimoji";
+  import data from "@johnmorrisdotca/kirimoji/models/m";
+
+  const model = await openModel(data);
+  document.body.textContent = split(model, "東京へ行く").map((word) => word.surface).join(" | ");
+</script>
+```
+
+Both pages show `東京 | へ | 行く` (checked by `test/browser-guides.mjs`). The package is not on npm yet, so these
+addresses are those of a local copy.
+
+## Fields
+
+| `kuromoji` token | kirimoji `Word` | Note |
+| --- | --- | --- |
+| `surface_form` | `surface` | |
+| `reading` | `reading` | Katakana. Empty here for marks and Latin letters. |
+| `pronunciation` | none | For the sound, `read(text, words, "latin")` writes it in Latin letters. |
+| `basic_form` | `base` | The surface itself where there is nothing else, not `*`. |
+| `pos`, `pos_detail_1` | `pos` | UniDic's names, joined with `-`. |
+| `pos_detail_2`, `pos_detail_3` | none | |
+| `conjugated_type`, `conjugated_form` | none | Not kept in the model. |
+| `word_type` | `known` | `false` where the dictionary has no such word. |
+| `word_position` | `start`, `end` | From 0, and with the end. |
+| `word_id` | none | |
+
+## Parts of speech
+
+| IPADIC (`kuromoji`) | UniDic (here) |
+| --- | --- |
+| 名詞-一般, 名詞-サ変接続 | 名詞-普通名詞 |
+| 名詞-固有名詞 | 名詞-固有名詞 |
+| 名詞-数 | 名詞-数詞 |
+| 名詞-代名詞 | 代名詞 |
+| 名詞-形容動詞語幹 | 形状詞-一般 |
+| 名詞-接尾, 動詞-接尾 | 接尾辞-名詞的, 接尾辞-動詞的 |
+| 接頭詞 | 接頭辞 |
+| 動詞-自立, 動詞-非自立 | 動詞-一般, 動詞-非自立可能 |
+| 形容詞-自立, 形容詞-非自立 | 形容詞-一般, 形容詞-非自立可能 |
+| 助詞-格助詞 (and の as 連体化) | 助詞-格助詞 |
+| 助詞-係助詞, 助詞-接続助詞, 助詞-終助詞 | the same |
+| 助詞-副助詞 | 助詞-副助詞 |
+| 助動詞 | 助動詞 |
+| 副詞, 連体詞, 接続詞 | the same |
+| 感動詞, フィラー | 感動詞-一般, 感動詞-フィラー |
+| 記号 | 補助記号, 記号 |
+
+The two dictionaries cut and name words by different rules, so the table is a guide and no exact exchange.
+
+## What is different or missing
+
+- **Words are shorter.** 図書館 is 図書 and 館. Code that looks up long words will have to join them.
+- **No pronunciation, conjugation type or conjugation form.** If you need them, stay with `kuromoji`.
+- **No word list of your own.** Neither program as shown here takes one.
+- **Some words are read and cut differently.** Everyday readings are chosen (私 is ワタシ), a few by their neighbours.
+- **The model holds 214,000 words.** A rare word may be missing, and then has no reading.
+- **Numbers** written in digits are one word and are read by rule.
