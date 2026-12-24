@@ -10,7 +10,7 @@ module, and after that works without waiting.
 
 ```js setup
 import kuromoji from "kuromoji";
-import { furigana, openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
+import { openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
 import data from "@johnmorrisdotca/kirimoji/models/m";
 
 // kuromoji
@@ -37,14 +37,22 @@ console.log(split(model, text).map((word) => word.surface).join(" | "));
 //> 東京 | へ | 行き | まし | た | 。
 ```
 
-The units are shorter here: a suffix is a word of its own.
+The units are shorter here: a suffix is a word of its own. Ask for long units to have a noun's prefix and suffixes in
+it, which is what a search, a word count or a look-up in a dictionary wants:
 
 ```js
 console.log(tokenizer.tokenize("図書館で勉強した").map((token) => token.surface_form).join(" | "));
 console.log(split(model, "図書館で勉強した").map((word) => word.surface).join(" | "));
+console.log(split(model, "図書館で勉強した", { units: "long" }).map((word) => word.surface).join(" | "));
 //> 図書館 | で | 勉強 | し | た
 //> 図書 | 館 | で | 勉強 | し | た
+//> 図書館 | で | 勉強 | し | た
 ```
+
+Long units are not IPADIC's words either. They take 人, 者, 性 and 的 into the word before, which `kuromoji` often leaves
+apart; honorifics, plurals and place endings stay apart, and so do two nouns such as 腕 and 時計. Of 1,000 news
+sentences, 93.8% of `kuromoji`'s words come out the same in short units and 89.7% in long ones; of 1,000 everyday
+sentences, 94.4% and 93.1%. That is why short units are the default.
 
 White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as
 `start` and `end` (from 0, ready for `slice`); `kuromoji` gives `word_position`, the start counted from 1.
@@ -71,12 +79,12 @@ console.log(split(model, sentence).map((word) => word.reading).join(" "));
 ```
 
 A mark has the mark itself as its reading in `kuromoji` and an empty string here. For the reading of a whole text, use
-`read`, which also reads numbers with their counters:
+`read`, which takes the model and the text, and also reads numbers with their counters:
 
 ```js
 const counted = "3本の鉛筆を1人で使った。";
 console.log(tokenizer.tokenize(counted).map((token) => token.reading ?? token.surface_form).join(""));
-console.log(read(counted, split(model, counted), "katakana"));
+console.log(read(model, counted, "katakana"));
 //> 3ホンノエンピツヲ1ニンデツカッタ。
 //> サンボンノエンピツヲヒトリデツカッタ。
 ```
@@ -120,12 +128,13 @@ console.log(split(model, story).filter((word) => content.test(word.pos)).map((wo
 ## 5. Furigana
 
 `kuromoji` has no furigana: people add `kuroshiro` (see [Moving from kuroshiro](from-kuroshiro.md)) or set the reading of
-each token over it, kana and all. Here `furigana` puts readings over the kanji only.
+each token over it, kana and all. Here `rubyHtml` puts readings over the kanji only, and `furigana` gives the same as
+parts to draw yourself.
 
 ```js
-const read_ = "食べ物を買う";
-console.log(tokenizer.tokenize(read_).map((token) => `${token.surface_form}(${token.reading})`).join(""));
-console.log(rubyHtml(furigana(read_, split(model, read_))));
+const shop = "食べ物を買う";
+console.log(tokenizer.tokenize(shop).map((token) => `${token.surface_form}(${token.reading})`).join(""));
+console.log(rubyHtml(model, shop));
 //> 食べ物(タベモノ)を(ヲ)買う(カウ)
 //> <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby>べ<ruby>物<rp>(</rp><rt>もの</rt><rp>)</rp></ruby>を<ruby>買<rp>(</rp><rt>か</rt><rp>)</rp></ruby>う
 ```
@@ -173,7 +182,7 @@ addresses are those of a local copy.
 | --- | --- | --- |
 | `surface_form` | `surface` | |
 | `reading` | `reading` | Katakana. Empty here for marks and Latin letters. |
-| `pronunciation` | none | For the sound, `read(text, words, "latin")` writes it in Latin letters. |
+| `pronunciation` | none | For the sound, `read(model, text, "latin")` writes it in Latin letters. |
 | `basic_form` | `base` | The surface itself where there is nothing else, not `*`. |
 | `pos`, `pos_detail_1` | `pos` | UniDic's names, joined with `-`. |
 | `pos_detail_2`, `pos_detail_3` | none | |
@@ -207,7 +216,7 @@ The two dictionaries cut and name words by different rules, so the table is a gu
 
 ## What is different or missing
 
-- **Words are shorter.** 図書館 is 図書 and 館. Code that looks up long words will have to join them.
+- **Words are shorter unless you ask.** 図書館 is 図書 and 館; with `{ units: "long" }` it is one word.
 - **No pronunciation, conjugation type or conjugation form.** If you need them, stay with `kuromoji`.
 - **No word list of your own.** Neither program as shown here takes one.
 - **Some words are read and cut differently.** Everyday readings are chosen (私 is ワタシ), a few by their neighbours.

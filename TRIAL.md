@@ -430,6 +430,25 @@ characters a second on long text and 1,034,000 on short messages on the MacBook 
 native `lindera` IPADIC 1,629,000 and 1,237,000), about 14% slower than before these rules. Browsers and runtimes
 again agree on one checksum.
 
+## Long units
+
+`split(model, text, { units: "long" })` takes a noun's prefix and suffixes into it (図書館, 日本人, 可能性, 経済的), and a
+closing noun of one kanji (洗濯機, 郵便局, 日本語). Honorifics, plurals, place endings and the prefixes of politeness and
+number stay apart. Two other nouns stay two (腕 時計): no list here says which pairs are one word, or how such a pair is
+voiced. The joined reading is the parts' readings one after another, which the dictionary's own readings make right for
+the suffixes; a voicing that only the whole word has would be missed.
+
+The share of `kuromoji`'s words that come out the same (`node compare/units.mjs`):
+
+| 1,000 sentences | Short units | Long units |
+| --- | ---: | ---: |
+| News (UD Japanese GSD test and PUD, 22,677 words) | 93.8% | 89.7% |
+| Everyday (Tatoeba, 9,921 words) | 94.4% | 93.1% |
+
+Short units stay the default: they agree with `kuromoji` more, they are what the scoring against the hand-marked test
+sets counts, and a long word can be made from short ones and not the other way round. Every comparison in this file was
+measured with short units.
+
 ## Running it again
 
 `pnpm run data`, `pnpm run build`, `pnpm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install

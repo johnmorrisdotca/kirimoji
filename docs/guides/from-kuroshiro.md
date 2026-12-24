@@ -9,7 +9,7 @@ with `kuroshiro-analyzer-kuromoji` 1.1.0 and this package; the lines that start 
 ```js setup
 import Kuroshiro from "kuroshiro";
 import KuromojiAnalyzer from "kuroshiro-analyzer-kuromoji";
-import { furigana, openModel, read, readings, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
+import { furigana, openModel, read, readings, rubyHtml } from "@johnmorrisdotca/kirimoji";
 import data from "@johnmorrisdotca/kirimoji/models/m";
 
 // kuroshiro
@@ -20,16 +20,17 @@ await kuroshiro.init(new KuromojiAnalyzer());
 const model = await openModel(data);
 ```
 
-`kuroshiro` waits for every conversion. Here only the loading waits: `split` and `read` answer at once.
+`kuroshiro` waits for every conversion. Here only the loading waits: `read`, `readings`, `furigana` and `rubyHtml` answer at
+once, each from the model and the text.
 
 ## Hiragana and katakana
 
 ```js
 const text = "東京へ行きました。";
 console.log(await kuroshiro.convert(text, { to: "hiragana" }));
-console.log(read(text, split(model, text), "hiragana"));
+console.log(read(model, text, "hiragana"));
 console.log(await kuroshiro.convert(text, { to: "katakana" }));
-console.log(read(text, split(model, text), "katakana"));
+console.log(read(model, text, "katakana"));
 //> とうきょうへいきました。
 //> とうきょうへいきました。
 //> トウキョウヘイキマシタ。
@@ -43,19 +44,19 @@ console.log(read(text, split(model, text), "katakana"));
 ```js
 const trip = "友達と京都へ行きました。";
 console.log(await kuroshiro.convert(trip, { to: "romaji", mode: "spaced", romajiSystem: "hepburn" }));
-console.log(read(trip, split(model, trip), "latin"));
+console.log(read(model, trip, "latin"));
 //> tomodachi to kyōto e iki mashi ta .
 //> tomodachi to kyōto e ikimashita.
 ```
 
 ## Furigana
 
-`mode: "furigana"` is `rubyHtml(furigana(text, words))`, with the same `<ruby>` and `<rp>` elements, escaped.
+`mode: "furigana"` is `rubyHtml(model, text)`, with the same `<ruby>` and `<rp>` elements, escaped.
 
 ```js
 const sign = "食べ物を買う";
 console.log(await kuroshiro.convert(sign, { to: "hiragana", mode: "furigana" }));
-console.log(rubyHtml(furigana(sign, split(model, sign))));
+console.log(rubyHtml(model, sign));
 //> <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby>べ<ruby>物<rp>(</rp><rt>もの</rt><rp>)</rp></ruby>を<ruby>買<rp>(</rp><rt>か</rt><rp>)</rp></ruby>う
 //> <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby>べ<ruby>物<rp>(</rp><rt>もの</rt><rp>)</rp></ruby>を<ruby>買<rp>(</rp><rt>か</rt><rp>)</rp></ruby>う
 ```
@@ -66,7 +67,7 @@ console.log(rubyHtml(furigana(sign, split(model, sign))));
 ```js
 const note = "食べ物を買う";
 console.log(await kuroshiro.convert(note, { to: "hiragana", mode: "okurigana" }));
-const parts = furigana(note, split(model, note));
+const parts = furigana(model, note);
 console.log(parts.map((part) => (part.reading ? `${part.text}(${part.reading})` : part.text)).join(""));
 //> 食(た)べ物(もの)を買(か)う
 //> 食(た)べ物(もの)を買(か)う
@@ -79,7 +80,7 @@ console.log(parts.map((part) => (part.reading ? `${part.text}(${part.reading})` 
 ```js
 const short = "雨が降っています";
 console.log(await kuroshiro.convert(short, { to: "hiragana", mode: "spaced" }));
-console.log(readings(short, split(model, short), "hiragana").map((piece) => piece.text).join(" "));
+console.log(readings(model, short, "hiragana").map((piece) => piece.text).join(" "));
 //> あめ が ふって い ます
 //> あめ が ふっ て い ます
 ```
@@ -110,11 +111,11 @@ This package needs an import map, or a bundler and nothing else:
   }
 </script>
 <script type="module">
-  import { openModel, read, split } from "@johnmorrisdotca/kirimoji";
+  import { openModel, read } from "@johnmorrisdotca/kirimoji";
   import data from "@johnmorrisdotca/kirimoji/models/m";
 
   const model = await openModel(data);
-  document.body.textContent = read("東京へ行く", split(model, "東京へ行く"), "hiragana");
+  document.body.textContent = read(model, "東京へ行く", "hiragana");
 </script>
 ```
 
@@ -125,11 +126,11 @@ addresses are those of a local copy.
 
 | `kuroshiro` | Here |
 | --- | --- |
-| `to: "hiragana"`, `"katakana"` | the third argument of `read` or `readings` |
+| `to: "hiragana"`, `"katakana"` | the third argument of `read` or `readings`, after the model and the text |
 | `to: "romaji"` | `"latin"` |
 | `mode: "normal"` | `read` |
 | `mode: "spaced"` | `readings` |
-| `mode: "furigana"` | `rubyHtml(furigana(text, words))` |
+| `mode: "furigana"` | `rubyHtml` |
 | `mode: "okurigana"` | the parts of `furigana`, written as you like |
 | `romajiSystem: "nippon"`, `"passport"` | not offered: Hepburn only |
 | `delimiter_start`, `delimiter_end` | not needed: you write the brackets |
