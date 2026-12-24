@@ -25,8 +25,8 @@ So 東京都 can be cut as 東京 + 都 or as 東 + 京都. Both are made of rea
 
 ## 2. Costs
 
-Each word has a cost: the commoner it is, the less it costs. Each pair of neighbours has a cost too: how likely a word
-of one kind is to follow a word of the other. The costs come from the UniDic dictionary.
+Each word has a cost: broadly, the more common the word, the lower the cost. Each pair of neighbouring words has a cost
+too, which is lower the more likely one kind of word is to follow the other. The costs come from the UniDic dictionary.
 
 | Cut | Word costs | Sum |
 | --- | --- | ---: |
@@ -44,13 +44,13 @@ its kind of character. It takes part in the same search. Such a word has `known:
 
 ## 4. After the search
 
-The cheapest cut uses the dictionary's readings, which are not always what a person says. A few rules of our own run
-over the words:
+The words found this way carry the dictionary's readings, which are not always what people say. A few rules written for
+this package then run over them:
 
 - **Numbers and counters.** 3本 is read さんぼん, 1人 ひとり, 20日 はつか.
 - **Everyday readings.** 私 is わたし and 日本 にほん. Some words are decided by their neighbours: 中 in 世界中 is
   じゅう, in 会議中 it is ちゅう.
-- **A missing verb form.** When the model has 掃く but not 掃い, the kanji is read as in the form it has.
+- **A missing verb form.** When the model has 掃く but not 掃い, 掃 takes the reading it has in 掃く.
 - **Long words**, when asked: 図書 and 館 become 図書館.
 
 These rules can be wrong. [Limits](notes-and-limits.md) lists what is known.
@@ -59,4 +59,4 @@ These rules can be wrong. [Limits](notes-and-limits.md) lists what is known.
 
 A. J. Viterbi, "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm", *IEEE
 Transactions on Information Theory* 13(2), 1967. The dictionary and its costs are UniDic-mecab 2.1.2 (BSD licence);
-how it is made small is this package's own work.
+the method used to shrink it was developed for this package.

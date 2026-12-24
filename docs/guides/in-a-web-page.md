@@ -7,7 +7,7 @@ description: "A script tag from a CDN, a bundler, a worker for long text, and Ty
 
 ## With a script tag
 
-No build step: the browser loads the package from a CDN. The addresses work once the package is on npm.
+No build step: the browser loads the package from a CDN. The addresses will work once the package is on npm; replace 0.1.0 with the version you use.
 
 ```html
 <p id="out"></p>
@@ -31,11 +31,12 @@ const { default: data } = await import("@johnmorrisdotca/kirimoji/models/m");
 const model = await openModel(data);
 ```
 
-A framework needs nothing of its own: the functions take text and return strings and plain arrays.
+No framework adapter is needed: the functions take text and return strings and plain arrays.
 
 ## Long text
 
-Splitting 100,000 characters at once holds the page for a tenth of a second or so. Split sentence by sentence with a
+Splitting 100,000 characters at once blocks the page for about a tenth of a second on the computer used for the speed
+tests, and for longer on slower devices. Split sentence by sentence with a
 pause between, or run the package in a worker.
 
 ## TypeScript
@@ -49,7 +50,7 @@ export const nouns = (model: Model, text: string): Word[] =>
   split(model, text, { units: "long" }).filter((word) => word.pos.startsWith("名詞"));
 ```
 
-## Old browsers
+## Older browsers
 
 `openModel` unpacks the model with `DecompressionStream` (Chrome 80, Safari 16.4, Firefox 113, Node 18). Without it, give
 `openModel` the model already unpacked.

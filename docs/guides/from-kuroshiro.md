@@ -25,8 +25,8 @@ await kuroshiro.init(new KuromojiAnalyzer());
 const model = await openModel(data);
 ```
 
-`kuroshiro` waits for every conversion. Here only the loading waits: `read`, `readings`, `furigana` and `rubyHtml` answer at
-once, each from the model and the text.
+Every `kuroshiro` conversion is asynchronous. Here only loading is: `read`, `readings`, `furigana` and `rubyHtml`
+return their result directly, each from the model and the text.
 
 ## Hiragana and katakana
 

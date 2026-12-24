@@ -15,7 +15,7 @@ npm install @johnmorrisdotca/kirimoji
 
 ## A first example
 
-A model is the dictionary. It is imported like any other module and opened once; after that every call answers at once.
+A model file holds the dictionary. It is imported like any other module and opened once; after that, calls run immediately, with nothing to await.
 
 ```js
 import { openModel, read, split } from "@johnmorrisdotca/kirimoji";
@@ -34,7 +34,7 @@ console.log(read(model, "東京に行った", { script: "latin" }));
 //> tōkyō ni itta
 ```
 
-`openModel` takes a model in any form it comes in. If you already have the bytes of a `.bin` file, unpacked,
+`openModel` takes either the text of a model module or the bytes of a `.bin.gz` file. If you already have the bytes of a `.bin` file, unpacked,
 `readModel` reads them at once, with nothing to wait for.
 
 ## What a word holds
@@ -54,4 +54,4 @@ console.log(read(model, "東京に行った", { script: "latin" }));
 | --- | ---: | ---: | --- |
 | `models/m` | <!--f:words.m-->214,000<!--/f--> | <!--f:download.m-->1.51 MB<!--/f--> | As a rule. |
 | `models/m1` | <!--f:words.m1-->150,000<!--/f--> | <!--f:download.m1-->1.13 MB<!--/f--> | The download matters more than rare words and names. |
-| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->240 kB<!--/f--> | Very small, for rough splitting: see [the comparison](comparison.md). |
+| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->240 kB<!--/f--> | You need a very small download and can accept many more errors: see [the comparison](comparison.md). |

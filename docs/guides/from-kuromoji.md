@@ -42,7 +42,7 @@ console.log(split(model, text).map((word) => word.surface).join(" | "));
 //> 東京 | へ | 行き | まし | た | 。
 ```
 
-The units are shorter here: a suffix is a word of its own. Ask for long units to have a noun's prefix and suffixes in
+Kirimoji's default units are shorter than `kuromoji`'s: a suffix is a word of its own. Ask for long units to have a noun's prefix and suffixes in
 it, which is what a search, a word count or a look-up in a dictionary wants:
 
 ```js no-run
@@ -54,12 +54,12 @@ console.log(split(model, "図書館で勉強した", { units: "long" }).map((wor
 //> 図書館 | で | 勉強 | し | た
 ```
 
-Long units are not IPADIC's words either. They take 人, 者, 性 and 的 into the word before, which `kuromoji` often leaves
+Long units do not match IPADIC's words exactly either. They take 人, 者, 性 and 的 into the word before, which `kuromoji` often leaves
 apart; honorifics, plurals and place endings stay apart, and so do two nouns such as 腕 and 時計. Of 1,000 news
 sentences, <!--f:units.news.short-->94.0%<!--/f--> of `kuromoji`'s words come out the same in short units and <!--f:units.news.long-->89.8%<!--/f--> in long ones; of 1,000 everyday
 sentences, <!--f:units.everyday.short-->94.4%<!--/f--> and <!--f:units.everyday.long-->93.1%<!--/f-->. That is why short units are the default.
 
-White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as
+White space: `kuromoji` returns it as a token; this package does not. Each word says where it is, as
 `start` and `end` (from 0, ready for `slice`); `kuromoji` gives `word_position`, the start counted from 1.
 
 ```js no-run
@@ -72,7 +72,7 @@ console.log(split(model, spaced).map((word) => `${word.surface}@${word.start}-${
 
 ## 2. Readings
 
-Both give a word's reading in katakana. Here it is the kana spelling; `kuromoji` also has `pronunciation`, the sound
+Both give a word's reading in katakana. Kirimoji gives the kana spelling; `kuromoji` also has `pronunciation`, the sound
 (トーキョー), which this package does not give.
 
 ```js no-run
@@ -217,13 +217,13 @@ addresses are those of a local copy.
 | 感動詞, フィラー | 感動詞-一般, 感動詞-フィラー |
 | 記号 | 補助記号, 記号 |
 
-The two dictionaries cut and name words by different rules, so the table is a guide and no exact exchange.
+The two dictionaries cut and name words by different rules, so the table is a guide, not an exact mapping.
 
 ## What is different or missing
 
 - **Words are shorter unless you ask.** 図書館 is 図書 and 館; with `{ units: "long" }` it is one word.
 - **No pronunciation, conjugation type or conjugation form.** If you need them, stay with `kuromoji`.
-- **No word list of your own.** Neither program as shown here takes one.
+- **No user dictionary.** You cannot add your own words.
 - **Some words are read and cut differently.** Everyday readings are chosen (私 is ワタシ), a few by their neighbours.
 - **The model holds <!--f:words.m-->214,000<!--/f--> words.** A rare word may be missing, and then has no reading.
 - **Numbers** written in digits are one word and are read by rule.

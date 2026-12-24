@@ -11,20 +11,21 @@ No translation and no meanings, no line breaking, no layout of furigana. It take
 
 ## Where it can be wrong
 
-- **Readings chosen by their neighbours.** 上手 (*jōzu* or *umai*), 人気 (*ninki* or *hitoke*), 生物 (*seibutsu* or
-  *namamono*), 辛い (*karai* or *tsurai*), 金, 間, 角 and 行った (*itta* or *okonatta*) are decided by a few signs.
+- **Words with more than one reading.** 上手 (*jōzu* or *umai*), 人気 (*ninki* or *hitoke*), 生物 (*seibutsu* or
+  *namamono*), 辛い (*karai* or *tsurai*), 金, 間, 角 and 行った (*itta* or *okonatta*) are chosen by simple rules that look at nearby
+  words, and can be wrong.
 - **Names** with two readings get the commoner one.
 - **Rare words** can be missing from the model, and then stay in kanji: 俯く, 呻く and 孵る are three.
-- **Words the dictionary lacks** are guesses (`known: false`), and newer words and names are the weak spot: 推し活 comes
+- **Unknown words** (not in the dictionary) are guesses (`known: false`). Newer words and names are a weak point: 推し活 comes
   out as 推し and 活, the given name 玄師 as 玄 and 師, and 映え is read はえ where ばえ is meant. See
   [the comparison](comparison.md#where-others-are-better).
-- **Long words** join only what is described in [readings](readings.md#long-words). A voicing that only the whole word
-  has is missed.
+- **Long words** join only what is described in [readings](readings.md#long-words). A sound that becomes voiced only in the
+  compound (か to が, for example) is missed.
 - **Latin letters in the text**, such as CD and UFO, are left as they are.
 
 ## Text
 
-Offsets count UTF-16 units, as `String.prototype.slice` does. White space is between words and is not a word.
+Offsets count UTF-16 units, as `String.prototype.slice` does. White space separates words and is not returned as one.
 
 ## Licences
 
