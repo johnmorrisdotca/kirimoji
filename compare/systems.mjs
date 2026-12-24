@@ -8,7 +8,7 @@ import { readingOf } from "../scripts/reading.mjs";
 const require = createRequire(import.meta.url);
 const here = (path) => new URL(path, import.meta.url);
 
-async function kiriwake(name) {
+async function kirimoji(name) {
   const { loadModel, split } = await import("../dist/index.js");
   const model = loadModel(gunzipSync(readFileSync(here(`../models/${name}.bin.gz`))));
   return (text) => split(model, text);
@@ -74,9 +74,9 @@ export const systems = {
         base: t.reading_form,
       }));
   },
-  "kiriwake xs": () => kiriwake("xs"),
-  "kiriwake s": () => kiriwake("s"),
-  "kiriwake m": () => kiriwake("m"),
-  "kiriwake l": () => kiriwake("l"),
-  "kiriwake all": () => kiriwake("all"),
+  "kirimoji xs": () => kirimoji("xs"),
+  "kirimoji s": () => kirimoji("s"),
+  "kirimoji m": () => kirimoji("m"),
+  "kirimoji l": () => kirimoji("l"),
+  "kirimoji all": () => kirimoji("all"),
 };

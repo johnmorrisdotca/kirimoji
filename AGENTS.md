@@ -1,11 +1,11 @@
-# kiriwake
+# kirimoji
 
 | | |
 |---|---|
-| Package | `@johnmorrisdotca/kiriwake` (private, not published) |
+| Package | `@johnmorrisdotca/kirimoji` (private, not published) |
 | Repo | none yet |
 | Board | `modules` |
-| Title prefix and `--area` | `kiriwake` |
+| Title prefix and `--area` | `kirimoji` |
 | Ports | 9425 to 9449 |
 | Checks | `npm run build`, `npm test`, `npm run lint` |
 

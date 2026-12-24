@@ -1,4 +1,4 @@
-# Kiriwake 切り分け
+# Kirimoji 切り文字
 
 Japanese has no spaces, so search, furigana, line breaks and learning tools need to know where each word starts and
 how it is read. This splits Japanese text into words with their readings and dictionary forms. A trial: not
@@ -35,8 +35,8 @@ dictionary does not have. It has not been tried in a browser.
 
 ## The name
 
-*Kiriwake* (切り分け) is Japanese for cutting something into portions, the way a cake is cut to be shared. Here a
-sentence is cut into its words. Developers in Japan also use the word for narrowing down the cause of a fault; this
-package has nothing to do with that.
+*Kirimoji* (切り文字) is Japanese for cut letters: *kiri*, cut, and *moji*, letters. The word is best known for the
+cut-out letters on shop signs. Here a text is cut into its words. The name is also a nod to `kuromoji`, the package
+that most JavaScript programs use for this. The two have no connection, and no code or data of `kuromoji` is used.
 
 Code: MIT. Model files carry UniDic's notice (`NOTICE.md`).
