@@ -49,7 +49,7 @@ for (const name of names) {
         sum[key].cut += cut;
         sum[key].read += read;
       }
-      if (name === "kirimoji m" && process.env.MISSES === kind && !read) {
+      if (name === (process.env.MODEL ?? "kirimoji m") && process.env.MISSES === kind && !read) {
         console.log(`${text.slice(target.start, target.end)}: ${tokens.map((t) => `${t.surface}/${t.reading}`).join(" ")}`);
       }
     }

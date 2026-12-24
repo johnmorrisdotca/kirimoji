@@ -14,5 +14,5 @@ for setting in "$@"; do
   echo "== $setting"
   env $vars node --max-old-space-size=8000 scripts/build-model.mjs $models
   node compare/dev.mjs $names
-  node compare/everyday/score.mjs dev $names | grep -E "index|all|name|katakana|counter"
+  node compare/everyday/score.mjs dev $names | grep -E "index|all|name|katakana|counter|casual"
 done

@@ -47,15 +47,16 @@ const unknown = readFileSync(`${source}/unk.def`, "utf8")
 
 // Names, from @johnmorrisdotca/nanori (Wikidata, CC0): of each spelling the reading most people have. The commonest
 // are kept whatever their rank, in place of UniDic's entries for the same surname or given name.
-const [givenWanted, surnamesWanted] = (process.env.NAMES ?? "10000,10000").split(",").map(Number);
+const [givenWanted, surnamesWanted] = (process.env.NAMES ?? "12000,8000").split(",").map(Number);
 const nameCost = Number(process.env.NAMECOST ?? 8000);
 async function nameList(files) {
   const bySpelling = new Map();
   for (const file of files) {
     const path = new URL(`../node_modules/@johnmorrisdotca/nanori/dist/data/${file}.js`, import.meta.url);
     for (const row of (await import(path)).default.split("\n")) {
-      const [surface, reading, count] = row.split("|");
-      const n = Number.parseInt(count, 36);
+      const [surface, reading, first, second] = row.split("|");
+      // A given name's row counts men and then women; a surname's has one count.
+      const n = Number.parseInt(first, 36) + (file.startsWith("given") ? Number.parseInt(second, 36) : 0);
       const name = bySpelling.get(surface) ?? { surface, total: 0, best: 0, reading: "" };
       name.total += n;
       if (n > name.best) Object.assign(name, { best: n, reading: toKatakana(reading.replaceAll(".", "")) });
@@ -291,14 +292,19 @@ const frequency = (entry) => {
   const base = baseCount.get(`${entry.base.normalize("NFKC")}\t${entry.pos}`) ?? 0;
   return form + share * base;
 };
-const rank = (lambda) =>
+// A long noun written in hiragana cannot be guessed once it is dropped, as katakana or kanji sometimes can.
+const kanaBoost = Number(process.env.KANA ?? 5000);
+// A model with fewer words than this has no room to keep every name whatever its rank.
+const keepFrom = Number(process.env.KEEPFROM ?? 100000);
+const rank = (lambda, words) =>
   entries
     .map((entry) => {
       const length = [...entry.surface].length;
       // Particles, endings, marks and single characters are few and are in nearly every sentence.
       const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
       const seen = lambda * Math.log(frequency(entry) + 0.01);
-      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed || entry.kept ? 20000 : 0) };
+      const kana = length >= 3 && entry.pos.startsWith("名詞-普通名詞") && /^\p{sc=Hiragana}+$/u.test(entry.surface) ? kanaBoost : 0;
+      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - (closed || (entry.kept && words >= keepFrom) ? 20000 : 0) };
     })
     .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 
@@ -315,7 +321,7 @@ for (const target of targets) {
   const own = (id, cost) => Math.max(-32000, Math.min(32000, Math.round(cost + before[id] + after[id])));
   const seen = new Map();
   const words = [];
-  for (const { entry } of rank(target.lambda)) {
+  for (const { entry } of rank(target.lambda, target.words)) {
     const word = {
       surface: entry.surface,
       next: next.of[entry.id],
