@@ -8,3 +8,6 @@ data/
 models/
 compare/results/
 compare/platform/sentences.json
+site/
+examples/*/node_modules/
+.docs-examples/

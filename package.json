@@ -2,7 +2,7 @@
   "name": "@johnmorrisdotca/kirimoji",
   "version": "0.0.0",
   "private": true,
-  "description": "Splits Japanese text into words with readings and dictionary forms.",
+  "description": "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small, fast, zero dependencies.",
   "license": "MIT",
   "author": "John Morris",
   "type": "module",
@@ -26,7 +26,12 @@
     "data": "sh scripts/fetch-data.sh",
     "model": "sh scripts/model.sh && node scripts/wrap-model.mjs",
     "test": "vitest run",
-    "lint": "biome lint --error-on-warnings ."
+    "lint": "biome lint --error-on-warnings .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json",
+    "site": "pnpm build && node scripts/wrap-model.mjs && node scripts/site.mjs && kazoku-family-css site",
+    "docs:site": "pnpm build && kazoku-docs-site build",
+    "docs:check": "pnpm build && kazoku-docs-site check",
+    "dev": "pnpm site && pnpm docs:site && node scripts/dev.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

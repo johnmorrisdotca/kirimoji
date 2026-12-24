@@ -1,0 +1,190 @@
+/* The page's colours, light then dark, each written once. The graphs use the same values. */
+:root,
+:root:not([data-theme="light"]),
+:root[data-theme="dark"] {
+  --paper: light-dark(#f4efe4, #141614);
+  --card: light-dark(#fbf8f1, #1d201e);
+  --text-colour: light-dark(#1f2320, #ece8dc);
+  --quiet-text: light-dark(#5f635c, #aeaba1);
+  --line: light-dark(#ddd6c6, #3a3d38);
+  --green: light-dark(#2f5d4a, #39755c);
+  --green-text: light-dark(#2f5d4a, #9bb4a2);
+  --page: var(--paper);
+  --surface: var(--card);
+  --ink: var(--text-colour);
+  --muted: var(--quiet-text);
+  --rule: var(--line);
+  --primary: var(--green);
+  --on: var(--green-text);
+  --accent: light-dark(#b5452c, #c87e6a);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+.top kazoku-page-header::part(link) {
+  display: none;
+}
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.top nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+
+fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+fieldset.fam-seg {
+  padding: 3px;
+  justify-self: start;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+}
+@media (max-width: 759px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+textarea {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  width: 100%;
+  box-sizing: border-box;
+}
+.quiet {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Results and long tables scroll in their own box, so that the choices stay on the screen. */
+.result,
+.lattice,
+.table {
+  overflow: auto;
+  max-height: min(60vh, 34rem);
+}
+.furigana {
+  font-size: 1.6rem;
+  line-height: 2.4;
+  white-space: pre-wrap;
+}
+.furigana rt {
+  font-size: 0.5em;
+  color: var(--muted);
+}
+.readings dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.readings dd {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+td.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+th button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 24px;
+  text-align: inherit;
+  cursor: pointer;
+}
+th button::after {
+  content: "\00a0↕";
+  color: var(--muted);
+}
+th[aria-sort="ascending"] button::after {
+  content: "\00a0↑";
+  color: var(--accent);
+}
+th[aria-sort="descending"] button::after {
+  content: "\00a0↓";
+  color: var(--accent);
+}
+tbody th {
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+tr[data-ours] th {
+  color: var(--on);
+}
+
+.columns {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.column {
+  display: grid;
+  gap: 4px;
+  min-width: 6.5rem;
+}
+.column > b {
+  font-size: 1.4rem;
+  text-align: center;
+}
+.candidate {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+.candidate strong {
+  font-size: 1.05rem;
+  display: block;
+}
+.candidate[data-chosen] {
+  border: 2px solid var(--on);
+  background: color-mix(in srgb, var(--on) 12%, transparent);
+}

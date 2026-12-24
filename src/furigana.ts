@@ -4,7 +4,18 @@ import type { Model } from "./model.js";
 import type { SplitOptions, Word } from "./split.js";
 import { textAndWords } from "./text.js";
 
-/** A stretch of the text, with the kana to set over it when it needs any. `text.slice(start, end)` is `text`. */
+/**
+ * A stretch of the text, with the kana to set over it when it needs any. `text.slice(start, end)` is `text`.
+ *
+ * @example
+ * ```ts
+ * import { openModel, furigana } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(furigana(model, "本")[0].reading); // ほん
+ * ```
+ */
 export interface Part {
   text: string;
   start: number;
@@ -23,13 +34,23 @@ const kanji = /[一-鿿㐀-䶿豈-﫿々〆ヶヵ]|[\u{20000}-\u{3ffff}]/u;
  * between them. Kanji side by side are never taken apart: 東京 has とうきょう over both. When the written kana fit the
  * reading in more than one way, one reading goes over everything between the kana that are certain.
  *
+ * A text and the words `split` gave for it may be passed in place of the model and the text.
+ *
+ * @param model - The dictionary.
+ * @param text - The text to read.
+ * @param options - How `split` cuts the text.
+ * @returns The text in stretches, in order.
  * @example
  * ```ts
- * furigana(model, "食べる"); // [{ text: "食", reading: "た", … }, { text: "べる", … }]
+ * import { openModel, furigana } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(furigana(model, "食べる").map((part) => part.text)); // [ "食", "べる" ]
  * ```
  */
-export function furigana(model: Model, text: string, options?: SplitOptions): Part[];
 export function furigana(text: string, words: readonly Word[]): Part[];
+export function furigana(model: Model, text: string, options?: SplitOptions): Part[];
 export function furigana(first: Model | string, second: string | readonly Word[], options?: SplitOptions): Part[] {
   const [input, words] = textAndWords(first, second, options);
   return partsOf(input, words);
@@ -161,16 +182,26 @@ const escaped: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;"
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => escaped[c] as string);
 
 /**
- * The text as HTML with `<ruby>`, from a model and a text, or from the parts {@link furigana} gave; `<rp>` is there for a
- * browser that cannot set it. Text and readings are escaped, so markup in the input is shown and never run.
+ * The text as HTML with `<ruby>`, with `<rp>` for a browser that cannot set it. Text and readings are escaped, so markup
+ * in the input is shown and never run.
  *
+ * The parts `furigana` gave may be passed in place of the model and the text.
+ *
+ * @param model - The dictionary.
+ * @param text - The text to read.
+ * @param options - How `split` cuts the text.
+ * @returns The HTML.
  * @example
  * ```ts
- * element.innerHTML = rubyHtml(model, "食べる");
+ * import { openModel, rubyHtml } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(rubyHtml(model, "本")); // <ruby>本<rp>(</rp><rt>ほん</rt><rp>)</rp></ruby>
  * ```
  */
-export function rubyHtml(model: Model, text: string, options?: SplitOptions): string;
 export function rubyHtml(parts: readonly Part[]): string;
+export function rubyHtml(model: Model, text: string, options?: SplitOptions): string;
 export function rubyHtml(first: Model | readonly Part[], text?: string, options?: SplitOptions): string {
   const parts = Array.isArray(first) ? (first as readonly Part[]) : furigana(first as Model, text as string, options);
   return parts

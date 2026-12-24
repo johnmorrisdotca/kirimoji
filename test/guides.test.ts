@@ -8,7 +8,7 @@ const root = new URL("..", import.meta.url).pathname;
 const built = existsSync(`${root}dist/models/m.js`);
 
 function examples(guide: string): { setup: string; code: string; prints: string[] }[] {
-  const blocks = [...readFileSync(`${root}docs/guides/${guide}.md`, "utf8").matchAll(/^```js( setup)?\n(.*?)^```$/gms)];
+  const blocks = [...readFileSync(`${root}docs/guides/${guide}.md`, "utf8").matchAll(/^```js( setup)?(?: no-run)?\n(.*?)^```$/gms)];
   const setup = blocks.filter((block) => block[1]).map((block) => block[2] as string);
   return blocks
     .filter((block) => !block[1])
@@ -19,7 +19,9 @@ function examples(guide: string): { setup: string; code: string; prints: string[
     }));
 }
 
-describe.skipIf(!built).each(["from-kuromoji", "from-kuroshiro"])("the guide %s", (guide) => {
+const guides = ["getting-started", "readings", "from-kuromoji", "from-kuroshiro"];
+
+describe.skipIf(!built).each([...guides, ...guides.map((name) => `ja/${name}`)])("the guide %s", (guide) => {
   it.each(examples(guide))("prints what it says it prints (%#)", ({ setup, code, prints }) => {
     const output = execFileSync(process.execPath, ["--input-type=module"], {
       input: `${setup}\n${code}`,

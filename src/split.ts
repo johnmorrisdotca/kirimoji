@@ -5,7 +5,19 @@ import { joinLong } from "./long.js";
 import { readNumbers } from "./numbers.js";
 import { readStems } from "./stems.js";
 
-/** One word of a text. `text.slice(start, end)` is `surface`. */
+/**
+ * One word of a text. `text.slice(start, end)` is `surface`.
+ *
+ * @example
+ * ```ts
+ * import { openModel, split } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * const [word] = split(model, "行った");
+ * console.log(word.surface, word.reading, word.base); // 行っ イッ 行く
+ * ```
+ */
 export interface Word {
   surface: string;
   /** Offsets into the text given, in UTF-16 units, as `String.prototype.slice` counts. */
@@ -74,6 +86,18 @@ const sun = "日".charCodeAt(0);
 const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督"]);
 const honorificStarts = [...honorifics].map((word) => word[0]).join("");
 
+/**
+ * How a text is split.
+ *
+ * @example
+ * ```ts
+ * import { openModel, split } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(split(model, "図書館", { units: "long" }).map((word) => word.surface)); // [ "図書館" ]
+ * ```
+ */
 export interface SplitOptions {
   /**
    * How long a word is. `"short"` (the default) gives the dictionary's units: 図書 and 館. `"long"` takes a prefix and
@@ -90,10 +114,17 @@ export interface SplitOptions {
  * word and of each pair of neighbours. The cheapest is found by the method of Viterbi (1967). White space is between
  * words and is not returned.
  *
+ * @param model - The dictionary, from `openModel` or `loadModel`.
+ * @param input - The text to split.
+ * @param options - `units` chooses short or long words.
+ * @returns The words in order, each with its place in the text.
  * @example
  * ```ts
- * split(model, "東京に行った").map((word) => word.surface); // ["東京", "に", "行っ", "た"]
- * split(model, "図書館", { units: "long" }).map((word) => word.surface); // ["図書館"]
+ * import { openModel, split } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(split(model, "東京に行った").map((word) => word.surface)); // [ "東京", "に", "行っ", "た" ]
  * ```
  */
 export function split(model: Model, input: string, options: SplitOptions = {}): Word[] {

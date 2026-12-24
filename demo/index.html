@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kirimoji: Japanese words and readings</title>
+  <meta name="description" content="Splits Japanese text into words with readings, furigana and dictionary forms, in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5d4a'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white'%3E切%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="family.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <kazoku-page-header name="Kirimoji" what="Japanese words and readings" meta></kazoku-page-header>
+    <nav id="site" aria-label="Site">
+      <a data-docs href="docs/" data-say="docs">Docs</a>
+      <a data-guide="how-it-works" href="docs/guides/how-it-works.html" data-say="explained">How a sentence is split</a>
+      <kazoku-language-picker languages="en ja" address storage="kirimoji.lang"></kazoku-language-picker>
+      <kazoku-menu which="menu" class="fam-menu">
+        <div class="fam-menu-row"><span class="fam-menu-label" data-say="theme">Theme</span><kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch></div>
+        <div class="fam-menu-row fam-menu-links"><a href="https://github.com/johnmorrisdotca/kirimoji">GitHub</a><a href="https://www.npmjs.com/package/@johnmorrisdotca/kirimoji">npm</a></div>
+      </kazoku-menu>
+    </nav>
+  </header>
+
+  <noscript><p>This page needs JavaScript. The guides can be read in <a href="docs/">the documentation</a>.</p></noscript>
+
+  <div class="fam-panels">
+    <div class="fam-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-try" aria-controls="try" data-say="try">Try it</button>
+      <button type="button" role="tab" id="tab-how" aria-controls="how" data-say="how">How it splits</button>
+      <button type="button" role="tab" id="tab-compare" aria-controls="compare" data-say="compare">Compare</button>
+    </div>
+
+    <section class="fam-panel" id="try" role="tabpanel" aria-labelledby="tab-try">
+      <div class="two">
+        <div class="side">
+          <label class="fam-label" for="text" data-say="text">Japanese text</label>
+          <textarea id="text" class="fam-field" rows="5" maxlength="5000" spellcheck="false" lang="ja">東京へ行きました。図書館で大学生が本を読んでいます。</textarea>
+          <fieldset class="fam-actions" id="examples" data-say-label="examples" aria-label="Examples"></fieldset>
+          <span class="fam-label" data-say="length">Words</span>
+          <fieldset class="fam-seg" id="units" data-say-label="length" aria-label="Words">
+            <button type="button" data-units="short" aria-pressed="true" data-say="short">Short</button>
+            <button type="button" data-units="long" aria-pressed="false" data-say="long">Long</button>
+          </fieldset>
+          <p id="status" class="quiet" role="status"></p>
+        </div>
+        <div class="side">
+          <fieldset class="fam-seg" id="views" data-say-label="show" aria-label="Show">
+            <button type="button" data-view="words" aria-pressed="true" data-say="words">Words</button>
+            <button type="button" data-view="furigana" aria-pressed="false" data-say="furigana">Furigana</button>
+            <button type="button" data-view="readings" aria-pressed="false" data-say="readings">Readings</button>
+          </fieldset>
+          <div id="result" class="result" tabindex="0" role="region" aria-live="polite" data-say-label="result" aria-label="Result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fam-panel" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
+      <p data-say="howIntro"></p>
+      <div id="lattice" class="lattice" tabindex="0" role="region" data-say-label="lattice" aria-label="Dictionary words"></div>
+      <p data-say="howAfter"></p>
+    </section>
+
+    <section class="fam-panel" id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <fieldset class="fam-seg" id="tables" data-say-label="compare" aria-label="Compare"></fieldset>
+      <h2 id="table-title"></h2>
+      <p id="table-note"></p>
+      <div id="table" class="table" tabindex="0" role="region" aria-labelledby="table-title"></div>
+    </section>
+  </div>
+
+  <kazoku-page-credits credits="Dictionary: UniDic-mecab 2.1.2 (BSD)." href="licences.txt"></kazoku-page-credits>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

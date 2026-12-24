@@ -1,0 +1,20 @@
+{
+  "title": "Kirimoji",
+  "kana": "切り文字",
+  "job": "Japanese words",
+  "home": "overview",
+  "pitch": {
+    "en": "Splits Japanese text into words, with their readings and dictionary forms.",
+    "ja": "日本語の文章を語に分け、読みと辞書の形を付けます。"
+  },
+  "name": {
+    "en": "The name means cut letters: a text is cut into its words.",
+    "ja": "名前は「切り文字」です。文章を語に切り分けます。"
+  },
+  "entries": {
+    ".": {
+      "en": "Every function",
+      "ja": "すべての関数"
+    }
+  }
+}

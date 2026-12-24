@@ -1,0 +1,31 @@
+---
+title: "Limits"
+section: explanation
+order: 9
+description: "What it does not do, and where it is known to be wrong."
+---
+
+## What it does not do
+
+No translation and no meanings, no line breaking, no layout of furigana. It takes no word list of your own.
+
+## Where it can be wrong
+
+- **Readings chosen by their neighbours.** 上手 (*jōzu* or *umai*), 人気 (*ninki* or *hitoke*), 生物 (*seibutsu* or
+  *namamono*), 辛い (*karai* or *tsurai*), 金, 間, 角 and 行った (*itta* or *okonatta*) are decided by a few signs.
+- **Names** with two readings get the commoner one.
+- **Rare words** can be missing from the model, and then stay in kanji: 俯く, 呻く and 孵る are three.
+- **Words the dictionary lacks** are guesses (`known: false`). On news text the package finds fewer of them than
+  `kuromoji` does: see [the comparison](comparison.md#where-others-are-better).
+- **Long words** join only what is described in [readings](readings.md#long-words). A voicing that only the whole word
+  has is missed.
+- **Latin letters in the text**, such as CD and UFO, are left as they are.
+
+## Text
+
+Offsets count UTF-16 units, as `String.prototype.slice` does. White space is between words and is not a word.
+
+## Licences
+
+The code is MIT. A model holds words and costs from UniDic-mecab 2.1.2, taken under its BSD licence; its notice is in
+`NOTICE.md` and travels with the model.

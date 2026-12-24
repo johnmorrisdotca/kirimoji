@@ -4,10 +4,15 @@ import { loadModel, type Model } from "./model.js";
  * Opens a model as the package ships it: the text of a model module, or the bytes of a `.bin.gz` file, compressed or
  * already decompressed by the server.
  *
+ * @param data - The model module's text, or the file's bytes.
+ * @returns The model, ready for `split`.
  * @example
  * ```ts
- * const { default: data } = await import("@johnmorrisdotca/kirimoji/models/m");
+ * import { openModel, split } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
  * const model = await openModel(data);
+ * console.log(split(model, "本を読む").length); // 3
  * ```
  */
 export async function openModel(data: string | ArrayBuffer | Uint8Array): Promise<Model> {

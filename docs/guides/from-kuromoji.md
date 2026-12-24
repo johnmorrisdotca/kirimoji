@@ -1,4 +1,9 @@
-# Moving from kuromoji
+---
+title: "Moving from kuromoji"
+section: how-to
+order: 7
+description: "The five things people do with kuromoji, with both programs side by side."
+---
 
 The five things people do with `kuromoji`, with both programs side by side. Every example here and its output is run by
 `test/guides.test.ts` against `kuromoji` 0.1.2 and this package; the lines that start `//>` are what it prints.
@@ -8,7 +13,7 @@ The five things people do with `kuromoji`, with both programs side by side. Ever
 `kuromoji` reads a folder of dictionary files and calls you back. This package takes one model, imported like any other
 module, and after that works without waiting.
 
-```js setup
+```js setup no-run
 import kuromoji from "kuromoji";
 import { openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
 import data from "@johnmorrisdotca/kirimoji/models/m";
@@ -29,7 +34,7 @@ The examples below follow on from this one.
 
 ## 1. Words
 
-```js
+```js no-run
 const text = "東京へ行きました。";
 console.log(tokenizer.tokenize(text).map((token) => token.surface_form).join(" | "));
 console.log(split(model, text).map((word) => word.surface).join(" | "));
@@ -40,7 +45,7 @@ console.log(split(model, text).map((word) => word.surface).join(" | "));
 The units are shorter here: a suffix is a word of its own. Ask for long units to have a noun's prefix and suffixes in
 it, which is what a search, a word count or a look-up in a dictionary wants:
 
-```js
+```js no-run
 console.log(tokenizer.tokenize("図書館で勉強した").map((token) => token.surface_form).join(" | "));
 console.log(split(model, "図書館で勉強した").map((word) => word.surface).join(" | "));
 console.log(split(model, "図書館で勉強した", { units: "long" }).map((word) => word.surface).join(" | "));
@@ -57,7 +62,7 @@ sentences, 94.4% and 93.1%. That is why short units are the default.
 White space: `kuromoji` gives it as a token, this package leaves it between words. Each word says where it stands, as
 `start` and `end` (from 0, ready for `slice`); `kuromoji` gives `word_position`, the start counted from 1.
 
-```js
+```js no-run
 const spaced = "猫と 犬";
 console.log(tokenizer.tokenize(spaced).map((token) => `${token.surface_form}@${token.word_position}`).join(" | "));
 console.log(split(model, spaced).map((word) => `${word.surface}@${word.start}-${word.end}`).join(" | "));
@@ -70,7 +75,7 @@ console.log(split(model, spaced).map((word) => `${word.surface}@${word.start}-${
 Both give a word's reading in katakana. Here it is the kana spelling; `kuromoji` also has `pronunciation`, the sound
 (トーキョー), which this package does not give.
 
-```js
+```js no-run
 const sentence = "私は日本で大きい犬を飼っている。";
 console.log(tokenizer.tokenize(sentence).map((token) => token.reading).join(" "));
 console.log(split(model, sentence).map((word) => word.reading).join(" "));
@@ -81,7 +86,7 @@ console.log(split(model, sentence).map((word) => word.reading).join(" "));
 A mark has the mark itself as its reading in `kuromoji` and an empty string here. For the reading of a whole text, use
 `read`, which takes the model and the text, and also reads numbers with their counters:
 
-```js
+```js no-run
 const counted = "3本の鉛筆を1人で使った。";
 console.log(tokenizer.tokenize(counted).map((token) => token.reading ?? token.surface_form).join(""));
 console.log(read(model, counted, "katakana"));
@@ -93,7 +98,7 @@ console.log(read(model, counted, "katakana"));
 
 `basic_form` is `base`.
 
-```js
+```js no-run
 const past = "昨日は寒くなかったので、歩いて帰りました。";
 console.log(tokenizer.tokenize(past).map((token) => token.basic_form).join(" "));
 console.log(split(model, past).map((word) => word.base).join(" "));
@@ -106,7 +111,7 @@ console.log(split(model, past).map((word) => word.base).join(" "));
 `kuromoji` gives IPADIC's names in `pos` and `pos_detail_1` to `pos_detail_3`. This package gives UniDic's, the first two
 levels in one string.
 
-```js
+```js no-run
 const mixed = "これは静かな図書館です。";
 console.log(tokenizer.tokenize(mixed).map((token) => `${token.surface_form}:${token.pos}-${token.pos_detail_1}`).join(" "));
 console.log(split(model, mixed).map((word) => `${word.surface}:${word.pos}`).join(" "));
@@ -116,7 +121,7 @@ console.log(split(model, mixed).map((word) => `${word.surface}:${word.pos}`).joi
 
 To keep the content words, test the start of `pos`:
 
-```js
+```js no-run
 const content = /^(名詞|動詞|形容詞|形状詞|副詞)/;
 const story = "赤い花が静かに咲いた。";
 console.log(tokenizer.tokenize(story).filter((t) => /^(名詞|動詞|形容詞|副詞)/.test(t.pos)).map((t) => t.basic_form).join(" "));
@@ -131,7 +136,7 @@ console.log(split(model, story).filter((word) => content.test(word.pos)).map((wo
 each token over it, kana and all. Here `rubyHtml` puts readings over the kanji only, and `furigana` gives the same as
 parts to draw yourself.
 
-```js
+```js no-run
 const shop = "食べ物を買う";
 console.log(tokenizer.tokenize(shop).map((token) => `${token.surface_form}(${token.reading})`).join(""));
 console.log(rubyHtml(model, shop));

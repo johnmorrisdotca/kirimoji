@@ -1,4 +1,9 @@
-# Moving from kuroshiro
+---
+title: "Moving from kuroshiro"
+section: how-to
+order: 8
+description: "kuroshiro's conversions, with both programs side by side."
+---
 
 `kuroshiro` turns Japanese text into kana, Latin letters or furigana, with an analyzer such as `kuromoji` under it. This
 package does both parts. Every example here and its output is run by `test/guides.test.ts` against `kuroshiro` 1.2.0
@@ -6,7 +11,7 @@ with `kuroshiro-analyzer-kuromoji` 1.1.0 and this package; the lines that start 
 
 ## Loading in Node
 
-```js setup
+```js setup no-run
 import Kuroshiro from "kuroshiro";
 import KuromojiAnalyzer from "kuroshiro-analyzer-kuromoji";
 import { furigana, openModel, read, readings, rubyHtml } from "@johnmorrisdotca/kirimoji";
@@ -25,7 +30,7 @@ once, each from the model and the text.
 
 ## Hiragana and katakana
 
-```js
+```js no-run
 const text = "東京へ行きました。";
 console.log(await kuroshiro.convert(text, { to: "hiragana" }));
 console.log(read(model, text, "hiragana"));
@@ -41,7 +46,7 @@ console.log(read(model, text, "katakana"));
 
 `to: "romaji"` is `"latin"`, always in Hepburn and always spaced by words. What belongs to a verb stays with it.
 
-```js
+```js no-run
 const trip = "友達と京都へ行きました。";
 console.log(await kuroshiro.convert(trip, { to: "romaji", mode: "spaced", romajiSystem: "hepburn" }));
 console.log(read(model, trip, "latin"));
@@ -53,7 +58,7 @@ console.log(read(model, trip, "latin"));
 
 `mode: "furigana"` is `rubyHtml(model, text)`, with the same `<ruby>` and `<rp>` elements, escaped.
 
-```js
+```js no-run
 const sign = "食べ物を買う";
 console.log(await kuroshiro.convert(sign, { to: "hiragana", mode: "furigana" }));
 console.log(rubyHtml(model, sign));
@@ -64,7 +69,7 @@ console.log(rubyHtml(model, sign));
 `furigana` also gives the parts themselves, with their places in the text, to draw as you like. That covers
 `mode: "okurigana"`, the reading in brackets:
 
-```js
+```js no-run
 const note = "食べ物を買う";
 console.log(await kuroshiro.convert(note, { to: "hiragana", mode: "okurigana" }));
 const parts = furigana(model, note);
@@ -77,7 +82,7 @@ console.log(parts.map((part) => (part.reading ? `${part.text}(${part.reading})` 
 
 `mode: "spaced"` is `readings`, which gives each word's reading with its place:
 
-```js
+```js no-run
 const short = "雨が降っています";
 console.log(await kuroshiro.convert(short, { to: "hiragana", mode: "spaced" }));
 console.log(readings(model, short, "hiragana").map((piece) => piece.text).join(" "));

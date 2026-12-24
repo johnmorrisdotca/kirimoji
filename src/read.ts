@@ -5,9 +5,32 @@ import type { Model } from "./model.js";
 import type { SplitOptions, Word } from "./split.js";
 import { textAndWords } from "./text.js";
 
+/**
+ * How a reading is written: hiragana, katakana or Latin letters (Hepburn).
+ *
+ * @example
+ * ```ts
+ * import { openModel, read } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(read(model, "本", "latin")); // hon
+ * ```
+ */
 export type Script = "hiragana" | "katakana" | "latin";
 
-/** A stretch of the reading and where it came from: `input.slice(start, end)` is what `text` reads. */
+/**
+ * A stretch of the reading and where it came from: `input.slice(start, end)` is what `text` reads.
+ *
+ * @example
+ * ```ts
+ * import { openModel, readings } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(readings(model, "本を", "hiragana")[0]); // { start: 0, end: 1, text: "ほん", space: "" }
+ * ```
+ */
 export interface Piece {
   start: number;
   end: number;
@@ -17,16 +40,26 @@ export interface Piece {
 }
 
 /**
- * The reading of a whole text as pieces that keep their place in it, from a model and a text, or from a text and the
- * words {@link split} gave for it.
+ * The reading of a whole text as pieces that keep their place in it.
  *
+ * A text and the words `split` gave for it may be passed in place of the model and the text.
+ *
+ * @param model - The dictionary.
+ * @param text - The text to read.
+ * @param script - Hiragana, katakana or Latin letters.
+ * @param options - How `split` cuts the text.
+ * @returns One piece for each word, or for each run of joined words in Latin letters.
  * @example
  * ```ts
- * readings(model, "東京へ", "latin").map((piece) => piece.text); // ["tōkyō", "e"]
+ * import { openModel, readings } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(readings(model, "東京へ", "latin").map((piece) => piece.text)); // [ "tōkyō", "e" ]
  * ```
  */
-export function readings(model: Model, text: string, script: Script, options?: SplitOptions): Piece[];
 export function readings(text: string, words: readonly Word[], script: Script): Piece[];
+export function readings(model: Model, text: string, script: Script, options?: SplitOptions): Piece[];
 export function readings(
   first: Model | string,
   second: string | readonly Word[],
@@ -57,13 +90,24 @@ function piecesOf(input: string, words: readonly Word[], script: Script): Piece[
  * What belongs to a verb or adjective is joined to it (食べました tabemashita, 読んで yonde), as are the parts of a
  * number, its counter and a suffix; です, だ and the other particles stand apart.
  *
+ * A text and the words `split` gave for it may be passed in place of the model and the text.
+ *
+ * @param model - The dictionary.
+ * @param text - The text to read.
+ * @param script - Hiragana, katakana or Latin letters.
+ * @param options - How `split` cuts the text.
+ * @returns The reading.
  * @example
  * ```ts
- * read(model, "東京へ行きました。", "hiragana"); // "とうきょうへいきました。"
+ * import { openModel, read } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(read(model, "東京へ行きました。", "hiragana")); // とうきょうへいきました。
  * ```
  */
-export function read(model: Model, text: string, script: Script, options?: SplitOptions): string;
 export function read(text: string, words: readonly Word[], script: Script): string;
+export function read(model: Model, text: string, script: Script, options?: SplitOptions): string;
 export function read(
   first: Model | string,
   second: string | readonly Word[],

@@ -1,4 +1,15 @@
-/** The dictionary and the connection costs, ready for {@link split}. Made once by {@link loadModel}. */
+/**
+ * The dictionary and the connection costs, ready for `split`. Made once, by `openModel` or `loadModel`.
+ *
+ * @example
+ * ```ts
+ * import { openModel } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * console.log(model.words > 100000); // true
+ * ```
+ */
 export interface Model {
   /** How many rows the word list has. */
   readonly words: number;
@@ -39,11 +50,18 @@ export interface Trie {
 const costStep = 64;
 
 /**
- * Reads a model file, already decompressed.
+ * Reads a model file that is already decompressed.
  *
+ * @param bytes - The model file, decompressed.
+ * @returns The model, ready for `split`.
  * @example
  * ```ts
- * const model = loadModel(gunzipSync(readFileSync("models/m.bin.gz")));
+ * import { openModel, loadModel } from "@johnmorrisdotca/kirimoji";
+ * import data from "@johnmorrisdotca/kirimoji/models/m";
+ *
+ * const model = await openModel(data);
+ * // loadModel takes the bytes themselves, as Node gives them after gunzipSync.
+ * console.log(typeof loadModel, model.words > 100000); // function true
  * ```
  */
 export function loadModel(bytes: Uint8Array): Model {
