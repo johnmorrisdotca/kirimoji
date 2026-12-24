@@ -1,6 +1,7 @@
 import type { Model, UnknownWord } from "./model.js";
 import { normalize } from "./normalize.js";
 import { everyday } from "./everyday.js";
+import { joinLong } from "./long.js";
 import { readNumbers } from "./numbers.js";
 import { readStems } from "./stems.js";
 
@@ -73,6 +74,15 @@ const sun = "日".charCodeAt(0);
 const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督"]);
 const honorificStarts = [...honorifics].map((word) => word[0]).join("");
 
+export interface SplitOptions {
+  /**
+   * How long a word is. `"short"` (the default) gives the dictionary's units: 図書 and 館. `"long"` takes a prefix and
+   * the suffixes of a noun into it, and the nouns of one kanji that end a compound: 図書館, 日本人, 可能性, 洗濯機.
+   * Honorifics, plurals and place endings stay apart, and other nouns side by side stay two: 腕 and 時計.
+   */
+  units?: "short" | "long";
+}
+
 /**
  * Splits Japanese text into words, with the reading and the dictionary form of each.
  *
@@ -83,9 +93,10 @@ const honorificStarts = [...honorifics].map((word) => word[0]).join("");
  * @example
  * ```ts
  * split(model, "東京に行った").map((word) => word.surface); // ["東京", "に", "行っ", "た"]
+ * split(model, "図書館", { units: "long" }).map((word) => word.surface); // ["図書館"]
  * ```
  */
-export function split(model: Model, input: string): Word[] {
+export function split(model: Model, input: string, options: SplitOptions = {}): Word[] {
   const { text, at } = normalize(input);
   const length = text.length;
   const { costs, nextCount, trie } = model;
@@ -303,5 +314,6 @@ export function split(model: Model, input: string): Word[] {
       words.push(made);
     }
   }
-  return everyday(input, readNumbers(input, readStems(model, input, words.reverse())));
+  const found = everyday(input, readNumbers(input, readStems(model, input, words.reverse())));
+  return options.units === "long" ? joinLong(input, found) : found;
 }

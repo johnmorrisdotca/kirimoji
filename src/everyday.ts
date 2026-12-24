@@ -147,7 +147,7 @@ const cared = new Set(
     ...Object.keys(adjectives),
     ...Object.keys(family),
     ...Object.keys(afterName),
-    ..."辛金深通不沿強物大山下恋家込何中人者入行今群額方市身角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
+    ..."辛金深通不沿強物大山下恋家込何中人者入行今群額方市身体角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
   ].map((word) => word[0]),
 );
 
@@ -336,6 +336,8 @@ export function everyday(input: string, words: Word[]): Word[] {
       const buying = next === "に" && /買|仕入れ/u.test(input);
       if (/^(で|へ|まで)$/.test(next) || /^(魚|朝|青物)$/.test(last) || buying) say(word, "イチバ");
     }
+    // 体中 is からだじゅう.
+    if (surface === "体" && after?.surface === "中") say(word, "カラダ");
     // The body one washes is からだ; 身体検査 keeps しんたい.
     if (surface === "身体" && reading === "シンタイ" && (!after || after.pos.startsWith("助詞"))) say(word, "カラダ");
     // An animal's 角 is its horn.
