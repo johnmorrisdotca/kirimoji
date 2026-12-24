@@ -128,7 +128,7 @@ const days: Record<number, string> = {
 const things = ["", "ヒト", "フタ", "ミッ", "ヨッ", "イツ", "ムッ", "ナナ", "ヤッ", "ココノ"];
 const stopped: Record<string, string> = { チ: "ッ", ク: "ッ", ウ: "ッ" };
 
-function valueOf(written: string): number {
+function numberValue(written: string): number {
   const plain = written.normalize("NFKC").replace(/,/g, "");
   if (/^[0-9.]+$/.test(plain)) return Number(plain);
   let total = 0;
@@ -218,9 +218,13 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     else {
       const each = readKanji(written);
       let at = 0;
-      readings = number.map((word) => each.slice(at, (at += word.surface.length)).join(""));
+      readings = number.map((word) => {
+        const from = at;
+        at += word.surface.length;
+        return each.slice(from, at).join("");
+      });
     }
-    const value = valueOf(written);
+    const value = numberValue(written);
     const next = out[end];
     const counter = next && next.start === (number[number.length - 1] as Word).end ? next : undefined;
     const tail = readings.length - 1;

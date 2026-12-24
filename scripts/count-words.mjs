@@ -16,7 +16,7 @@ const sources = {
   aozora: ["data/aozora.txt", plain],
   wiki: ["data/wiki.txt", plain],
 };
-const wanted = process.argv.slice(2).length ? process.argv.slice(2) : ["tatoeba", "aozora"];
+const wanted = process.argv.slice(2).length ? process.argv.slice(2) : ["tatoeba", "wiki"];
 for (const name of wanted) {
   const [file, textOf] = sources[name];
   const forms = new Map();
