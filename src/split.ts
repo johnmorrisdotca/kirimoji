@@ -1,6 +1,7 @@
 import type { Model, UnknownWord } from "./model.js";
-import { normalize } from "./normalize.js";
+import { compose, normalize } from "./normalize.js";
 import { everyday } from "./everyday.js";
+import { katakana } from "./kana.js";
 import { joinLong } from "./long.js";
 import { readNumbers } from "./numbers.js";
 import { readStems } from "./stems.js";
@@ -62,8 +63,23 @@ const kinds: Record<string, Kind> = {
   DEFAULT: { name: "DEFAULT", always: false, run: true, upTo: 0 },
 };
 
+// What `\s` matches: every kind of space and line break.
+const isSpace = (code: number): boolean =>
+  code <= 0x20
+    ? code === 0x20 || (code >= 0x09 && code <= 0x0d)
+    : code >= 0xa0 &&
+      (code === 0x3000 ||
+        code === 0xa0 ||
+        code === 0xfeff ||
+        code === 0x1680 ||
+        (code >= 0x2000 && code <= 0x200a) ||
+        code === 0x2028 ||
+        code === 0x2029 ||
+        code === 0x202f ||
+        code === 0x205f);
+
 function kindOf(code: number): Kind {
-  if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0x3000) return kinds.SPACE as Kind;
+  if (isSpace(code)) return kinds.SPACE as Kind;
   if (code >= 0x3041 && code <= 0x309f) return kinds.HIRAGANA as Kind;
   if ((code >= 0x30a1 && code <= 0x30ff && code !== 0x30fb) || code === 0x31f0) return kinds.KATAKANA as Kind;
   if ((code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3400 && code <= 0x4dbf) || code === 0x3005) {
@@ -130,6 +146,25 @@ export interface SplitOptions {
  * ```
  */
 export function split(model: Model, input: string, options: SplitOptions = {}): Word[] {
+  const { units = "short" } = options;
+  if (typeof input !== "string") throw new TypeError("kirimoji: the text to split is a string");
+  if (units !== "short" && units !== "long") throw new TypeError(`kirimoji: units are "short" or "long", not "${units}"`);
+  if (!/\p{M}/u.test(input)) return units === "long" ? joinLong(input, shortWords(model, input)) : shortWords(model, input);
+  // Split without the marks that stand apart, then give each word its place in the text as typed.
+  const plain = compose(input);
+  let words = shortWords(model, plain.text);
+  if (units === "long") words = joinLong(plain.text, words);
+  for (const word of words) {
+    const typed = input.slice(plain.at[word.start], plain.at[word.end]);
+    if (!word.known && word.base === word.surface) word.base = typed;
+    word.start = plain.at[word.start] as number;
+    word.end = plain.at[word.end] as number;
+    word.surface = typed;
+  }
+  return words;
+}
+
+function shortWords(model: Model, input: string): Word[] {
   const { text, at } = normalize(input);
   const length = text.length;
   const { costs, nextCount, trie } = model;
@@ -331,8 +366,8 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
     const word = row[node] as number;
     if (word < 0) {
       const pos = model.pos[(guess[node] as UnknownWord).kind] as string;
-      const kana = /^[ぁ-ゖァ-ヺー]+$/.test(surface);
-      const reading = kana ? surface.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)) : "";
+      const written = text.slice(from[node] as number, to[node] as number);
+      const reading = /^[ぁ-ゖァ-ヺー]+$/.test(written) ? katakana(written) : "";
       words.push({ surface, start, end, reading, base: surface, pos, known: false });
     } else {
       const written = text.slice(from[node] as number, to[node] as number);
@@ -357,6 +392,5 @@ export function split(model: Model, input: string, options: SplitOptions = {}): 
       words.push(made);
     }
   }
-  const found = everyday(input, readNumbers(input, readStems(model, input, words.reverse())));
-  return options.units === "long" ? joinLong(input, found) : found;
+  return everyday(input, readNumbers(input, readStems(model, input, words.reverse())));
 }

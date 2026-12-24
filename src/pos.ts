@@ -19,6 +19,8 @@ const names: Record<string, string> = {
   空白: "space",
 };
 
+const named = (pos: string): string | undefined => (Object.hasOwn(names, pos) ? names[pos] : undefined);
+
 /**
  * The English name of a part of speech: noun, proper noun, particle, verb and so on.
  *
@@ -33,4 +35,4 @@ const names: Record<string, string> = {
  * ```
  */
 export const posName = (pos: string, language: "en" | "ja" = "en"): string =>
-  language === "ja" ? pos : (names[pos] ?? names[pos.split("-")[0] as string] ?? pos);
+  language === "ja" ? pos : (named(pos) ?? named(pos.split("-")[0] as string) ?? pos);

@@ -15,10 +15,11 @@ export function textAndWords(
     return [second, split(first, second, options)];
   }
   if (typeof second === "string") throw new TypeError("kirimoji: a text is followed by its words, or a model by a text");
+  let end = 0;
   for (const word of second) {
-    const there = first.slice(word.start, word.end);
-    // A circle typed for 〇 among figures is given as 〇.
-    if (there !== word.surface && there.replace(/[○◯]/g, "〇") !== word.surface) {
+    if (word.start < end) throw new Error(`kirimoji: the words are not in order: "${word.surface}" at ${word.start}`);
+    end = word.end;
+    if (first.slice(word.start, word.end) !== word.surface) {
       throw new Error(`kirimoji: these words are not of this text: "${word.surface}" is not at ${word.start}`);
     }
   }

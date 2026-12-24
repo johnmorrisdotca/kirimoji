@@ -39,3 +39,36 @@ export function normalize(input: string): Normalized {
   at[size] = input.length;
   return { text, at: at.subarray(0, size + 1) };
 }
+
+const mark = /^\p{M}$/u;
+const blank = /^\s$/u;
+
+/**
+ * The text with every combining mark taken into the character before it: a voicing mark typed apart joins its kana, and
+ * a variation selector or an accent with no single character of its own is set aside. A mark that follows nothing is
+ * kept.
+ */
+export function compose(input: string): Normalized {
+  const characters: string[] = [];
+  const starts: number[] = [];
+  let offset = 0;
+  for (const c of input) {
+    const before = characters[characters.length - 1];
+    if (before !== undefined && !blank.test(before) && mark.test(c)) {
+      const one = (before + c).normalize("NFC");
+      if (one.length === before.length) characters[characters.length - 1] = one;
+    } else {
+      characters.push(c);
+      starts.push(offset);
+    }
+    offset += c.length;
+  }
+  const text = characters.join("");
+  const at = new Int32Array(text.length + 1);
+  let size = 0;
+  characters.forEach((c, i) => {
+    for (let unit = 0; unit < c.length; unit++) at[size++] = (starts[i] as number) + unit;
+  });
+  at[size] = input.length;
+  return { text, at };
+}
