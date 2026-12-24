@@ -81,7 +81,7 @@
     "lint": "biome lint --error-on-warnings .",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json",
     "site": "pnpm build && node scripts/wrap-model.mjs && node scripts/site.mjs && kazoku-family-css site",
-    "docs:site": "pnpm build && kazoku-docs-site build",
+    "docs:site": "pnpm build && kazoku-docs-site build && node scripts/ja-titles.mjs",
     "docs:check": "pnpm build && kazoku-docs-site check",
     "dev": "pnpm site && pnpm docs:site && node scripts/dev.mjs",
     "test:usage": "pnpm build && node scripts/wrap-model.mjs && node scripts/check-usage.mjs",

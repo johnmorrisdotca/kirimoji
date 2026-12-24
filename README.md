@@ -52,7 +52,7 @@ split(model, "図書館", { units: "long" }).map((word) => word.surface); // ["�
 
 ## How it compares / 比較
 
-### Where others are better / ほかのパッケージが上回る項目
+### Summary of all packages / 全パッケージのまとめ
 
 All packages side by side, then an overall ranking, then each measure where another package beats Kirimoji.
 
@@ -60,69 +60,73 @@ All packages side by side, then an overall ranking, then each measure where anot
 
 <!-- bench:summary -->
 
-★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download.
+★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The [tables for each measure](docs/guides/comparison.md) give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is the resident memory a package adds by loading and splitting 100,000 characters in a process of its own (Node, the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. lindera reads its dictionary from disk as it needs it, so its figure changes between computers: on a second Mac it was 40 MB (IPADIC) and 126 MB (UniDic).
 
-| Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
-| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
-| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 733,814 | 4 | 47.23 MB |
-| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 880,579 | 74 | 17.86 MB |
-| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 18,930 | 1,745 | 69.58 MB |
-| budoux | — | 6.8 | — | — | — | 2,231,647 | 40 | 11 kB |
-| tiny-segmenter | — | 82.6 | — | — | — | 753,624 | 1 ★ | 9 kB ★ |
-| Intl.Segmenter | — | 78.8 | — | — | — | 7,917,016 ★ | 6 | 0 |
+| Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download | Memory, MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 56 ▾ |
+| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 4 ★ |
+| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 11 |
+| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 409 |
+| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 19,017 | 1,695 | 69.58 MB | 739 |
+| budoux | — | 6.8 | — | — | — | 2,187,282 | 40 | 11 kB | 35 |
+| tiny-segmenter | — | 82.6 | — | — | — | 752,562 | 1 ★ | 9 kB ★ | 9 |
+| Intl.Segmenter | — | 78.8 | — | — | — | 7,527,092 ★ | 6 | 0 | 9 |
 
 <!-- /bench:summary -->
 
 <!-- bench:summary:ja -->
 
-★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。
+★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、[項目ごとの表](docs/guides/ja/comparison.md)にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。「メモリ」は、パッケージを読み込んで10万文字を分けたときに増える常駐メモリです（Node、パッケージごとに別のプロセス、3回の中央の値）。sudachiは10万文字が現実的な時間で終わらないので、5,000文字で測りました。linderaは辞書を必要な分だけディスクから読むので、値はコンピューターによって変わります。別のMacでは40 MB（IPADIC）と126 MB（UniDic）でした。
 
-| パッケージ | 順位 | 単語の区切り | 読み | 文全体 | 辞書形 | 長い文章（文字/秒） | 初回の分割（ミリ秒） | ダウンロード |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
-| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
-| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 733,814 | 4 | 47.23 MB |
-| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 880,579 | 74 | 17.86 MB |
-| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 18,930 | 1,745 | 69.58 MB |
-| budoux | — | 6.8 | — | — | — | 2,231,647 | 40 | 11 kB |
-| tiny-segmenter | — | 82.6 | — | — | — | 753,624 | 1 ★ | 9 kB ★ |
-| Intl.Segmenter | — | 78.8 | — | — | — | 7,917,016 ★ | 6 | 0 |
+| パッケージ | 順位 | 単語の区切り | 読み | 文全体 | 辞書形 | 長い文章（文字/秒） | 初回の分割（ミリ秒） | ダウンロード | メモリ（MB） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 56 ▾ |
+| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 4 ★ |
+| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 11 |
+| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 409 |
+| sudachi（Cモード） | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 19,017 | 1,695 | 69.58 MB | 739 |
+| budoux | — | 6.8 | — | — | — | 2,187,282 | 40 | 11 kB | 35 |
+| tiny-segmenter | — | 82.6 | — | — | — | 752,562 | 1 ★ | 9 kB ★ | 9 |
+| Intl.Segmenter | — | 78.8 | — | — | — | 7,527,092 ★ | 6 | 0 | 9 |
 
 <!-- /bench:summary:ja -->
 
+### Overall ranking / 総合順位
+
 <!-- bench:ranking -->
 
-Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split and download, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first split 1. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.
+Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.
 
 | Place | Package | Score | First under random weights, % | Place, second scoring |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
-| 3 | lindera (UniDic) | 0.44 | 4.6 | 3 |
-| 4 | kuromoji | 0.37 | 0.0 | 4 |
-| 5 | sudachi (mode C) | 0.21 | 0.0 | 5 |
+| **1** | kirimoji (m) | 0.61 | 42.4 | 2 |
+| 2 | lindera (IPADIC) | 0.56 | 55.6 | 1 |
+| 3 | lindera (UniDic) | 0.43 | 2.0 | 3 |
+| 4 | kuromoji | 0.23 | 0.0 | 4 |
+| 5 | sudachi (mode C) | 0.13 | 0.0 | 5 |
 
 <!-- /bench:ranking -->
 
 <!-- bench:ranking:ja -->
 
-順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割とダウンロードは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、長い文章1、初回の分割1です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。
+順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリはダウンロードと同じ決め方と重みで採点します。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。
 
 | 順位 | パッケージ | スコア | ランダムな重みで1位（％） | 別の採点での順位 |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
-| 3 | lindera (UniDic) | 0.44 | 4.6 | 3 |
-| 4 | kuromoji | 0.37 | 0.0 | 4 |
-| 5 | sudachi (mode C) | 0.21 | 0.0 | 5 |
+| **1** | kirimoji (m) | 0.61 | 42.4 | 2 |
+| 2 | lindera (IPADIC) | 0.56 | 55.6 | 1 |
+| 3 | lindera (UniDic) | 0.43 | 2.0 | 3 |
+| 4 | kuromoji | 0.23 | 0.0 | 4 |
+| 5 | sudachi（Cモード） | 0.13 | 0.0 | 5 |
 
 <!-- /bench:ranking:ja -->
 
+### Where others are better / ほかのパッケージが上回る項目
+
 <!-- bench:ahead -->
 
-Every measure where another package does better than the 1.5 MB model, picked automatically from the results: the best such package and how many are ahead. The measures are defined under the tables below. A difference of a few tenths of a point on test sets this size is too small to show that either package is better. GSD is web pages, PUD news and Wikipedia, KNBC blogs.
+Every measure where another package does better than the 1.5 MB model, picked automatically from the results: the best such package and how many are ahead. The measures are defined under [the tables for each measure](docs/guides/comparison.md). A difference of a few tenths of a point on test sets this size is too small to show that either package is better. GSD is web pages, PUD news and Wikipedia, KNBC blogs.
 
 | Measure | Best other package | Its figure | kirimoji (m) | Packages ahead |
 | --- | --- | ---: | ---: | ---: |
@@ -137,34 +141,36 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | Word segmentation, numbers joined, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 4 |
 | Dictionary forms, KNBC (%) | sudachi (mode C) | 46.8 | 46.1 | 2 |
 | Words not in UniDic, KNBC (%) | budoux | 23.7 | 3.2 | 5 |
-| Speed, long text (characters/s) | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
-| Speed, short messages (characters/s) | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| Speed, long text (characters/s) | Intl.Segmenter | 7,527,092 | 1,080,518 | 3 |
+| Speed, short messages (characters/s) | Intl.Segmenter | 6,126,805 | 1,008,200 | 3 |
 | First split (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,506,123 | 2 |
+| Memory (MB, lower is better) | lindera (IPADIC) | 4 | 56 | 5 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,507,583 | 2 |
 
 <!-- /bench:ahead -->
 
 <!-- bench:ahead:ja -->
 
-1.5 MBのモデルよりほかのパッケージが良い項目を、数字から自動で選んで、すべて並べています。項目ごとに、いちばん良いほかのパッケージと、上回るパッケージの数を示します。項目の定義は、下の各表の説明にあります。このくらいの大きさのテスト用データでは、コンマ数ポイントの差から、どちらが良いとは言えません。GSDはウェブの文章、PUDはニュースとWikipedia、KNBCはブログです。
+1.5 MBのモデルよりほかのパッケージが良い項目を、数字から自動で選んで、すべて並べています。項目ごとに、いちばん良いほかのパッケージと、上回るパッケージの数を示します。項目の定義は、[各表の説明](docs/guides/ja/comparison.md)にあります。このくらいの大きさのテスト用データでは、コンマ数ポイントの差から、どちらが良いとは言えません。GSDはウェブの文章、PUDはニュースとWikipedia、KNBCはブログです。
 
 | 項目 | いちばん良いほかのパッケージ | その値 | kirimoji (m) | 上回る数 |
 | --- | --- | ---: | ---: | ---: |
-| 単語の区切り（数字まとめ）GSD（％） | sudachi (mode C) | 99.0 | 98.4 | 2 |
-| 読み GSD（％） | sudachi (mode C) | 96.4 | 96.3 | 1 |
-| 辞書形 GSD（％） | sudachi (mode C) | 99.1 | 97.5 | 2 |
-| 固有名詞 GSD（％） | sudachi (mode C) | 94.2 | 93.9 | 1 |
+| 単語の区切り（数字まとめ）GSD（％） | sudachi（Cモード） | 99.0 | 98.4 | 2 |
+| 読み GSD（％） | sudachi（Cモード） | 96.4 | 96.3 | 1 |
+| 辞書形 GSD（％） | sudachi（Cモード） | 99.1 | 97.5 | 2 |
+| 固有名詞 GSD（％） | sudachi（Cモード） | 94.2 | 93.9 | 1 |
 | UniDicにない単語 GSD（％） | lindera (IPADIC) | 77.2 | 75.0 | 2 |
-| 辞書形 PUD（％） | sudachi (mode C) | 99.5 | 98.6 | 2 |
+| 辞書形 PUD（％） | sudachi（Cモード） | 99.5 | 98.6 | 2 |
 | UniDicにない単語 PUD（％） | lindera (IPADIC) | 89.5 | 85.8 | 1 |
-| 単語の区切り KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 1 |
-| 単語の区切り（数字まとめ）KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 4 |
-| 辞書形 KNBC（％） | sudachi (mode C) | 46.8 | 46.1 | 2 |
+| 単語の区切り KNBC（％） | sudachi（Cモード） | 78.9 | 78.5 | 1 |
+| 単語の区切り（数字まとめ）KNBC（％） | sudachi（Cモード） | 78.9 | 78.5 | 4 |
+| 辞書形 KNBC（％） | sudachi（Cモード） | 46.8 | 46.1 | 2 |
 | UniDicにない単語 KNBC（％） | budoux | 23.7 | 3.2 | 5 |
-| 速さ：長い文章（文字/秒） | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
-| 速さ：短い文（文字/秒） | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| 速さ：長い文章（文字/秒） | Intl.Segmenter | 7,527,092 | 1,080,518 | 3 |
+| 速さ：短い文（文字/秒） | Intl.Segmenter | 6,126,805 | 1,008,200 | 3 |
 | 初回の分割（ミリ秒、小さいほど良い） | tiny-segmenter | 1 | 29 | 4 |
-| ダウンロード（バイト、小さいほど良い） | tiny-segmenter | 8,897 | 1,506,123 | 2 |
+| メモリ（MB、小さいほど良い） | lindera (IPADIC) | 4 | 56 | 5 |
+| ダウンロード（バイト、小さいほど良い） | tiny-segmenter | 8,897 | 1,507,583 | 2 |
 
 <!-- /bench:ahead:ja -->
 
@@ -198,7 +204,7 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 | lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
 | lindera (UniDic) | 3 | 80.7 | 78.3 | — | — |
 | kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
-| sudachi (mode C) | 5 | 78.8 | 75.2 | — | — |
+| sudachi（Cモード） | 5 | 78.8 | 75.2 | — | — |
 
 <!-- /bench:sentences:ja -->
 

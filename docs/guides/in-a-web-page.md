@@ -52,5 +52,6 @@ export const nouns = (model: Model, text: string): Word[] =>
 
 ## Older browsers
 
-`openModel` unpacks the model with `DecompressionStream` (Chrome 80, Safari 16.4, Firefox 113, Node 18). Without it, give
-`openModel` the model already unpacked.
+The code needs Chrome or Edge 93, Firefox 92, Safari 15.4 or Node 22, or newer. `openModel` unpacks the model with
+`DecompressionStream`, which Firefox has from 113 and Safari from 16.4. Before those, give `openModel` the model already
+unpacked.

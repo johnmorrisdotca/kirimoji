@@ -7,7 +7,7 @@ description: "What the package does, a first example, how it compares, and where
 
 Japanese is written without spaces. Search, furigana, word counts and learning tools need to know where each word
 starts and how it is read. Kirimoji splits a text into its words and gives each one its reading, dictionary form and
-part of speech. It runs in Node, Bun, Deno and current browsers, needs no other package, and sends no text anywhere.
+part of speech. It needs no other package, and sends no text anywhere. The packed package has run with the same results in Node 22 and 26, Bun 1.5 and Deno 2.9, and the built files in Chromium 156, Firefox 157 and WebKit 27.2.
 
 ## Key features
 

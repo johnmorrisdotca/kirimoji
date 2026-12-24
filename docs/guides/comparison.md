@@ -13,18 +13,18 @@ Versions: `kuromoji` 0.1.2 and `@sglkc/kuromoji` 1.1.0 (both IPADIC); `kuroshiro
 
 <!-- bench:summary -->
 
-★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download.
+★ marks the best figure in a column, and ▾ a figure of Kirimoji's that another package beats. Word segmentation (F1), readings and dictionary forms (the share of the corpus's words got right) are percentages, each the plain average over three test sets: GSD (web pages), PUD (news and Wikipedia) and KNBC (blogs). “Whole sentences” is the percentage of Tatoeba test sentences whose whole reading is correct. The tables for each measure give the definitions. “Long text” is splitting speed and “first split” the time to load and split one sentence. — means the package gives no such thing, or was not measured. Intl.Segmenter is built into the browser and Node (it was measured in Node), so it has no download. “Memory” is the resident memory a package adds by loading and splitting 100,000 characters in a process of its own (Node, the middle of 3 runs); sudachi was given only 5,000, as it does not finish 100,000 in reasonable time. lindera reads its dictionary from disk as it needs it, so its figure changes between computers: on a second Mac it was 40 MB (IPADIC) and 126 MB (UniDic).
 
-| Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
-| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
-| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 733,814 | 4 | 47.23 MB |
-| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 880,579 | 74 | 17.86 MB |
-| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 18,930 | 1,745 | 69.58 MB |
-| budoux | — | 6.8 | — | — | — | 2,231,647 | 40 | 11 kB |
-| tiny-segmenter | — | 82.6 | — | — | — | 753,624 | 1 ★ | 9 kB ★ |
-| Intl.Segmenter | — | 78.8 | — | — | — | 7,917,016 ★ | 6 | 0 |
+| Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download | Memory, MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 56 ▾ |
+| lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 4 ★ |
+| lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 11 |
+| kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 409 |
+| sudachi (mode C) | 5 | 90.9 | 89.4 | 75.2 | 81.8 ★ | 19,017 | 1,695 | 69.58 MB | 739 |
+| budoux | — | 6.8 | — | — | — | 2,187,282 | 40 | 11 kB | 35 |
+| tiny-segmenter | — | 82.6 | — | — | — | 752,562 | 1 ★ | 9 kB ★ | 9 |
+| Intl.Segmenter | — | 78.8 | — | — | — | 7,527,092 ★ | 6 | 0 | 9 |
 
 <!-- /bench:summary -->
 
@@ -32,15 +32,15 @@ Versions: `kuromoji` 0.1.2 and `@sglkc/kuromoji` 1.1.0 (both IPADIC); `kuroshiro
 
 <!-- bench:ranking -->
 
-Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split and download, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, long text 1, first split 1. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.
+Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence.
 
 | Place | Package | Score | First under random weights, % | Place, second scoring |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
-| 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
-| 3 | lindera (UniDic) | 0.44 | 4.6 | 3 |
-| 4 | kuromoji | 0.37 | 0.0 | 4 |
-| 5 | sudachi (mode C) | 0.21 | 0.0 | 5 |
+| **1** | kirimoji (m) | 0.61 | 42.4 | 2 |
+| 2 | lindera (IPADIC) | 0.56 | 55.6 | 1 |
+| 3 | lindera (UniDic) | 0.43 | 2.0 | 3 |
+| 4 | kuromoji | 0.23 | 0.0 | 4 |
+| 5 | sudachi (mode C) | 0.13 | 0.0 | 5 |
 
 <!-- /bench:ranking -->
 
@@ -63,10 +63,11 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | Word segmentation, numbers joined, KNBC (%) | sudachi (mode C) | 78.9 | 78.5 | 4 |
 | Dictionary forms, KNBC (%) | sudachi (mode C) | 46.8 | 46.1 | 2 |
 | Words not in UniDic, KNBC (%) | budoux | 23.7 | 3.2 | 5 |
-| Speed, long text (characters/s) | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
-| Speed, short messages (characters/s) | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| Speed, long text (characters/s) | Intl.Segmenter | 7,527,092 | 1,080,518 | 3 |
+| Speed, short messages (characters/s) | Intl.Segmenter | 6,126,805 | 1,008,200 | 3 |
 | First split (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,506,123 | 2 |
+| Memory (MB, lower is better) | lindera (IPADIC) | 4 | 56 | 5 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,507,583 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -87,9 +88,9 @@ Word segmentation F1, in percent. A word is correct only when it starts and ends
 | lindera (UniDic) | 3 | 47.23 MB | 96.9 | 98.5 | 96.2 | 98.5 | 78.2 |
 | kuromoji | 4 | 17.86 MB | 92.2 | 92.1 | 93.2 | 93.1 | 78.0 |
 | sudachi (mode C) | 5 | 69.58 MB | 97.3 | 99.0 | 96.5 | 98.8 | 78.9 |
-| **kirimoji (m1)** | — | 1.13 MB | 97.2 | 97.2 | 98.5 | 98.5 | 77.7 |
-| **kirimoji (s)** | — | 240 kB | 90.1 | 90.1 | 94.4 | 94.4 | 72.7 |
-| **kirimoji (xs)** | — | 98 kB | 59.9 | 59.9 | 65.7 | 65.7 | 51.1 |
+| **kirimoji (m1)** | — | 1.14 MB | 97.2 | 97.2 | 98.5 | 98.5 | 77.7 |
+| **kirimoji (s)** | — | 241 kB | 90.1 | 90.1 | 94.4 | 94.4 | 72.7 |
+| **kirimoji (xs)** | — | 99 kB | 59.9 | 59.9 | 65.7 | 65.7 | 51.1 |
 | budoux | — | 11 kB | 4.9 | 4.9 | 4.4 | 4.4 | 11.2 |
 | tiny-segmenter | — | 9 kB | 87.2 | 88.8 | 89.2 | 91.4 | 71.4 |
 | Intl.Segmenter | — | 0 | 80.4 | 80.4 | 83.3 | 83.3 | 72.6 |
@@ -177,18 +178,18 @@ Splitting speed in characters a second, in Node on one 18-core M5 Max MacBook Pr
 
 | Package | Rank | Long text, characters/s | Short messages, characters/s | First split, ms |
 | --- | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 1,033,428 | 1,002,211 | 29 |
-| lindera (IPADIC) | 2 | 1,609,678 | 1,314,636 | 4 |
-| lindera (UniDic) | 3 | 733,814 | 653,887 | 4 |
-| kuromoji | 4 | 880,579 | 959,084 | 74 |
-| sudachi (mode C) | 5 | 18,930 | 298 | 1,745 |
-| Intl.Segmenter | — | 7,917,016 | 6,189,389 | 6 |
-| tiny-segmenter | — | 753,624 | 803,085 | 1 |
-| budoux | — | 2,231,647 | 2,352,218 | 40 |
-| @sglkc/kuromoji | — | 885,512 | 944,937 | 78 |
-| **kirimoji (xs)** | — | 1,494,030 | 1,400,131 | 7 |
-| **kirimoji (s)** | — | 1,241,295 | 1,175,790 | 11 |
-| **kirimoji (m1)** | — | 1,081,843 | 1,035,181 | 23 |
+| **kirimoji (m)** | 1 | 1,080,518 | 1,008,200 | 29 |
+| lindera (IPADIC) | 2 | 1,626,829 | 1,320,823 | 4 |
+| lindera (UniDic) | 3 | 726,522 | 658,976 | 4 |
+| kuromoji | 4 | 875,708 | 962,590 | 76 |
+| sudachi (mode C) | 5 | 19,017 | 300 | 1,695 |
+| Intl.Segmenter | — | 7,527,092 | 6,126,805 | 6 |
+| tiny-segmenter | — | 752,562 | 791,041 | 1 |
+| budoux | — | 2,187,282 | 2,332,089 | 40 |
+| @sglkc/kuromoji | — | 868,405 | 959,855 | 74 |
+| **kirimoji (xs)** | — | 1,476,139 | 1,355,971 | 8 |
+| **kirimoji (s)** | — | 1,253,850 | 1,170,135 | 11 |
+| **kirimoji (m1)** | — | 1,102,470 | 1,048,497 | 23 |
 
 <!-- /bench:speed -->
 
@@ -200,9 +201,9 @@ Speed only, in characters a second on the same MacBook, each from a text to the 
 
 | Output | kuroshiro, long text | kirimoji, long text | kuroshiro, short messages | kirimoji, short messages |
 | --- | ---: | ---: | ---: | ---: |
-| ruby HTML | 720,646 | 954,499 | 685,626 | 866,359 |
-| hiragana | 759,346 | 1,043,404 | 777,570 | 918,218 |
-| romaji | 348,327 | 741,533 | 354,266 | 666,733 |
+| ruby HTML | 703,106 | 950,120 | 694,374 | 865,979 |
+| hiragana | 763,245 | 1,037,678 | 770,711 | 922,973 |
+| romaji | 353,782 | 753,223 | 348,346 | 681,628 |
 
 <!-- /bench:furigana -->
 

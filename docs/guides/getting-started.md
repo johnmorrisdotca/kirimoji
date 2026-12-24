@@ -53,5 +53,5 @@ console.log(read(model, "東京に行った", { script: "latin" }));
 | Model | Words | Download with the code | Use it when |
 | --- | ---: | ---: | --- |
 | `models/m` | <!--f:words.m-->214,000<!--/f--> | <!--f:download.m-->1.51 MB<!--/f--> | As a rule. |
-| `models/m1` | <!--f:words.m1-->150,000<!--/f--> | <!--f:download.m1-->1.13 MB<!--/f--> | The download matters more than rare words and names. |
-| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->240 kB<!--/f--> | You need a very small download and can accept many more errors: see [the comparison](comparison.md). |
+| `models/m1` | <!--f:words.m1-->150,000<!--/f--> | <!--f:download.m1-->1.14 MB<!--/f--> | The download matters more than rare words and names. |
+| `models/s` | <!--f:words.s-->30,000<!--/f--> | <!--f:download.s-->241 kB<!--/f--> | You need a very small download and can accept many more errors: see [the comparison](comparison.md). |
