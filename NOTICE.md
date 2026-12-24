@@ -9,7 +9,16 @@ keeps, and how its classes of words are drawn, are decided partly by counting wo
   (https://dumps.wikimedia.org/jawiki/), by Wikipedia's contributors, CC BY-SA 4.0 and GFDL
   (https://dumps.wikimedia.org/legal.html).
 
-No sentence of either is in a model or in this repository: only the choice of dictionary words and the grouping of
+Personal names and their readings in the models come from `@johnmorrisdotca/nanori` (its name tables, made from
+Wikidata, CC0 1.0).
+
+The everyday-text test in `compare/everyday/` is written for this project; its people, cities and stations are from
+Wikidata (CC0 1.0).
+
+Aozora Bunko's public-domain works (https://www.aozora.gr.jp, taken from the `globis-university/aozorabunko-clean`
+collection, CC BY 4.0) were tried in Wikipedia's place (`SECOND=aozora`). The models do not use them.
+
+No sentence of Tatoeba or Wikipedia is in a model or in this repository: only the choice of dictionary words and the grouping of
 their ids come from the counts.
 
 ## UniDic

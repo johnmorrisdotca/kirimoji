@@ -229,9 +229,49 @@ size on these two corpora.
 **A newer UniDic.** UniDic-cwj 202512 is offered under GPL 2.0, LGPL 2.1 or the modified BSD licence (NINJAL's
 download page), as 2.1.2 is, so it could be used. It was not tried: it is a much larger dictionary with its own matrix.
 
+## Step 2: everyday text
+
+The test is `compare/everyday/`: 1,418 items used while working (`dev.tsv`) and 613 scored once at the end
+(`unseen.tsv`). An item marks words with their readings; "cut" is the share cut out right, "read" the share cut out
+and read right. A number with its counter, and a place with its 市 (shi, "city") or 駅 (eki, "station"), may be one
+word or two.
+
+| Kind (unseen part) | Items | kuromoji cut / read | lindera IPADIC | kirimoji m |
+| --- | --- | --- | --- | --- |
+| dates | 45 | 100 / 33.3 | 100 / 33.3 | 100 / 97.8 |
+| counters | 145 | 95.2 / 47.6 | 95.2 / 47.6 | 95.2 / 95.2 |
+| times | 12 | 66.7 / 0 | 66.7 / 0 | 100 / 100 |
+| money | 23 | 100 / 4.3 | 100 / 4.3 | 100 / 100 |
+| surnames | 116 | 99.1 / 95.7 | 99.1 / 95.7 | 100 / 95.7 |
+| full names | 190 | 85.3 / 76.3 | 84.7 / 76.3 | 92.1 / 86.8 |
+| places | 60 | 100 / 98.3 | 100 / 98.3 | 100 / 98.3 |
+| stations | 52 | 100 / 92.3 | 100 / 92.3 | 100 / 90.4 |
+| katakana and recent words | 50 | 88 / 88 | 88 / 88 | 86 / 86 |
+| casual writing | 36 | 72.2 / 69.4 | 72.2 / 69.4 | 77.8 / 75 |
+| **all** | 729 | 92.3 / 70.9 | 92.2 / 70.9 | 94.9 / 91.8 |
+
+Read the table with care: we wrote the test, and its names come from Wikidata, as the model's name list (nanori)
+does. The other packages were not built for number readings by rule.
+
+What changed:
+
+- Numbers and counters are read by rule (`src/numbers.ts`); the digits of a number are one word.
+- 12,000 given names and 8,000 surnames from nanori are kept whatever their rank (not in the models under 100,000
+  words, where they would push out ordinary words).
+- A name before さん, 選手 and the like is preferred; short pieces of a katakana run are penalised.
+- Long nouns written in hiragana, such as すもも (sumomo, "plum"), are ranked higher.
+
+The 1.5 MB model is 1,489,000 bytes with its code. Against step 1 on the test corpora (borders / readings):
+GSD 96.6 / 95.3 to 98.3 / 95.7, PUD 96.0 / 96.6 to 98.7 / 96.7, KNBC 77.8 / 74.7 to 78.4 / 74.9. Words the
+dictionary lacks that are found: GSD 15% to 67%, PUD 26% to 80%, much of it numbers in digits, which are nearly half
+of those words. The 1 MB model reads 0.35 points less of PUD than in step 1. Speed was not measured again.
+
+**Wikipedia** is worth keeping. With Aozora Bunko's public-domain works in its place, GSD dev falls from 97.7 to 96.8
+in borders and from 95.0 to 93.4 in readings (93.2 with the other weight tried).
+
 ## Running it again
 
-`npm run data`, `npm run build`, `npm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install
-`compare/` with `npm install --ignore-scripts`; `lindera`'s dictionaries go in `data/` from its 7.4.3 release).
+`pnpm run data`, `pnpm run build`, `pnpm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install
+`compare/` with `pnpm install --ignore-workspace --ignore-scripts`; `lindera`'s dictionaries go in `data/` from its 7.4.3 release).
 The tables of sections 5 and 6 are the trial's, made before step 1. The Wikipedia dump's address points at the latest
 dump, so a later run counts other text.
