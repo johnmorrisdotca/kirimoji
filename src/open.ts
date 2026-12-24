@@ -18,10 +18,18 @@ import { loadModel, type Model } from "./model.js";
 export async function openModel(data: string | ArrayBuffer | Uint8Array): Promise<Model> {
   let bytes: Uint8Array<ArrayBuffer>;
   if (typeof data === "string") {
-    const binary = atob(data);
+    let binary: string;
+    try {
+      binary = atob(data);
+    } catch {
+      throw new Error("kirimoji: not a model file: the text is not base64");
+    }
     bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   } else {
+    if (typeof data?.byteLength !== "number") {
+      throw new TypeError("kirimoji: openModel takes a model module's text or a model file's bytes");
+    }
     bytes = new Uint8Array(data as ArrayBuffer);
   }
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
@@ -29,7 +37,11 @@ export async function openModel(data: string | ArrayBuffer | Uint8Array): Promis
       throw new Error("No DecompressionStream here: give openModel the model already decompressed.");
     }
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    try {
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch {
+      throw new Error("kirimoji: the model's gzip data is cut short or damaged");
+    }
   }
   return loadModel(bytes);
 }

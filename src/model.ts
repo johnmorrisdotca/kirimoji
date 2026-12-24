@@ -49,6 +49,36 @@ export interface Trie {
 
 const costStep = 64;
 
+interface Header {
+  format: number;
+  words: number;
+  nextCount: number;
+  pos: string[];
+  unknown: [string, number, number, number, number][];
+  sections: number[];
+}
+const sectionCount = 13;
+
+/** The header of a model file, after making sure the file is one, is for this version and is all there. */
+function readHeader(bytes: Uint8Array, decoder: TextDecoder) {
+  const other = "kirimoji: not a model file this version reads";
+  const cut = "kirimoji: the model file is cut short or has been added to";
+  if (bytes.length < 5 || bytes[4] !== "{".charCodeAt(0)) throw new Error(other);
+  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
+  if (4 + length > bytes.length) throw new Error(cut);
+  let header: Header;
+  try {
+    header = JSON.parse(decoder.decode(bytes.subarray(4, 4 + length)));
+  } catch {
+    throw new Error(other);
+  }
+  if (header.format > 1) throw new Error("kirimoji: this model was made by a newer version: update the package");
+  if (header.format !== 1 || header.sections?.length !== sectionCount) throw new Error(other);
+  const size = header.sections.reduce((sum, one) => sum + one, 4 + length);
+  if (size !== bytes.length) throw new Error(cut);
+  return { header, length };
+}
+
 /**
  * Reads a model file that is already decompressed.
  *
@@ -65,12 +95,10 @@ const costStep = 64;
  * ```
  */
 export function loadModel(bytes: Uint8Array): Model {
-  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
   const decoder = new TextDecoder();
-  const header = JSON.parse(decoder.decode(bytes.subarray(4, 4 + length)));
-  if (header.format !== 1) throw new Error("not a model file this version reads");
+  const { header, length } = readHeader(bytes, decoder);
   let at = 4 + length;
-  const sections: Uint8Array[] = header.sections.map((size: number) => {
+  const sections: Uint8Array[] = header.sections.map((size) => {
     const section = bytes.subarray(at, at + size);
     at += size;
     return section;
@@ -92,7 +120,7 @@ export function loadModel(bytes: Uint8Array): Model {
     Uint8Array,
     Uint8Array,
   ];
-  const words: number = header.words;
+  const { words } = header;
 
   const joined = (joinedBytes: Uint8Array): Int16Array => {
     const count = joinedBytes.length / 2;
@@ -130,7 +158,8 @@ export function loadModel(bytes: Uint8Array): Model {
     previous: new Uint16Array(joined(previousBytes).buffer),
     next: new Uint16Array(joined(nextBytes).buffer),
     cost: scaled(joined(costBytes)),
-    kind: kind.slice(),
+    // A copy, not a view: a Node Buffer's slice would keep the whole file in memory.
+    kind: new Uint8Array(kind),
     trie: buildTrie(shared, added, decoder.decode(surfaceBytes)),
     reading: (word, surface) => {
       if (readingKind[word] === 0) return "";
