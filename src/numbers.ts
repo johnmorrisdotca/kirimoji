@@ -123,6 +123,8 @@ const counters: Record<string, Counter> = {
   月: { reading: "ガツ", four: "シ", seven: "シチ", nine: "ク" },
 };
 
+const family: Record<string, string> = { 母: "カア", 父: "トウ", 兄: "ニイ", 姉: "ネエ" };
+
 // The days of the month, and the counts of days, that are said in the old way.
 const days: Record<number, string> = {
   2: "フツ",
@@ -188,6 +190,13 @@ function join(readings: string[], value: number, counter: Word, surface: string)
       : form.reading;
 }
 
+/** Whether a word is a number, in digits or in kanji. */
+export const isNumber = (surface: string): boolean => digits.test(surface) || kanjiNumber.test(surface);
+
+/** Whether a word counts what a number before it says: 本, 人, 日. */
+export const isCounter = (surface: string): boolean =>
+  Object.hasOwn(counters, surface) || surface === "日" || surface === "つ";
+
 /** Joins the digits of one number into one word, and reads numbers and their counters. */
 export function readNumbers(input: string, words: Word[]): Word[] {
   const out: Word[] = [];
@@ -220,6 +229,13 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     if (circle.test(word.surface) && before.end === word.start && kanjiNumber.test(before.surface)) {
       word.surface = "〇";
     }
+  }
+
+  // In the family, 母さん is かあさん and 兄ちゃん にいちゃん, not はは and あに.
+  for (let i = 1; i < out.length; i++) {
+    const word = out[i - 1] as Word;
+    const reading = family[word.surface];
+    if (reading && /^(さん|ちゃん|様)$/.test((out[i] as Word).surface)) word.reading = reading;
   }
 
   for (let i = 0; i < out.length; i++) {

@@ -1,0 +1,165 @@
+import { hiragana, isKana } from "./kana.js";
+import { isNumber } from "./numbers.js";
+import type { Word } from "./split.js";
+
+/** A stretch of the text, with the kana to set over it when it needs any. `text.slice(start, end)` is `text`. */
+export interface Part {
+  text: string;
+  start: number;
+  end: number;
+  /** In hiragana. Absent over kana, Latin letters, marks, and kanji whose reading is not known. */
+  reading?: string;
+}
+
+// What furigana is set over: kanji, the marks that stand for one, and the small ヶ read か.
+const kanji = /[一-鿿㐀-䶿豈-﫿々〆ヶヵ]|[\u{20000}-\u{3ffff}]/u;
+
+/**
+ * Which kana belong over which part of each word.
+ *
+ * The kana a word is written with must be found in its reading, and what lies between them belongs to the kanji
+ * between them. Kanji side by side are never taken apart: 東京 has とうきょう over both. When the written kana fit the
+ * reading in more than one way, one reading goes over everything between the kana that are certain.
+ *
+ * @example
+ * ```ts
+ * furigana("食べる", split(model, "食べる")); // [{ text: "食", reading: "た", … }, { text: "べる", … }]
+ * ```
+ */
+export function furigana(input: string, words: readonly Word[]): Part[] {
+  const parts: Part[] = [];
+  const plain = (start: number, end: number): void => {
+    if (end <= start) return;
+    const last = parts[parts.length - 1];
+    if (last && last.reading === undefined && last.end === start) {
+      last.end = end;
+      last.text = input.slice(last.start, end);
+    } else parts.push({ text: input.slice(start, end), start, end });
+  };
+  let at = 0;
+  for (const unit of units(words)) {
+    plain(at, unit.start);
+    at = unit.end;
+    const surface = input.slice(unit.start, unit.end);
+    if (!unit.reading || !kanji.test(surface)) {
+      plain(unit.start, unit.end);
+      continue;
+    }
+    for (const [from, to, reading] of align(surface, hiragana(unit.reading))) {
+      const start = unit.start + from;
+      const end = unit.start + to;
+      if (reading) parts.push({ text: input.slice(start, end), start, end, reading });
+      else plain(start, end);
+    }
+  }
+  plain(at, input.length);
+  return parts;
+}
+
+interface Unit {
+  start: number;
+  end: number;
+  reading: string;
+}
+
+/**
+ * The words, with a number and its counter taken together where their reading cannot be shared out between them:
+ * 一日 as ついたち, 一人 as ひとり, 二十歳 as はたち.
+ */
+function units(words: readonly Word[]): Unit[] {
+  const out: (Unit & { number: boolean })[] = [];
+  for (const word of words) {
+    const tied =
+      (word.surface === "日" && (word.reading === "チ" || word.reading === "カ")) ||
+      (word.surface === "人" && word.reading === "リ") ||
+      ((word.surface === "歳" || word.surface === "才") && word.reading === "チ");
+    const unit = { start: word.start, end: word.end, reading: word.reading, number: isNumber(word.surface) };
+    if (tied) {
+      let last = out[out.length - 1];
+      while (last?.number && last.end === unit.start) {
+        out.pop();
+        unit.start = last.start;
+        unit.reading = last.reading + unit.reading;
+        last = out[out.length - 1];
+      }
+    }
+    out.push(unit);
+  }
+  return out;
+}
+
+/** Stretches `[from, to, reading]` of one word; the reading is empty over the kana it is written with. */
+function align(surface: string, reading: string): [number, number, string][] {
+  const runs: { from: number; to: number; kana: string }[] = [];
+  for (let i = 0; i < surface.length; i++) {
+    const c = surface[i] as string;
+    const kana = isKana(c) && !kanji.test(c) ? hiragana(c.normalize("NFKC")) : "";
+    const last = runs[runs.length - 1];
+    if (last && !!last.kana === !!kana) {
+      last.to = i + 1;
+      last.kana += kana;
+    } else runs.push({ from: i, to: i + 1, kana });
+  }
+  const same = (written: string, at: number): boolean =>
+    at >= 0 &&
+    at + written.length <= reading.length &&
+    [...written].every((c, i) => c === reading[at + i] || c === "ー" || reading[at + i] === "ー");
+
+  // Every way the written kana fit the reading, up to two: a second one means the split is not certain.
+  const ways: string[][] = [];
+  const place = (run: number, at: number, taken: string[]): void => {
+    if (ways.length > 1) return;
+    const here = runs[run];
+    if (!here) {
+      if (at === reading.length) ways.push(taken);
+      return;
+    }
+    if (here.kana) {
+      if (same(here.kana, at)) place(run + 1, at + here.kana.length, [...taken, ""]);
+      return;
+    }
+    for (let end = at + 1; end <= reading.length; end++) place(run + 1, end, [...taken, reading.slice(at, end)]);
+  };
+  place(0, 0, []);
+  if (ways.length === 1) return runs.map((run, i) => [run.from, run.to, (ways[0] as string[])[i] as string]);
+
+  // Not certain: take off the kana at both ends that match, and set the rest of the reading over the rest.
+  let first = 0;
+  let last = runs.length;
+  let head = 0;
+  let tail = reading.length;
+  const before = runs[0];
+  const after = runs[runs.length - 1];
+  if (before?.kana && same(before.kana, 0)) {
+    first = 1;
+    head = before.kana.length;
+  }
+  if (after?.kana && last > first && same(after.kana, reading.length - after.kana.length)) {
+    last -= 1;
+    tail -= after.kana.length;
+  }
+  if (first >= last || head >= tail) return [[0, surface.length, reading]];
+  const from = (runs[first] as { from: number }).from;
+  const to = (runs[last - 1] as { to: number }).to;
+  const out: [number, number, string][] = [[from, to, reading.slice(head, tail)]];
+  if (from > 0) out.unshift([0, from, ""]);
+  if (to < surface.length) out.push([to, surface.length, ""]);
+  return out;
+}
+
+const escaped: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => escaped[c] as string);
+
+/**
+ * The parts as HTML with `<ruby>`, and `<rp>` for a browser that cannot set it. Text and readings are escaped, so
+ * markup in the input is shown and never run.
+ */
+export function rubyHtml(parts: readonly Part[]): string {
+  return parts
+    .map(({ text, reading }) =>
+      reading
+        ? `<ruby>${escapeHtml(text)}<rp>(</rp><rt>${escapeHtml(reading)}</rt><rp>)</rp></ruby>`
+        : escapeHtml(text),
+    )
+    .join("");
+}
