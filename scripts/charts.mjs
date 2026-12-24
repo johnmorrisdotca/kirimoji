@@ -25,14 +25,14 @@ const graphs = {
   borders: {
     table: "borders",
     column: 4,
-    title: ["Word segmentation F1, GSD, numbers joined (%)", "語の区切り GSD・数字まとめ（％）"],
+    title: ["Word segmentation F1, GSD, numbers joined (%)", "単語の区切り：GSD、数字まとめ（％）"],
   },
   sentences: {
     table: "sentences",
     column: 2,
-    title: ["Whole test sentences read correctly, without digits (%)", "文全体を正しく読めた割合（％）"],
+    title: ["Whole test sentences read correctly, without digits (%)", "文全体を正しく読めた割合：テスト用、数字なし（％）"],
   },
-  speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（字/秒）"] },
+  speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（文字/秒）"] },
 };
 
 function draw(graph, language) {

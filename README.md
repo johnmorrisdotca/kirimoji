@@ -6,7 +6,7 @@ Split Japanese text into words (word segmentation) and get each word's reading, 
 speech, plus furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f--> download, no other packages, and nothing is sent anywhere. It is not
 published yet.
 
-日本語の語と読み。文章を語に分け、それぞれの読み、辞書の形、品詞を出します。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->で、ほかのパッケージは要らず、文章はどこにも送りません。まだ公開していません。
+日本語の文章を単語に分け（分かち書き）、単語ごとの読み、辞書形（活用する前の形）、品詞を調べます。このような処理は形態素解析と呼ばれます。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->です。ほかのパッケージは要りません。文章はどこにも送りません。まだ公開していません。
 
 ![Graph: how large a download each package needs.](docs/images/size.svg)
 
@@ -20,7 +20,7 @@ npm install @johnmorrisdotca/kirimoji
 
 A model file holds the dictionary. Open it once; after that, calls run immediately, with nothing to await.
 
-モデルは辞書です。一度開けば、そのあとの呼び出しはすぐに結果を返します。
+辞書はモデルファイルに入っています。一度開けば、そのあとの呼び出しは待たずに結果を返します。
 
 ```js
 import { openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
@@ -37,13 +37,13 @@ rubyHtml(model, "食べる"); // <ruby>食<rp>(</rp><rt>た</rt><rp>)</rp></ruby
 Each word has `surface`, `start`, `end`, `reading`, `base` (its dictionary form), `pos` and `known`. If you already have
 the words of a text, give `read` or `furigana` the text and the words instead of the model and the text.
 
-各語には `surface`（表記）、`start` と `end`（位置）、`reading`（読み）、`base`（辞書の形）、`pos`（品詞）、`known`（辞書にあるか）があります。すでに分けた語があるときは、`read` や `furigana` にモデルと文章の代わりに、文章と語を渡します。
+単語には `surface`（表記）、`start` と `end`（位置）、`reading`（読み）、`base`（辞書形）、`pos`（品詞）、`known`（辞書にあるか）があります。文章を分けた結果がすでにあるときは、`read` や `furigana` には、モデルと文章ではなく、文章と単語を渡します。
 
-## Short and long words / 短い語と長い語
+## Short and long words / 短い単語と長い単語
 
 The dictionary's words are short: 図書館 is 図書 and 館. Ask for long words for a search, a word count or a look-up.
 
-辞書の語は短く、図書館は 図書 と 館 に分かれます。検索、単語の数え上げ、辞書引きには長い語を指定します。
+辞書の単語は短く、図書館は 図書 と 館 に分かれます。検索、単語数のカウント、辞書を引くときは、長い単語を指定してください。
 
 ```js
 split(model, "図書館").map((word) => word.surface); // ["図書", "館"]
@@ -52,11 +52,11 @@ split(model, "図書館", { units: "long" }).map((word) => word.surface); // ["�
 
 ## How it compares / 比較
 
-### Where others are better / ほかのパッケージが上の項目
+### Where others are better / ほかのパッケージが上回る項目
 
 All packages side by side, then an overall ranking, then each measure where another package beats Kirimoji.
 
-まず全パッケージを並べ、次に総合順位、最後にほかのパッケージがKirimojiより良い項目を一つずつ示します。
+まず全パッケージをまとめて比べ、次に総合順位、最後にほかのパッケージがKirimojiを上回る項目を一つずつ示します。
 
 <!-- bench:summary -->
 
@@ -77,9 +77,9 @@ All packages side by side, then an overall ranking, then each measure where anot
 
 <!-- bench:summary:ja -->
 
-★は列の中でいちばん良い値、▾はKirimojiより良いパッケージがある値です。正確さは、人が手で印を付けた三つの公開の文章GSD（ウェブ）、PUD（ニュースとWikipedia）、KNBC（ブログ）の平均（％）です。文全体はTatoebaの未使用の文で、kuromojiはkuroshiroを通し、linderaとsudachiは語の読みをつなげて読みます。—はその機能がないか、測っていないことを示します。Intl.Segmenterはブラウザの一部なので、ダウンロードはありません。
+★は列の中でいちばん良い値です。▾は、Kirimojiの値のうち、ほかのパッケージに負けているものです。単語の区切り（F1）、読み、辞書形（コーパスの単語を正しく出せた割合）は％で、三つのテスト用データ、GSD（ウェブの文章）、PUD（ニュースとWikipedia）、KNBC（ブログ）の単純な平均です。「文全体」は、Tatoebaのテスト用の文のうち、全体の読みが正しい割合です。それぞれの定義は、項目ごとの表にあります。「長い文章」は分割の速さ、「初回の分割」はパッケージを読み込んで一文を分けるまでの時間です。—は、その機能がないか、測っていないことを示します。Intl.SegmenterはブラウザーとNodeに組み込まれているので（Nodeで測りました）、ダウンロードはありません。
 
-| パッケージ | 順位 | 語の区切り | 読み | 文全体 | 辞書の形 | 長い文章（字/秒） | 最初の結果（ミリ秒） | ダウンロード |
+| パッケージ | 順位 | 単語の区切り | 読み | 文全体 | 辞書形 | 長い文章（文字/秒） | 初回の分割（ミリ秒） | ダウンロード |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,033,428 ▾ | 29 ▾ | 1.51 MB ▾ |
 | lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,609,678 | 4 | 11.39 MB |
@@ -108,9 +108,9 @@ Only the packages that give readings are ranked. For each measure in the summary
 
 <!-- bench:ranking:ja -->
 
-順位を付けるのは、読みを出すパッケージだけです。まとめの表の各列で、いちばん良い値を1とし、差が大きいほど小さくします。正確さは「最良の誤りの割合÷自分の誤りの割合」、速さは「自分の速さ÷最速」、最初の結果とダウンロードは「最良÷自分」です。得点はその加重幾何平均で、重みは語の区切り3、読み3、文全体2、辞書の形2、ダウンロード2、長い文章1、最初の結果1です。重みは判断で決めたものなので、どれだけ左右されるかを二つの列で示します。重みを無作為に選んだ1万回で一位になった割合と、正確さを「値÷最良の値」で点にした場合の順位（ダウンロードと速さの影響がずっと大きくなります）です。
+順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割とダウンロードは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、長い文章1、初回の分割1です。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。
 
-| 順位 | パッケージ | 得点 | 無作為の重みで一位（％） | 単純な比の順位 |
+| 順位 | パッケージ | スコア | ランダムな重みで1位（％） | 別の採点での順位 |
 | ---: | --- | ---: | ---: | ---: |
 | **1** | kirimoji (m) | 0.83 | 74.0 | 1 |
 | 2 | lindera (IPADIC) | 0.52 | 21.4 | 2 |
@@ -146,25 +146,25 @@ Every measure where another package does better than the 1.5 MB model, picked au
 
 <!-- bench:ahead:ja -->
 
-このページの測定のうち、ほかのパッケージが1.5 MBのモデルより良い項目を、一項目一行で並べています。いちばん良いパッケージと、上にあるパッケージの数です。数字から自動で選んでいます。GSDはウェブ、PUDはニュースとWikipedia、KNBCはブログの文で、人が手で印を付けています。
+1.5 MBのモデルよりほかのパッケージが良い項目を、数字から自動で選んで、すべて並べています。項目ごとに、いちばん良いほかのパッケージと、上回るパッケージの数を示します。項目の定義は、下の各表の説明にあります。このくらいの大きさのテスト用データでは、コンマ数ポイントの差から、どちらが良いとは言えません。GSDはウェブの文章、PUDはニュースとWikipedia、KNBCはブログです。
 
-| 項目 | いちばん良いパッケージ | その値 | kirimoji（m） | 上の数 |
+| 項目 | いちばん良いほかのパッケージ | その値 | kirimoji (m) | 上回る数 |
 | --- | --- | ---: | ---: | ---: |
-| 語の区切り（数字まとめ）GSD（％） | sudachi (mode C) | 99.0 | 98.4 | 2 |
+| 単語の区切り（数字まとめ）GSD（％） | sudachi (mode C) | 99.0 | 98.4 | 2 |
 | 読み GSD（％） | sudachi (mode C) | 96.4 | 96.3 | 1 |
-| 辞書の形 GSD（％） | sudachi (mode C) | 99.1 | 97.5 | 2 |
+| 辞書形 GSD（％） | sudachi (mode C) | 99.1 | 97.5 | 2 |
 | 固有名詞 GSD（％） | sudachi (mode C) | 94.2 | 93.9 | 1 |
-| UniDicにない語 GSD（％） | lindera (IPADIC) | 77.2 | 75.0 | 2 |
-| 辞書の形 PUD（％） | sudachi (mode C) | 99.5 | 98.6 | 2 |
-| UniDicにない語 PUD（％） | lindera (IPADIC) | 89.5 | 85.8 | 1 |
-| 語の区切り KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 1 |
-| 語の区切り（数字まとめ）KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 4 |
-| 辞書の形 KNBC（％） | sudachi (mode C) | 46.8 | 46.1 | 2 |
-| UniDicにない語 KNBC（％） | budoux | 23.7 | 3.2 | 5 |
-| 速さ・長い文章（字/秒） | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
-| 速さ・短い文（字/秒） | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
-| 最初の結果（ミリ秒、小さいほうが良い） | tiny-segmenter | 1 | 29 | 4 |
-| ダウンロード（バイト、小さいほうが良い） | tiny-segmenter | 8,897 | 1,506,123 | 2 |
+| UniDicにない単語 GSD（％） | lindera (IPADIC) | 77.2 | 75.0 | 2 |
+| 辞書形 PUD（％） | sudachi (mode C) | 99.5 | 98.6 | 2 |
+| UniDicにない単語 PUD（％） | lindera (IPADIC) | 89.5 | 85.8 | 1 |
+| 単語の区切り KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 1 |
+| 単語の区切り（数字まとめ）KNBC（％） | sudachi (mode C) | 78.9 | 78.5 | 4 |
+| 辞書形 KNBC（％） | sudachi (mode C) | 46.8 | 46.1 | 2 |
+| UniDicにない単語 KNBC（％） | budoux | 23.7 | 3.2 | 5 |
+| 速さ：長い文章（文字/秒） | Intl.Segmenter | 7,917,016 | 1,033,428 | 3 |
+| 速さ：短い文（文字/秒） | Intl.Segmenter | 6,189,389 | 1,002,211 | 3 |
+| 初回の分割（ミリ秒、小さいほど良い） | tiny-segmenter | 1 | 29 | 4 |
+| ダウンロード（バイト、小さいほど良い） | tiny-segmenter | 8,897 | 1,506,123 | 2 |
 
 <!-- /bench:ahead:ja -->
 
@@ -172,7 +172,7 @@ Every measure where another package does better than the 1.5 MB model, picked au
 
 Whole sentences read in hiragana, correct only when every kana is:
 
-文全体をひらがなで読み、すべて正しいときだけ正解にした場合の、`kuromoji` を使う `kuroshiro` との比較です。
+文全体をひらがなで読み、すべてのかなが正しいときだけ正解とします。
 
 <!-- bench:sentences -->
 
@@ -190,9 +190,9 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 <!-- bench:sentences:ja -->
 
-文全体のひらがなの読みがすべて正しいときだけ正解とします。Tatoebaの会員が確認した読みがある文で、開発中に見なかった6,757文と、開発に使った6,779文です（％）。
+文全体のひらがなの読みが一致したときだけ、正解とします。句読点、記号、空白は比べません。正しい読みは、Tatoebaの会員が確認したもので、8文に1文を使いました。テスト用データ（6,757文）は、読みのきまりを選ぶのには使っていません。ただし、モデルに入れる単語を選ぶときに数えた文章には、この文も含まれます。開発用データ（6,779文）は、パッケージを作るときに使いました。kuromojiはkuroshiroを通して使いました。linderaとsudachiは単語の読みをつなげ、読みのない単語は書かれたままにしました。Kirimojiには算用数字の数を読むきまりがありますが、ここで使ったほかのパッケージにはありません。数字なしの列もあわせて比べてください。単位は％です。
 
-| パッケージ | 順位 | 未使用（数字なし） | 未使用（全部） | 開発用（数字なし） | 開発用（全部） |
+| パッケージ | 順位 | テスト用（数字なし） | テスト用（すべて） | 開発用（数字なし） | 開発用（すべて） |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
 | lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
@@ -225,11 +225,11 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 The name honours `kuromoji`, which most JavaScript programs use for this; the two have no connection, and none of its
 code or data is used.
 
-切り文字（きりもじ）は、看板などに使う、切り抜いた文字のことです。ここでは文章を語に切り分けます。この名前は、JavaScriptで広く使われている `kuromoji` に敬意を表したものです。両者に関係はなく、`kuromoji` のコードもデータも使っていません。
+切り文字（きりもじ）は、看板などに使う、切り抜いた文字のことです。このパッケージは、文章を単語に切り分けます。名前には、多くのJavaScriptプログラムで使われている `kuromoji` への敬意も込めています。`kuromoji` とは関係がなく、そのコードもデータも使っていません。
 
 ## Licence and credits / ライセンスとクレジット
 
 The code is MIT. A model holds words and costs from UniDic-mecab 2.1.2 (BSD), and its notice travels with it:
 [NOTICE.md](NOTICE.md).
 
-コードはMITです。モデルの語とコストはUniDic-mecab 2.1.2（BSD）のもので、その表示を一緒に配布します。[NOTICE.md](NOTICE.md) を見てください。
+コードのライセンスはMITです。モデルの単語とコストはUniDic-mecab 2.1.2（BSD）のもので、その著作権表示を一緒に配布します。[NOTICE.md](NOTICE.md) を見てください。
