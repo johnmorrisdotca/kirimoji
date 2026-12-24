@@ -67,15 +67,48 @@ if (existsSync(cache)) {
   writeFileSync(cache, matrix);
 }
 
-// How much each context id is used: cheap words are common words.
+// The weight of Wikipedia beside Tatoeba in the counts.
+const wiki = Number(process.env.WIKI ?? 0.6);
+// How often the word was seen in free text, if it has been counted (scripts/count-words.mjs). A form that was
+// not seen still counts for a little when other forms of the same word were.
+// Counts per million words of each text, so that the longer text does not drown the other.
+const formCount = new Map();
+const baseCount = new Map();
+for (const [name, part] of [
+  ["tatoeba", 1 - wiki],
+  ["wiki", wiki],
+]) {
+  const file = `data/counts-${name}.json`;
+  if (!part || !existsSync(file)) continue;
+  const counts = JSON.parse(readFileSync(file, "utf8"));
+  // Back to the scale of Tatoeba's counts, which the rank's lambda was set for.
+  const scale = (part * 3e6) / counts.total;
+  for (const [key, n] of counts.forms) formCount.set(key, (formCount.get(key) ?? 0) + n * scale);
+  for (const [key, n] of counts.bases) baseCount.set(key, (baseCount.get(key) ?? 0) + n * scale);
+}
+const share = Number(process.env.SHARE ?? 0.02);
+// How much each context id is used. From the counts: a word's count goes to the ids of its spelling and part of
+// speech, the cheaper entry taking more of it. Without counts: cheap words are common words.
 const weight = new Float64Array(ids).fill(1e-4);
-for (const entry of entries) weight[entry.id] += Math.exp(-entry.cost / 1500);
+if (formCount.size) {
+  const share = new Map();
+  const key = (entry) => `${entry.surface.normalize("NFKC")}\t${entry.pos}`;
+  for (const entry of entries) share.set(key(entry), (share.get(key(entry)) ?? 0) + Math.exp(-entry.cost / 700));
+  for (const entry of entries) {
+    const seen = formCount.get(key(entry));
+    if (seen) weight[entry.id] += (seen * Math.exp(-entry.cost / 700)) / share.get(key(entry));
+  }
+  // A little for every word not seen, so that the ids of rare words are not all alike.
+  for (const entry of entries) weight[entry.id] += 0.01 * Math.exp(-entry.cost / 1500);
+} else {
+  for (const entry of entries) weight[entry.id] += Math.exp(-entry.cost / 1500);
+}
 weight[0] = Math.max(...weight);
 const order = [...weight.keys()].sort((a, b) => weight[b] - weight[a] || a - b);
 
 // Weighted k-means of the rows (as the word before) or the columns (as the word after) of the matrix.
 function cluster(count, asPrevious) {
-  const saved = `${source}/classes-${count}-${asPrevious ? "previous" : "next"}.json`;
+  const saved = `${source}/classes-${count}-${asPrevious ? "previous" : "next"}-pin${pinned}-wiki${wiki}.json`;
   if (existsSync(saved)) {
     const { of, k } = JSON.parse(readFileSync(saved, "utf8"));
     return { of: Int32Array.from(of), k };
@@ -93,14 +126,20 @@ function cluster(count, asPrevious) {
   };
   const vectors = Array.from({ length: ids }, (_, id) => vector(id));
   const k = Math.min(count, ids);
-  // Id 0, the start and end of a text, always has a class of its own.
-  let centres = order
-    .filter((id) => id !== 0)
-    .slice(0, k - 1)
-    .map((id) => vectors[id].slice());
+  // Id 0, the start and end of a text, has class 0 to itself. The most used ids also have a class each, so that
+  // the costs between the commonest words are exactly the dictionary's; the others are grouped.
+  const single = Math.min(Math.round(k * pinned), k - 2);
   const of = new Int32Array(ids);
+  order
+    .filter((id) => id !== 0)
+    .slice(0, single)
+    .forEach((id, i) => {
+      of[id] = i + 1;
+    });
+  const rest = order.filter((id) => id !== 0).slice(single);
+  let centres = rest.slice(0, k - 1 - single).map((id) => vectors[id].slice());
   for (let round = 0; round < 6; round++) {
-    for (let id = 1; id < ids; id++) {
+    for (const id of rest) {
       const v = vectors[id];
       let best = 0;
       let bestDistance = Infinity;
@@ -113,12 +152,12 @@ function cluster(count, asPrevious) {
           best = c;
         }
       }
-      of[id] = best + 1;
+      of[id] = single + best + 1;
     }
     const sums = centres.map(() => new Float64Array(probes.length));
     const mass = new Float64Array(centres.length);
-    for (let id = 1; id < ids; id++) {
-      const c = of[id] - 1;
+    for (const id of rest) {
+      const c = of[id] - single - 1;
       mass[c] += weight[id];
       for (let i = 0; i < probes.length; i++) sums[c][i] += weight[id] * vectors[id][i];
     }
@@ -142,19 +181,54 @@ function classMatrix(previous, next) {
   return Int16Array.from(sum, (s, i) => Math.round(s / (mass[i] || 1)));
 }
 
+// What one class for many ids loses. The cost of a pair is taken to be that of its two classes plus what is
+// particular to the word before and to the word after: cost(p, n) ~ C[class p][class n] + before[p] + after[n].
+// The three are fitted in turn by weighted least squares, and the two last go into each word's own cost, so they
+// add nothing to the model's size.
+function correct(previous, next, rounds) {
+  const costs = classMatrix(previous, next);
+  const before = new Float64Array(ids);
+  const after = new Float64Array(ids);
+  // Pairs with a common word on the other side matter most.
+  const common = order.slice(0, 800);
+  const total = common.reduce((a, id) => a + weight[id], 0);
+  for (let round = 0; round < rounds; round++) {
+    for (let p = 1; p < ids; p++) {
+      const row = previous.of[p] * next.k;
+      let sum = 0;
+      for (const n of common) sum += weight[n] * (matrix[p * ids + n] - costs[row + next.of[n]] - after[n]);
+      before[p] = sum / total;
+    }
+    for (let n = 1; n < ids; n++) {
+      let sum = 0;
+      for (const p of common) {
+        sum += weight[p] * (matrix[p * ids + n] - costs[previous.of[p] * next.k + next.of[n]] - before[p]);
+      }
+      after[n] = sum / total;
+    }
+    const sum = new Float64Array(costs.length);
+    const mass = new Float64Array(costs.length);
+    for (let p = 0; p < ids; p++) {
+      const row = previous.of[p] * next.k;
+      for (let n = 0; n < ids; n++) {
+        const w = weight[p] * weight[n];
+        sum[row + next.of[n]] += w * (matrix[p * ids + n] - before[p] - after[n]);
+        mass[row + next.of[n]] += w;
+      }
+    }
+    for (let i = 0; i < costs.length; i++) costs[i] = Math.round(sum[i] / (mass[i] || 1));
+  }
+  return { costs, before, after };
+}
+
 // The words kept are those likeliest to be seen: their own cost, and what it usually costs to come to them.
 const reach = new Float64Array(ids);
 const probes = order.slice(0, 40);
 const probeTotal = probes.reduce((a, p) => a + weight[p], 0);
 for (let n = 0; n < ids; n++) reach[n] = probes.reduce((a, p) => a + weight[p] * matrix[p * ids + n], 0) / probeTotal;
-// How often the word was seen in free text, if it has been counted (scripts/count-words.mjs). A form that was
-// not seen still counts for a little when other forms of the same word were.
-const counts = existsSync("data/counts.json")
-  ? JSON.parse(readFileSync("data/counts.json", "utf8"))
-  : { forms: [], bases: [] };
-const formCount = new Map(counts.forms);
-const baseCount = new Map(counts.bases);
-const share = Number(process.env.SHARE ?? 0.02);
+const rounds = Number(process.env.ROUNDS ?? 3);
+// The share of the classes that hold one id each.
+const pinned = Number(process.env.PIN ?? 0.25);
 const frequency = (entry) => {
   const form = formCount.get(`${entry.surface.normalize("NFKC")}\t${entry.pos}`) ?? 0;
   const base = baseCount.get(`${entry.base.normalize("NFKC")}\t${entry.pos}`) ?? 0;
@@ -177,29 +251,35 @@ for (const target of targets) {
   if (!made.has(target.classes)) {
     const previous = cluster(target.classes, true);
     const next = cluster(target.classes, false);
-    made.set(target.classes, { previous, next, costs: classMatrix(previous, next) });
+    made.set(target.classes, { previous, next, ...correct(previous, next, rounds) });
   }
-  const { previous, next, costs } = made.get(target.classes);
-  const seen = new Set();
+  const { previous, next, costs, before, after } = made.get(target.classes);
+  // An entry's one id is its side of both pairs: after the word before it, and before the word after it.
+  const own = (id, cost) => Math.max(-32000, Math.min(32000, Math.round(cost + before[id] + after[id])));
+  const seen = new Map();
   const words = [];
   for (const { entry } of rank(target.lambda)) {
-    if (words.length >= target.words) break;
     const word = {
       surface: entry.surface,
       next: next.of[entry.id],
       previous: previous.of[entry.id],
-      cost: entry.cost,
+      cost: own(entry.id, entry.cost),
       pos: entry.pos,
       reading: entry.reading,
       base: entry.base,
     };
-    // Two rows that the classes can no longer tell apart: the cheaper one, which comes first, stands for both.
+    // Two rows that the classes can no longer tell apart: the cheaper one stands for both.
     const key = `${word.surface}\t${word.next}\t${word.previous}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const same = seen.get(key);
+    if (same) {
+      if (word.cost < same.cost) Object.assign(same, word);
+      continue;
+    }
+    if (words.length >= target.words) continue;
+    seen.set(key, word);
     words.push(word);
   }
-  const unk = unknown.map((u) => ({ ...u, next: next.of[u.id], previous: previous.of[u.id] }));
+  const unk = unknown.map((u) => ({ ...u, cost: own(u.id, u.cost), next: next.of[u.id], previous: previous.of[u.id] }));
   const bytes = pack({ words, unknown: unk, costs, previousCount: previous.k, nextCount: next.k });
   writeFileSync(`models/${target.name}.bin`, bytes);
   const gz = gzipSync(bytes, { level: 9 });

@@ -13,3 +13,6 @@ curl -sfL -o data/knbc.tar.bz2 https://nlp.ist.i.kyoto-u.ac.jp/kuntt/KNBC_v1.0_0
 tar xjf data/knbc.tar.bz2 -C data/knbc --strip-components=1
 curl -sfL -o data/tatoeba.tsv.bz2 https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences.tsv.bz2
 bunzip2 -kf data/tatoeba.tsv.bz2
+# The first 40 MB of the first part of the Japanese Wikipedia dump; a cut bzip2 file still gives its whole blocks.
+curl -sfL -r 0-41943039 -o data/jawiki-piece.bz2 https://dumps.wikimedia.org/jawiki/latest/jawiki-latest-pages-articles1.xml-p1p114794.bz2
+{ bunzip2 -c data/jawiki-piece.bz2 2>/dev/null || true; } | node scripts/wiki-text.mjs > data/wiki.txt
