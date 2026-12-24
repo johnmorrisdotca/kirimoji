@@ -30,15 +30,21 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@johnmorrisdotca/kazoku-ui": "^1.18.1",
     "@johnmorrisdotca/nanori": "0.4.0",
+    "@playwright/test": "1.64.0",
+    "esbuild": "^0.28.2",
     "kuromoji": "0.1.2",
     "kuroshiro": "1.2.0",
     "kuroshiro-analyzer-kuromoji": "1.1.0",
+    "marked": "^18.4.2",
+    "pagefind": "^1.6.0",
     "typescript": "~5.9.0",
     "vitest": "5.1.2"
   },
   "files": [
     "dist",
     "NOTICE.md"
-  ]
+  ],
+  "packageManager": "pnpm@10.34.10"
 }

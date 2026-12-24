@@ -1,0 +1,7 @@
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude: ['@johnmorrisdotca/*']
+strictDepBuilds: true
+onlyBuiltDependencies:
+  - esbuild
+allowBuilds:
+  esbuild: true
