@@ -1,3 +1,5 @@
+import { katakana } from "./kana.js";
+
 /**
  * The dictionary and the connection costs, ready for `split`. Made once, by `openModel` or `loadModel`.
  *
@@ -164,7 +166,7 @@ export function loadModel(bytes: Uint8Array): Model {
     reading: (word, surface) => {
       if (readingKind[word] === 0) return "";
       if (readingKind[word] === 2) return readings[readingAt[word] as number] as string;
-      return surface.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+      return katakana(surface);
     },
     base: (word, surface) =>
       baseKind[word] === 0

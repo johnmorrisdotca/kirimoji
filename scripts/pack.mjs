@@ -1,5 +1,7 @@
 // The model file: a JSON header, then the matrix and the word list as columns, which compress well.
 // src/model.ts reads it.
+import { toKatakana } from "./reading.mjs";
+
 export function pack({ words, unknown, costs, previousCount, nextCount }) {
   const sorted = [...words].sort((a, b) => (a.surface < b.surface ? -1 : a.surface > b.surface ? 1 : a.cost - b.cost));
   const pos = [...new Set([...sorted, ...unknown].map((w) => w.pos))];
@@ -18,7 +20,6 @@ export function pack({ words, unknown, costs, previousCount, nextCount }) {
   let readings = "";
   let bases = "";
   let last = "";
-  const kata = (t) => t.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
   for (const word of sorted) {
     let same = 0;
     while (same < 255 && same < last.length && same < word.surface.length && last[same] === word.surface[same]) same++;
@@ -32,7 +33,7 @@ export function pack({ words, unknown, costs, previousCount, nextCount }) {
     cost.push(Math.round(word.cost / 64));
     kind.push(posOf.get(word.pos));
     // 0: none. 1: the surface in katakana. 2: written out.
-    const code = word.reading === "" ? 0 : word.reading === kata(word.surface) ? 1 : 2;
+    const code = word.reading === "" ? 0 : word.reading === toKatakana(word.surface) ? 1 : 2;
     readingKind.push(code);
     if (code === 2) readings += `${word.reading}\n`;
     // 0: the surface. 1: cut some characters off the end of the surface and add others.
