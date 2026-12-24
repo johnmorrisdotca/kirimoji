@@ -101,15 +101,15 @@ GSD and PUD follow UniDic (ours, `lindera` UniDic, `sudachi`), KNBC follows JUMA
 | --- | --- | --- | --- | --- |
 | `sudachi` | 69.6 MB | 97.3 | 96.5 | not run |
 | `lindera` UniDic | 47.2 MB | 96.9 | 96.2 | 78.2 |
-| viterbite all | 3.79 MB | 96.2 | 95.3 | 77.9 |
-| viterbite l | 3.14 MB | 96.1 | 95.2 | 77.8 |
-| viterbite m | 1.05 MB | 92.8 | 93.7 | 76.5 |
+| kiriwake all | 3.79 MB | 96.2 | 95.3 | 77.9 |
+| kiriwake l | 3.14 MB | 96.1 | 95.2 | 77.8 |
+| kiriwake m | 1.05 MB | 92.8 | 93.7 | 76.5 |
 | `lindera` IPADIC | 11.4 MB | 92.4 | 94.0 | 78.1 |
 | `kuromoji`, `@sglkc/kuromoji` | 17.9 MB | 92.2 | 93.2 | 78.0 |
 | `tiny-segmenter` | 9 kB | 87.2 | 89.2 | 71.4 |
-| viterbite s | 213 kB | 84.7 | 87.8 | 73.5 |
+| kiriwake s | 213 kB | 84.7 | 87.8 | 73.5 |
 | `Intl.Segmenter` | 0 | 80.4 | 83.3 | 72.6 |
-| viterbite xs | 66 kB | 60.3 | 65.7 | 54.2 |
+| kiriwake xs | 66 kB | 60.3 | 65.7 | 54.2 |
 | `budoux` (phrases, not words) | 11 kB | 4.9 | 4.4 | 11.2 |
 
 **Readings** of words written with kanji (same borders and same reading), and **dictionary forms** of verbs,
@@ -119,15 +119,15 @@ adjectives and auxiliaries, in percent. Spellings of long vowels count as the sa
 | --- | --- | --- | --- | --- | --- | --- |
 | `sudachi` | 96.4 | 96.9 | — | 99.1 | 99.5 | — |
 | `lindera` UniDic | 96.2 | 96.9 | 74.9 | 99.1 | 99.5 | 46.8 |
-| viterbite all | 95.7 | 96.1 | 74.5 | 89.3 | 89.2 | 45.0 |
-| viterbite l | 95.6 | 96.1 | 74.5 | 89.1 | 89.1 | 44.8 |
-| viterbite m | 91.4 | 94.4 | 73.0 | 80.9 | 80.8 | 42.7 |
+| kiriwake all | 95.7 | 96.1 | 74.5 | 89.3 | 89.2 | 45.0 |
+| kiriwake l | 95.6 | 96.1 | 74.5 | 89.1 | 89.1 | 44.8 |
+| kiriwake m | 91.4 | 94.4 | 73.0 | 80.9 | 80.8 | 42.7 |
 | `lindera` IPADIC | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 | 43.0 |
 | `kuromoji` | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 | 43.0 |
-| viterbite s | 80.8 | 86.6 | 67.9 | 65.6 | 63.1 | 38.3 |
-| viterbite xs | 25.6 | 28.3 | 25.7 | 49.3 | 53.9 | 16.6 |
+| kiriwake s | 80.8 | 86.6 | 67.9 | 65.6 | 63.1 | 38.3 |
+| kiriwake xs | 25.6 | 28.3 | 25.7 | 49.3 | 53.9 | 16.6 |
 
-Where a word is cut the same way, readings are equally good: on GSD `kuromoji` 97.3 and viterbite m 96.9. Its lower
+Where a word is cut the same way, readings are equally good: on GSD `kuromoji` 97.3 and kiriwake m 96.9. Its lower
 figure above comes from cutting words differently from the corpus. The other packages give no readings.
 
 **Hard cases**, share of the corpus's words found (GSD test and PUD; 1,676 names, 2,662 katakana words, 865 words
@@ -137,8 +137,8 @@ after a number, 708 words UniDic 2.1.2 does not have):
 | --- | --- | --- | --- | --- |
 | `sudachi` | 94.2 / 92.5 | 98.1 / 94.7 | 96.7 / 98.1 | 25.0 / 35.3 |
 | `lindera` UniDic | 91.7 / 89.6 | 98.0 / 94.2 | 97.9 / 99.5 | 19.1 / 30.6 |
-| viterbite l | 91.1 / 89.6 | 97.8 / 94.1 | 97.1 / 96.1 | 15.4 / 27.6 |
-| viterbite m | 75.4 / 88.9 | 98.0 / 94.4 | 97.1 / 96.5 | 16.9 / 29.0 |
+| kiriwake l | 91.1 / 89.6 | 97.8 / 94.1 | 97.1 / 96.1 | 15.4 / 27.6 |
+| kiriwake m | 75.4 / 88.9 | 98.0 / 94.4 | 97.1 / 96.5 | 16.9 / 29.0 |
 | `lindera` IPADIC | 85.9 / 92.3 | 85.6 / 90.1 | 95.0 / 94.7 | 77.2 / 89.5 |
 | `kuromoji` | 83.1 / 80.8 | 82.4 / 80.1 | 95.0 / 94.7 | 75.7 / 78.8 |
 | `tiny-segmenter` | 86.9 / 94.6 | 80.2 / 85.6 | 84.7 / 86.7 | 41.2 / 49.8 |
@@ -152,13 +152,13 @@ process; first result is import, dictionary load and one sentence in a new proce
 | Package | Long text, characters/s | Short messages | First result |
 | --- | --- | --- | --- |
 | `Intl.Segmenter` | 4,654,000 | 3,394,000 | 10 ms |
-| viterbite xs | 1,303,000 | 1,710,000 | 6 ms |
+| kiriwake xs | 1,303,000 | 1,710,000 | 6 ms |
 | `budoux` | 1,030,000 | 1,150,000 | 73 ms |
-| viterbite s | 1,011,000 | 1,244,000 | 12 ms |
+| kiriwake s | 1,011,000 | 1,244,000 | 12 ms |
 | `lindera` IPADIC (native) | 936,000 | 705,000 | 6 ms |
-| viterbite m | 934,000 | 1,058,000 | 31 ms |
-| viterbite l | 880,000 | 895,000 | 90 ms |
-| viterbite all | 839,000 | 887,000 | 140 ms |
+| kiriwake m | 934,000 | 1,058,000 | 31 ms |
+| kiriwake l | 880,000 | 895,000 | 90 ms |
+| kiriwake all | 839,000 | 887,000 | 140 ms |
 | `lindera` UniDic (native) | 550,000 | 437,000 | 6 ms |
 | `@sglkc/kuromoji` | 425,000 | 428,000 | 133 ms |
 | `kuromoji` | 411,000 | 439,000 | 127 ms |

@@ -9,6 +9,6 @@ for setting in "$@"; do
   shift 2
   echo "== lambda $lambda share $share $*"
   LAMBDA=$lambda SHARE=$share node --max-old-space-size=8000 scripts/build-model.mjs "$@"
-  names=$(printf 'viterbite %s,' "${@%%:*}")
+  names=$(printf 'kiriwake %s,' "${@%%:*}")
   (cd compare && SYSTEMS="${names%,}" node eval.mjs gsd-dev)
 done

@@ -1,11 +1,11 @@
-# viterbite
+# kiriwake
 
 | | |
 |---|---|
-| Package | `@johnmorrisdotca/viterbite` (private, not published) |
+| Package | `@johnmorrisdotca/kiriwake` (private, not published) |
 | Repo | none yet |
 | Board | `modules` |
-| Title prefix and `--area` | `viterbite` |
+| Title prefix and `--area` | `kiriwake` |
 | Ports | 9425 to 9449 |
 | Checks | `npm run build`, `npm test`, `npm run lint` |
 

@@ -1,4 +1,4 @@
-# viterbite
+# Kiriwake 切り分け
 
 Japanese has no spaces, so search, furigana, line breaks and learning tools need to know where each word starts and
 how it is read. This splits Japanese text into words with their readings and dictionary forms. A trial: not
@@ -35,7 +35,8 @@ dictionary does not have. It has not been tried in a browser.
 
 ## The name
 
-A working name. It honours Andrew Viterbi, whose method of finding the best path (1967) it uses; he has nothing to
-do with this package.
+*Kiriwake* (切り分け) is Japanese for cutting something into portions, the way a cake is cut to be shared. Here a
+sentence is cut into its words. Developers in Japan also use the word for narrowing down the cause of a fault; this
+package has nothing to do with that.
 
 Code: MIT. Model files carry UniDic's notice (`NOTICE.md`).

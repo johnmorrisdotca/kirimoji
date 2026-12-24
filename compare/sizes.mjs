@@ -21,7 +21,7 @@ const sizes = {
   "lindera (UniDic)": size("../data/lindera-unidic.zip") + zipped("node_modules/lindera-wasm/lindera_wasm_bg.wasm"),
   "sudachi (mode C)": zipped("node_modules/sudachi/sudachi.js"),
   ...Object.fromEntries(
-    ["xs", "s", "m", "l", "all"].map((n) => [`viterbite ${n}`, size(`../models/${n}.bin.gz`) + code]),
+    ["xs", "s", "m", "l", "all"].map((n) => [`kiriwake ${n}`, size(`../models/${n}.bin.gz`) + code]),
   ),
 };
 sizes["@sglkc/kuromoji"] = sizes.kuromoji;
