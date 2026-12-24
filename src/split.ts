@@ -107,11 +107,15 @@ export function split(model: Model, input: string): Word[] {
   ): void => {
     let best = Number.POSITIVE_INFINITY;
     let bestNode = -1;
-    const honorific = honorifics.has(text.slice(start, end));
+    // Asked only where a name stands before this word, so that no other word costs a cut of the text.
+    let honorific: boolean | undefined;
     for (let node = ends[boundary] as number; node >= 0; node = sameEnd[node] as number) {
       let reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
       // A name is likelier before さん than a word spelled the same way.
-      if (honorific && (row[node] as number) >= 0 && model.kind[row[node] as number] === proper) reached -= namedBefore;
+      if ((row[node] as number) >= 0 && model.kind[row[node] as number] === proper) {
+        honorific ??= honorifics.has(text.slice(start, end));
+        if (honorific) reached -= namedBefore;
+      }
       // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
       if (reached < best || (reached === best && node < bestNode)) {
         best = reached;
