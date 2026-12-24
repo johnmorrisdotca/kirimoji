@@ -58,6 +58,7 @@ function kindOf(code: number): Kind {
 const namedBefore = 4000;
 const shortPiece = 5000;
 const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督"]);
+const honorificStarts = [...honorifics].map((word) => word[0]).join("");
 
 /**
  * Splits Japanese text into words, with the reading and the dictionary form of each.
@@ -77,16 +78,26 @@ export function split(model: Model, input: string): Word[] {
   const { costs, nextCount, trie } = model;
 
   // One array for each field of the lattice: a node is a word over [from, to) with the cheapest way to reach it.
-  const from: number[] = [0];
-  const to: number[] = [0];
-  const row: number[] = [-1];
-  const guess: (UnknownWord | undefined)[] = [undefined];
-  const previousClass: number[] = [0];
-  const total: number[] = [0];
-  const back: number[] = [-1];
+  let room = 16 * length + 64;
+  let from = new Int32Array(room);
+  let to = new Int32Array(room);
+  let row = new Int32Array(room);
+  let previousClass = new Int32Array(room);
+  let total = new Float64Array(room);
+  let back = new Int32Array(room);
+  const guess: (UnknownWord | undefined)[] = [];
+  row[0] = -1;
+  back[0] = -1;
+  let size = 1;
+  const grown = <T extends Int32Array | Float64Array>(old: T): T => {
+    const out = new (old.constructor as new (n: number) => T)(room);
+    out.set(old);
+    return out;
+  };
   // The nodes that end at each offset, as linked lists.
   const ends = new Int32Array(length + 1).fill(-1);
-  const sameEnd: number[] = [-1];
+  let sameEnd = new Int32Array(room);
+  sameEnd[0] = -1;
   ends[0] = 0;
   let boundary = 0;
   // A model without rules for a kind of character still gives a word for it.
@@ -95,6 +106,12 @@ export function split(model: Model, input: string): Word[] {
   const proper = model.pos.indexOf("名詞-固有名詞");
   const inKatakana = (at: number): boolean =>
     at > 0 && at < length && kindOf(text.charCodeAt(at - 1)).name === "KATAKANA" && kindOf(text.charCodeAt(at)).name === "KATAKANA";
+
+  // The cheapest way here depends only on the word's class as the word after, so the last answer often serves.
+  let knownNext = -1;
+  let knownBoundary = -1;
+  let knownBest = 0;
+  let knownNode = -1;
 
   const add = (
     start: number,
@@ -107,32 +124,50 @@ export function split(model: Model, input: string): Word[] {
   ): void => {
     let best = Number.POSITIVE_INFINITY;
     let bestNode = -1;
-    // Asked only where a name stands before this word, so that no other word costs a cut of the text.
-    let honorific: boolean | undefined;
-    for (let node = ends[boundary] as number; node >= 0; node = sameEnd[node] as number) {
-      let reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
-      // A name is likelier before さん than a word spelled the same way.
-      if ((row[node] as number) >= 0 && model.kind[row[node] as number] === proper) {
-        honorific ??= honorifics.has(text.slice(start, end));
-        if (honorific) reached -= namedBefore;
+    // The first character is asked before the word is cut out of the text, which few words then need.
+    const honorific = honorificStarts.includes(text[start] as string) && honorifics.has(text.slice(start, end));
+    if (!honorific && next === knownNext && boundary === knownBoundary) {
+      best = knownBest;
+      bestNode = knownNode;
+    } else {
+      for (let node = ends[boundary] as number; node >= 0; node = sameEnd[node] as number) {
+        let reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
+        // A name is likelier before さん than a word spelled the same way.
+        if (honorific && (row[node] as number) >= 0 && model.kind[row[node] as number] === proper) reached -= namedBefore;
+        // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
+        if (reached < best || (reached === best && node < bestNode)) {
+          best = reached;
+          bestNode = node;
+        }
       }
-      // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
-      if (reached < best || (reached === best && node < bestNode)) {
-        best = reached;
-        bestNode = node;
+      if (!honorific) {
+        knownNext = next;
+        knownBoundary = boundary;
+        knownBest = best;
+        knownNode = bestNode;
       }
     }
-    const node = from.length;
-    from.push(start);
-    to.push(end);
-    row.push(word);
-    guess.push(unknown);
-    previousClass.push(previous);
+    if (size === room) {
+      room *= 2;
+      from = grown(from);
+      to = grown(to);
+      row = grown(row);
+      previousClass = grown(previousClass);
+      total = grown(total);
+      back = grown(back);
+      sameEnd = grown(sameEnd);
+    }
+    const node = size++;
+    from[node] = start;
+    to[node] = end;
+    row[node] = word;
+    if (unknown) guess[node] = unknown;
+    previousClass[node] = previous;
     // A piece of one or two characters cut out of a longer run of katakana is likelier part of a word we lack.
     const piece = end - start <= 2 && (inKatakana(start) || inKatakana(end));
-    total.push(best + cost + (piece ? shortPiece : 0));
-    back.push(bestNode);
-    sameEnd.push(ends[end] as number);
+    total[node] = best + cost + (piece ? shortPiece : 0);
+    back[node] = bestNode;
+    sameEnd[node] = ends[end] as number;
     ends[end] = node;
   };
 
