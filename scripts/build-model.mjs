@@ -19,6 +19,8 @@ const fields = (line) => {
   return line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((part) => part.replace(/,$/, "").replace(/^"|"$/g, ""));
 };
 
+// A verb or adjective in common use is wanted in all its forms: with one missing, the word cannot be read.
+const forms = /^(未然形-一般|連用形-一般|連用形-.音便|終止形-一般|意志推量形|仮定形-一般|命令形)$/;
 const entries = [];
 for (const line of readFileSync(`${source}/lex.csv`, "utf8").split("\n")) {
   if (!line) continue;
@@ -35,6 +37,7 @@ for (const line of readFileSync(`${source}/lex.csv`, "utf8").split("\n")) {
     pos: pos2 === "*" ? pos1 : `${pos1}-${pos2}`,
     reading: readingOf(surface, lForm, pron),
     base: base && base !== "*" ? base : surface,
+    form: /^(動詞|形容詞)/.test(pos1) && !f[8].startsWith("文語") && forms.test(f[9]),
   });
 }
 const unknown = readFileSync(`${source}/unk.def`, "utf8")
@@ -59,7 +62,16 @@ async function nameList(files) {
       const n = Number.parseInt(first, 36) + (file.startsWith("given") ? Number.parseInt(second, 36) : 0);
       const name = bySpelling.get(surface) ?? { surface, total: 0, best: 0, reading: "" };
       name.total += n;
-      if (n > name.best) Object.assign(name, { best: n, reading: toKatakana(reading.replaceAll(".", "")) });
+      if (n > name.best) {
+        // The dot parts the reading of one kanji from the next, and no long vowel crosses it: いの.うえ is inoue.
+        let joined = "";
+        for (const piece of toKatakana(reading).split(".")) {
+          const meet = `${joined.slice(-1)}${piece.slice(0, 1)}`;
+          if (joined && /[オコソトノホモヨロゴゾドボポョ][ウオ]|[ウクスツヌフムユルグズヅブプュ]ウ/.test(meet)) joined += "'";
+          joined += piece;
+        }
+        Object.assign(name, { best: n, reading: joined });
+      }
       bySpelling.set(surface, name);
     }
   }
@@ -77,6 +89,10 @@ for (const [role, files, wanted] of [
     idCount.set(entry.id, (idCount.get(entry.id) ?? 0) + 1);
     mine.set(entry.surface, Math.min(mine.get(entry.surface) ?? Infinity, entry.cost));
   }
+  // UniDic says where a name's vowels stay apart (井上 is inoue); nanori's dots say it for the names UniDic lacks.
+  const marked = new Map(
+    entries.filter((e) => e.role === role).map((e) => [`${e.surface} ${e.reading.replaceAll("'", "")}`, e.reading]),
+  );
   const usual = [...idCount].sort((a, b) => b[1] - a[1])[0][0];
   const added = new Map();
   for (const name of (await nameList(files)).slice(0, wanted)) {
@@ -88,7 +104,7 @@ for (const [role, files, wanted] of [
       id: usual,
       cost,
       pos: "名詞-固有名詞",
-      reading: name.reading,
+      reading: marked.get(`${name.surface} ${name.reading.replaceAll("'", "")}`) ?? name.reading,
       base: name.surface,
     });
   }
@@ -146,6 +162,11 @@ for (const [name, part] of [
   for (const [key, n] of counts.bases) baseCount.set(key, (baseCount.get(key) ?? 0) + n * scale);
 }
 const share = Number(process.env.SHARE ?? 0.02);
+const formBoost = Number(process.env.VBOOST ?? 1500);
+const commonVerb = (entry) =>
+  entry.form &&
+  /\p{sc=Han}/u.test(entry.surface) &&
+  (baseCount.get(`${entry.base.normalize("NFKC")}\t${entry.pos}`) ?? 0) >= 5;
 // How much each context id is used. From the counts: a word's count goes to the ids of its spelling and part of
 // speech, the cheaper entry taking more of it. Without counts: cheap words are common words.
 const weight = new Float64Array(ids).fill(1e-4);
@@ -305,7 +326,8 @@ const rank = (lambda, words) =>
       const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
       const seen = lambda * Math.log(frequency(entry) + 0.01);
       const kana = length >= 3 && entry.pos.startsWith("名詞-普通名詞") && /^\p{sc=Hiragana}+$/u.test(entry.surface) ? kanaBoost : 0;
-      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - (closed || (entry.kept && words >= keepFrom) ? 20000 : 0) };
+      const verb = commonVerb(entry) ? formBoost : 0;
+      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - verb - (closed || (entry.kept && words >= keepFrom) ? 20000 : 0) };
     })
     .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 

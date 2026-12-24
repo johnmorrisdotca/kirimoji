@@ -17,4 +17,4 @@ if [ -n "$missing" ]; then
   rm -f data/unidic/classes-*.json
 fi
 # m is the model to use: under 1.5 MB to download. m1 is about 1 MB, s about 200 kB.
-$build xs:8000:96:1500 s:30000:128:1500 m1:150000:512 m:216000:512
+$build xs:8000:96:1500 s:30000:128:1500 m1:150000:512 m:214000:512
