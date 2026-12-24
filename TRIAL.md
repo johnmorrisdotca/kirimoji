@@ -183,7 +183,8 @@ Untested: any browser, a phone, memory use, Bun and Deno. The 66 to 1,049 kB set
 
 1. Give each word its own correction for what its class loses. With every word, dictionary forms are 89 where the
    full matrix gives 99: on GSD dev the commonest cases are い of いる (iru, "to
-   be") taken for いく (iku, "to go").
+   be") taken for いく (iku, "to go"), and で (de) of
+   the copula だ (da, "is") taken for the particle で.
 2. Count words in more text than Tatoeba's conversational sentences, and set the cuts for 300 kB and 1 MB with it;
    read the licence of a newer UniDic.
 3. Try it in browsers and on a phone (load time, memory, a worker), then decide the model files' packaging.
