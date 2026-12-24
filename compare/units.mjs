@@ -4,7 +4,7 @@
 //
 //   node compare/units.mjs
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { gunzipSync } from "node:zlib";
 import { loadModel, split } from "../dist/index.js";
@@ -30,6 +30,7 @@ const sets = {
 };
 const word = /[\p{L}\p{N}]/u;
 
+const results = {};
 for (const [name, sentences] of Object.entries(sets)) {
   for (const units of ["short", "long"]) {
     let same = 0;
@@ -45,6 +46,9 @@ for (const [name, sentences] of Object.entries(sets)) {
         if (ours.has(`${start} ${end}`)) same++;
       }
     }
+    results[`${name} ${units}`] = { same, all };
     console.log(`${name} (${sentences.length}), ${units}: ${((100 * same) / all).toFixed(1)}% of ${all} words`);
   }
 }
+mkdirSync(at("results/"), { recursive: true });
+writeFileSync(at("results/units.json"), JSON.stringify(results, null, 1));

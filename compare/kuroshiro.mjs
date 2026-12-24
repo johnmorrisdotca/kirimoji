@@ -2,7 +2,7 @@
 // usage: node kuroshiro.mjs right | speed
 // Right: furigana as each gives it, as HTML, read back the same way for both, over the words whose reading is marked
 // (the everyday test) or checked (GSD test). Latin letters: one spelling rule a line, spaces left out.
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { furigana, read, rubyHtml } from "../dist/index.js";
 import { longVowels, toKatakana } from "../scripts/reading.mjs";
@@ -139,6 +139,11 @@ async function speed() {
   }
   console.log(`long text of ${long.length} characters; ${short.length} short messages`);
   for (const [key, [a, b]] of Object.entries(best)) console.log(`${key}\t${Math.round(1000 * a)}\t${Math.round(1000 * b)}`);
+  const speeds = Object.fromEntries(
+    Object.entries(best).map(([key, [a, b]]) => [key, { long: Math.round(1000 * a), short: Math.round(1000 * b) }]),
+  );
+  mkdirSync(new URL("results/", import.meta.url), { recursive: true });
+  writeFileSync(new URL("results/speed-furigana.json", import.meta.url), JSON.stringify(speeds, null, 1));
 }
 
 await (process.argv[2] === "speed" ? speed() : right());

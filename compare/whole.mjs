@@ -4,7 +4,7 @@
 // odd ones are left unseen. Every `step`th sentence is taken.
 // The file: https://downloads.tatoeba.org/exports/per_language/jpn/jpn_transcriptions.tsv.bz2, in data/tatoeba-read/.
 // usage: node whole.mjs working|unseen [model ...]     (MISSES=<n> lists n that the first model gets wrong)
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { read } from "../dist/index.js";
 import { kirimoji } from "./systems.mjs";
@@ -43,6 +43,7 @@ for (const name of models.length ? models : ["m"]) {
 }
 
 const listed = [];
+const counts = {};
 const plain = sentences.filter((s) => !s.figures).length;
 for (const [name, say] of Object.entries(systems)) {
   let all = 0;
@@ -57,6 +58,9 @@ for (const [name, say] of Object.entries(systems)) {
     }
   }
   const percent = (n, of) => `${n} of ${of} (${((100 * n) / of).toFixed(1)}%)`;
+  counts[name] = { all, of: sentences.length, without, plain };
   console.log(`${part}\t${name}\tall ${percent(all, sentences.length)}\twithout figures ${percent(without, plain)}`);
 }
 for (const line of listed) console.log(line);
+mkdirSync(new URL("results/", import.meta.url), { recursive: true });
+writeFileSync(new URL(`results/whole-${part}.json`, import.meta.url), JSON.stringify(counts, null, 1));

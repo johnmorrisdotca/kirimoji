@@ -1,0 +1,456 @@
+{
+ "quality": {
+  "Intl.Segmenter": {
+   "gsd-test": {
+    "words": 80.4,
+    "joined": 80.4,
+    "reading": 0,
+    "base": 0,
+    "names": 80.5,
+    "unknown": 65.4
+   },
+   "pud": {
+    "words": 83.3,
+    "joined": 83.3,
+    "reading": 0,
+    "base": 0,
+    "names": 83.8,
+    "unknown": 76.7
+   },
+   "knbc": {
+    "words": 72.6,
+    "joined": 72.6,
+    "reading": 0,
+    "base": 0,
+    "names": null,
+    "unknown": 19.8
+   }
+  },
+  "tiny-segmenter": {
+   "gsd-test": {
+    "words": 87.2,
+    "joined": 88.8,
+    "reading": 0,
+    "base": 0,
+    "names": 86.9,
+    "unknown": 41.2
+   },
+   "pud": {
+    "words": 89.2,
+    "joined": 91.4,
+    "reading": 0,
+    "base": 0,
+    "names": 94.6,
+    "unknown": 49.8
+   },
+   "knbc": {
+    "words": 71.4,
+    "joined": 71.9,
+    "reading": 0,
+    "base": 0,
+    "names": null,
+    "unknown": 10.8
+   }
+  },
+  "budoux": {
+   "gsd-test": {
+    "words": 4.9,
+    "joined": 4.9,
+    "reading": 0,
+    "base": 0,
+    "names": 0.3,
+    "unknown": 0.7
+   },
+   "pud": {
+    "words": 4.4,
+    "joined": 4.4,
+    "reading": 0,
+    "base": 0,
+    "names": 0.9,
+    "unknown": 1.6
+   },
+   "knbc": {
+    "words": 11.2,
+    "joined": 11.2,
+    "reading": 0,
+    "base": 0,
+    "names": null,
+    "unknown": 23.7
+   }
+  },
+  "kuromoji": {
+   "gsd-test": {
+    "words": 92.2,
+    "joined": 92.1,
+    "reading": 87.6,
+    "base": 86.9,
+    "names": 83.1,
+    "unknown": 75.7
+   },
+   "pud": {
+    "words": 93.2,
+    "joined": 93.1,
+    "reading": 89,
+    "base": 88.8,
+    "names": 80.8,
+    "unknown": 78.8
+   },
+   "knbc": {
+    "words": 78,
+    "joined": 78.6,
+    "reading": 75.4,
+    "base": 43,
+    "names": null,
+    "unknown": 17.4
+   }
+  },
+  "@sglkc/kuromoji": {
+   "gsd-test": {
+    "words": 92.2,
+    "joined": 92.1,
+    "reading": 87.6,
+    "base": 86.9,
+    "names": 83.1,
+    "unknown": 75.7
+   },
+   "pud": {
+    "words": 93.2,
+    "joined": 93.1,
+    "reading": 89,
+    "base": 88.8,
+    "names": 80.8,
+    "unknown": 78.8
+   },
+   "knbc": {
+    "words": 78,
+    "joined": 78.6,
+    "reading": 75.4,
+    "base": 43,
+    "names": null,
+    "unknown": 17.4
+   }
+  },
+  "lindera (IPADIC)": {
+   "gsd-test": {
+    "words": 92.4,
+    "joined": 92.3,
+    "reading": 87.6,
+    "base": 86.9,
+    "names": 85.9,
+    "unknown": 77.2
+   },
+   "pud": {
+    "words": 94,
+    "joined": 93.9,
+    "reading": 89,
+    "base": 88.8,
+    "names": 92.3,
+    "unknown": 89.5
+   },
+   "knbc": {
+    "words": 78.1,
+    "joined": 78.6,
+    "reading": 75.4,
+    "base": 43,
+    "names": null,
+    "unknown": 17.4
+   }
+  },
+  "lindera (UniDic)": {
+   "gsd-test": {
+    "words": 96.9,
+    "joined": 98.5,
+    "reading": 95.8,
+    "base": 99.1,
+    "names": 91.7,
+    "unknown": 19.1
+   },
+   "pud": {
+    "words": 96.2,
+    "joined": 98.5,
+    "reading": 96.6,
+    "base": 99.5,
+    "names": 89.6,
+    "unknown": 30.6
+   },
+   "knbc": {
+    "words": 78.2,
+    "joined": 78.8,
+    "reading": 74.2,
+    "base": 46.8,
+    "names": null,
+    "unknown": 0.7
+   }
+  },
+  "kirimoji xs": {
+   "gsd-test": {
+    "words": 59.5,
+    "joined": 59.5,
+    "reading": 24.8,
+    "base": 56.3,
+    "names": 47,
+    "unknown": 66.9
+   },
+   "pud": {
+    "words": 65.3,
+    "joined": 65.3,
+    "reading": 28.3,
+    "base": 61.8,
+    "names": 85.8,
+    "unknown": 85.1
+   },
+   "knbc": {
+    "words": 50.8,
+    "joined": 50.8,
+    "reading": 23.9,
+    "base": 13.5,
+    "names": null,
+    "unknown": 3.7
+   }
+  },
+  "kirimoji s": {
+   "gsd-test": {
+    "words": 89.9,
+    "joined": 89.9,
+    "reading": 82,
+    "base": 89.4,
+    "names": 67.1,
+    "unknown": 66.2
+   },
+   "pud": {
+    "words": 94.2,
+    "joined": 94.2,
+    "reading": 89.2,
+    "base": 93.2,
+    "names": 92.7,
+    "unknown": 82.3
+   },
+   "knbc": {
+    "words": 72.5,
+    "joined": 72.5,
+    "reading": 68.1,
+    "base": 38.8,
+    "names": null,
+    "unknown": 2.7
+   }
+  },
+  "kirimoji m1": {
+   "gsd-test": {
+    "words": 97,
+    "joined": 97,
+    "reading": 94.5,
+    "base": 95.9,
+    "names": 88.8,
+    "unknown": 66.9
+   },
+   "pud": {
+    "words": 98.2,
+    "joined": 98.2,
+    "reading": 97.2,
+    "base": 97.5,
+    "names": 94.7,
+    "unknown": 80.4
+   },
+   "knbc": {
+    "words": 77.6,
+    "joined": 77.6,
+    "reading": 76.4,
+    "base": 44.4,
+    "names": null,
+    "unknown": 2.6
+   }
+  },
+  "kirimoji m": {
+   "gsd-test": {
+    "words": 98.2,
+    "joined": 98.2,
+    "reading": 96.3,
+    "base": 97.7,
+    "names": 92.7,
+    "unknown": 66.9
+   },
+   "pud": {
+    "words": 98.7,
+    "joined": 98.7,
+    "reading": 98,
+    "base": 98.6,
+    "names": 94.9,
+    "unknown": 80.1
+   },
+   "knbc": {
+    "words": 78.4,
+    "joined": 78.4,
+    "reading": 77.1,
+    "base": 46.1,
+    "names": null,
+    "unknown": 2.6
+   }
+  },
+  "sudachi (mode C)": {
+   "gsd-test": {
+    "words": 97.3,
+    "joined": 99,
+    "reading": 96.4,
+    "base": 99.1,
+    "names": 94.2,
+    "unknown": 25
+   },
+   "pud": {
+    "words": 96.5,
+    "joined": 98.8,
+    "reading": 96.9,
+    "base": 99.5,
+    "names": 92.5,
+    "unknown": 35.3
+   }
+  }
+ },
+ "sizes": {
+  "tiny-segmenter": 8897,
+  "budoux": 11202,
+  "kuromoji": 17859288,
+  "lindera (IPADIC)": 11389523,
+  "lindera (UniDic)": 47229604,
+  "sudachi (mode C)": 69575936,
+  "kirimoji xs": 91606,
+  "kirimoji s": 233390,
+  "kirimoji m1": 1127768,
+  "kirimoji m": 1500423,
+  "@sglkc/kuromoji": 17859288
+ },
+ "speed": {
+  "Intl.Segmenter": {
+   "longCharsPerSecond": 8056153,
+   "shortCharsPerSecond": 5885706,
+   "firstResultMs": 6
+  },
+  "kuromoji": {
+   "longCharsPerSecond": 885728,
+   "shortCharsPerSecond": 951533,
+   "firstResultMs": 83
+  },
+  "lindera (IPADIC)": {
+   "longCharsPerSecond": 1603902,
+   "shortCharsPerSecond": 1295007,
+   "firstResultMs": 4
+  },
+  "lindera (UniDic)": {
+   "longCharsPerSecond": 724847,
+   "shortCharsPerSecond": 631713,
+   "firstResultMs": 4
+  },
+  "kirimoji xs": {
+   "longCharsPerSecond": 1639984,
+   "shortCharsPerSecond": 1476982,
+   "firstResultMs": 6
+  },
+  "kirimoji s": {
+   "longCharsPerSecond": 1361674,
+   "shortCharsPerSecond": 1245505,
+   "firstResultMs": 9
+  },
+  "kirimoji m1": {
+   "longCharsPerSecond": 1192084,
+   "shortCharsPerSecond": 1104761,
+   "firstResultMs": 21
+  },
+  "kirimoji m": {
+   "longCharsPerSecond": 1157591,
+   "shortCharsPerSecond": 1057669,
+   "firstResultMs": 27
+  }
+ },
+ "furiganaSpeed": {
+  "kuroshiro, html": {
+   "long": 675557,
+   "short": 640984
+  },
+  "kuroshiro, hiragana": {
+   "long": 728391,
+   "short": 713857
+  },
+  "kuroshiro, latin": {
+   "long": 332681,
+   "short": 332322
+  },
+  "kirimoji m, html": {
+   "long": 939166,
+   "short": 865098
+  },
+  "kirimoji m, hiragana": {
+   "long": 1043255,
+   "short": 924758
+  },
+  "kirimoji m, latin": {
+   "long": 737421,
+   "short": 644643
+  }
+ },
+ "whole": {
+  "unseen": {
+   "kuroshiro": {
+    "all": 5897,
+    "of": 6757,
+    "without": 5893,
+    "plain": 6408
+   },
+   "kirimoji m": {
+    "all": 6427,
+    "of": 6757,
+    "without": 6118,
+    "plain": 6408
+   }
+  },
+  "working": {
+   "kuroshiro": {
+    "all": 5901,
+    "of": 6779,
+    "without": 5897,
+    "plain": 6466
+   },
+   "kirimoji m": {
+    "all": 6470,
+    "of": 6779,
+    "without": 6189,
+    "plain": 6466
+   }
+  }
+ },
+ "everyday": {
+  "unseen": {
+   "kuromoji": {
+    "n": 729,
+    "cut": 673,
+    "read": 517
+   },
+   "lindera (IPADIC)": {
+    "n": 729,
+    "cut": 672,
+    "read": 517
+   },
+   "kirimoji m": {
+    "n": 729,
+    "cut": 691,
+    "read": 669
+   }
+  }
+ },
+ "units": {
+  "news short": {
+   "same": 21272,
+   "all": 22677
+  },
+  "news long": {
+   "same": 20337,
+   "all": 22677
+  },
+  "everyday short": {
+   "same": 9362,
+   "all": 9921
+  },
+  "everyday long": {
+   "same": 9233,
+   "all": 9921
+  }
+ }
+}
