@@ -1,7 +1,8 @@
 // Makes a model from the UniDic 2.1.2 source: a chosen number of words, and the connection costs between
 // classes of words in place of the costs between every pair of context ids.
-// usage: node --max-old-space-size=8000 scripts/build-model.mjs <name>:<words>:<classes> ...
-import { createReadStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// usage: node --max-old-space-size=8000 scripts/build-model.mjs <name>:<words>:<classes>[:<lambda>] ...
+// lambda is how much being seen in free text counts against the dictionary's own cost.
+import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { pack } from "./pack.mjs";
@@ -9,8 +10,8 @@ import { readingOf } from "./reading.mjs";
 
 const source = "data/unidic";
 const targets = process.argv.slice(2).map((arg) => {
-  const [name, words, classes] = arg.split(":");
-  return { name, words: Number(words), classes: Number(classes) };
+  const [name, words, classes, lambda] = arg.split(":");
+  return { name, words: Number(words), classes: Number(classes), lambda: Number(lambda ?? process.env.LAMBDA ?? 700) };
 });
 
 const fields = (line) => {
@@ -43,18 +44,27 @@ const unknown = readFileSync(`${source}/unk.def`, "utf8")
     return { category, id: Number(left), cost: Number(cost), pos: pos2 === "*" ? pos1 : `${pos1}-${pos2}` };
   });
 
+// The matrix is half a gigabyte of text: keep it in binary after the first reading.
 let ids = 0;
 let matrix;
-for await (const line of createInterface({ input: createReadStream(`${source}/matrix.def`) })) {
-  const a = line.indexOf(" ");
-  const b = line.indexOf(" ", a + 1);
-  if (b < 0) {
-    ids = Number(line.slice(0, a));
-    matrix = new Int16Array(ids * ids);
-    continue;
+const cache = `${source}/matrix.i16`;
+if (existsSync(cache)) {
+  const bytes = readFileSync(cache);
+  matrix = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2);
+  ids = Math.sqrt(matrix.length);
+} else {
+  for await (const line of createInterface({ input: createReadStream(`${source}/matrix.def`) })) {
+    const a = line.indexOf(" ");
+    const b = line.indexOf(" ", a + 1);
+    if (b < 0) {
+      ids = Number(line.slice(0, a));
+      matrix = new Int16Array(ids * ids);
+      continue;
+    }
+    // matrix[previous * ids + next]
+    matrix[Number(line.slice(0, a)) * ids + Number(line.slice(a + 1, b))] = Number(line.slice(b + 1));
   }
-  // matrix[previous * ids + next]
-  matrix[Number(line.slice(0, a)) * ids + Number(line.slice(a + 1, b))] = Number(line.slice(b + 1));
+  writeFileSync(cache, matrix);
 }
 
 // How much each context id is used: cheap words are common words.
@@ -65,6 +75,11 @@ const order = [...weight.keys()].sort((a, b) => weight[b] - weight[a] || a - b);
 
 // Weighted k-means of the rows (as the word before) or the columns (as the word after) of the matrix.
 function cluster(count, asPrevious) {
+  const saved = `${source}/classes-${count}-${asPrevious ? "previous" : "next"}.json`;
+  if (existsSync(saved)) {
+    const { of, k } = JSON.parse(readFileSync(saved, "utf8"));
+    return { of: Int32Array.from(of), k };
+  }
   const probes = order.slice(0, 500);
   const probeWeight = probes.map((p) => Math.sqrt(weight[p]));
   const total = probeWeight.reduce((a, b) => a + b, 0);
@@ -106,6 +121,7 @@ function cluster(count, asPrevious) {
     }
     centres = centres.map((old, c) => (mass[c] ? Float32Array.from(sums[c], (s) => s / mass[c]) : old));
   }
+  writeFileSync(saved, JSON.stringify({ of: [...of], k }));
   return { of, k };
 }
 
@@ -128,12 +144,27 @@ const reach = new Float64Array(ids);
 const probes = order.slice(0, 40);
 const probeTotal = probes.reduce((a, p) => a + weight[p], 0);
 for (let n = 0; n < ids; n++) reach[n] = probes.reduce((a, p) => a + weight[p] * matrix[p * ids + n], 0) / probeTotal;
-const ranked = entries
-  .map((entry) => {
+// How often the word was seen in free text, if it has been counted (scripts/count-words.mjs). A form that was
+// not seen still counts for a little when other forms of the same word were.
+const counts = existsSync("data/counts.json")
+  ? JSON.parse(readFileSync("data/counts.json", "utf8"))
+  : { forms: [], bases: [] };
+const formCount = new Map(counts.forms);
+const baseCount = new Map(counts.bases);
+const share = Number(process.env.SHARE ?? 0.02);
+const frequency = (entry) => {
+  const form = formCount.get(`${entry.surface.normalize("NFKC")}\t${entry.pos}`) ?? 0;
+  const base = baseCount.get(`${entry.base.normalize("NFKC")}\t${entry.pos}`) ?? 0;
+  return form + share * base;
+};
+const rank = (lambda) =>
+  entries
+    .map((entry) => {
     const length = [...entry.surface].length;
     // Particles, endings, marks and single characters are few and are in nearly every sentence.
     const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
-    return { entry, rank: entry.cost + 0.5 * reach[entry.id] - (closed ? 20000 : 0) };
+    const seen = lambda * Math.log(frequency(entry) + 0.01);
+    return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed ? 20000 : 0) };
   })
   .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 
@@ -148,7 +179,7 @@ for (const target of targets) {
   const { previous, next, costs } = made.get(target.classes);
   const seen = new Set();
   const words = [];
-  for (const { entry } of ranked) {
+  for (const { entry } of rank(target.lambda)) {
     if (words.length >= target.words) break;
     const word = {
       surface: entry.surface,

@@ -63,8 +63,20 @@ export const systems = {
   "@sglkc/kuromoji": () => kuromoji("@sglkc/kuromoji"),
   "lindera (IPADIC)": () => lindera("ipadic"),
   "lindera (UniDic)": () => lindera("unidic"),
+  // Version 0.1.5 returns nothing in modes A and B, so mode C, which makes long units, and its two fields are the
+  // wrong way round: `dictionary_form` holds the reading and `reading_form` the dictionary form.
+  "sudachi (mode C)": async () => {
+    const { tokenize, TokenizeMode } = await import("sudachi");
+    return (text) =>
+      JSON.parse(tokenize(text, TokenizeMode.C)).map((t) => ({
+        surface: t.surface,
+        reading: t.dictionary_form,
+        base: t.reading_form,
+      }));
+  },
   "viterbite xs": () => viterbite("xs"),
   "viterbite s": () => viterbite("s"),
   "viterbite m": () => viterbite("m"),
   "viterbite l": () => viterbite("l"),
+  "viterbite all": () => viterbite("all"),
 };

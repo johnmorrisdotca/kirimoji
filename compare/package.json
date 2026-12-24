@@ -9,6 +9,7 @@
     "lindera": "^7.4.3",
     "lindera-wasm": "^7.4.3",
     "mecab-wasm": "^1.0.3",
+    "sudachi": "^0.1.5",
     "tiny-segmenter": "^0.2.0"
   }
 }

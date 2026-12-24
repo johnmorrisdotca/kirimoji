@@ -33,4 +33,4 @@ for (const [system, load] of Object.entries(systems)) {
   console.log(system, names.map((n) => `${n} ${(100 * results[n][system].f1).toFixed(2)}`).join("  "));
 }
 mkdirSync(new URL("results/", import.meta.url), { recursive: true });
-writeFileSync(new URL(`results/quality-${names.join("+")}.json`, import.meta.url), JSON.stringify(results, null, 1));
+writeFileSync(new URL(`results/quality-${names.join("+")}${process.env.OUT ?? ""}.json`, import.meta.url), JSON.stringify(results, null, 1));

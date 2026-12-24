@@ -13,7 +13,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "data": "sh scripts/fetch-data.sh",
-    "model": "node --max-old-space-size=8000 scripts/build-model.mjs xs:8000:96 s:45000:256 m:160000:512 l:800000:1024",
+    "model": "sh scripts/model.sh",
     "test": "vitest run",
     "lint": "biome lint --error-on-warnings ."
   },

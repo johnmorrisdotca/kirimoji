@@ -19,6 +19,8 @@ const long = all.map((s) => s.text).join("");
 const short = corpora.knbc().map((s) => s.text).filter((t) => t.length <= 40).slice(0, 2000);
 const shortLength = short.reduce((a, t) => a + t.length, 0);
 
+// sudachi 0.1.5 takes about a tenth of a second for any call, so it gets a small sample and fewer turns.
+const slow = (name) => name.startsWith("sudachi");
 const names = Object.keys(systems);
 const runs = {};
 for (const name of names) runs[name] = await systems[name]();
@@ -28,12 +30,16 @@ let checked = 0;
 for (let round = 0; round < rounds; round++) {
   for (const name of round % 2 ? [...names].reverse() : names) {
     const run = runs[name];
+    if (slow(name) && round > 2) continue;
+    const longText = slow(name) ? long.slice(0, 5000) : long;
+    const messages = slow(name) ? short.slice(0, 30) : short;
     let t = performance.now();
-    checked += run(long).length;
-    best[name].long = Math.min(best[name].long, performance.now() - t);
+    checked += run(longText).length;
+    best[name].long = Math.min(best[name].long, (performance.now() - t) / longText.length);
+    const length = messages.reduce((a, m) => a + m.length, 0);
     t = performance.now();
-    for (const text of short) checked += run(text).length;
-    best[name].short = Math.min(best[name].short, performance.now() - t);
+    for (const text of messages) checked += run(text).length;
+    best[name].short = Math.min(best[name].short, (performance.now() - t) / length);
   }
 }
 for (let round = 0; round < 5; round++) {
@@ -45,8 +51,8 @@ for (let round = 0; round < 5; round++) {
 const results = { load: loadavg(), longLength: long.length, shortLength, shortCount: short.length, checked, systems: {} };
 for (const name of names) {
   results.systems[name] = {
-    longCharsPerSecond: Math.round((long.length / best[name].long) * 1000),
-    shortCharsPerSecond: Math.round((shortLength / best[name].short) * 1000),
+    longCharsPerSecond: Math.round(1000 / best[name].long),
+    shortCharsPerSecond: Math.round(1000 / best[name].short),
     firstResultMs: Math.round(best[name].first),
   };
 }

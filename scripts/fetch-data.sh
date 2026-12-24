@@ -11,3 +11,5 @@ done
 curl -sfL -o data/pud/test.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-PUD/master/ja_pud-ud-test.conllu
 curl -sfL -o data/knbc.tar.bz2 https://nlp.ist.i.kyoto-u.ac.jp/kuntt/KNBC_v1.0_090925_utf8.tar.bz2
 tar xjf data/knbc.tar.bz2 -C data/knbc --strip-components=1
+curl -sfL -o data/tatoeba.tsv.bz2 https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences.tsv.bz2
+bunzip2 -kf data/tatoeba.tsv.bz2
