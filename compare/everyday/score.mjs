@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { longVowels, toKatakana } from "../../scripts/reading.mjs";
 import { spans } from "../score.mjs";
-import { systems } from "../systems.mjs";
+import { kirimoji, systems } from "../systems.mjs";
 
 const part = process.argv[2];
 const names = process.argv.slice(3).length ? process.argv.slice(3) : ["kuromoji", "lindera (IPADIC)", "kirimoji m"];
@@ -33,7 +33,7 @@ const items = readFileSync(new URL(`${part}.tsv`, import.meta.url), "utf8")
 
 const results = {};
 for (const name of names) {
-  const run = await systems[name]();
+  const run = await (systems[name] ? systems[name]() : kirimoji(name));
   const sum = {};
   for (const { kind, text, targets } of items) {
     const tokens = spans(text, run(text));

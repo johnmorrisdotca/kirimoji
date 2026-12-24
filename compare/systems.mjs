@@ -8,7 +8,7 @@ import { readingOf } from "../scripts/reading.mjs";
 const require = createRequire(import.meta.url);
 const here = (path) => new URL(path, import.meta.url);
 
-async function kirimoji(name) {
+export async function kirimoji(name) {
   const { loadModel, split } = await import("../dist/index.js");
   const model = loadModel(gunzipSync(readFileSync(here(`../models/${name}.bin.gz`))));
   return (text) => split(model, text);

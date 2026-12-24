@@ -1,18 +1,24 @@
 // How often each word is seen in free text, split with the model of every word. Only the counts decide anything:
 // which words a small model keeps. The two texts are counted apart, so that each can be given its own weight.
 //   tatoeba: Tatoeba's Japanese sentences (CC BY 2.0 FR)
-//   wiki: a piece of the Japanese Wikipedia (CC BY-SA 4.0), made plain by scripts/wiki-text.mjs
+//   aozora: modern works of Aozora Bunko in the public domain, by scripts/aozora-text.mjs
+//   wiki: a piece of the Japanese Wikipedia (CC BY-SA 4.0), by scripts/wiki-text.mjs; only to compare with
+// usage: node scripts/count-words.mjs [source ...]
 import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { gunzipSync } from "node:zlib";
 import { loadModel, split } from "../dist/index.js";
 
 const model = loadModel(gunzipSync(readFileSync("models/all.bin.gz")));
+const plain = (line) => line;
 const sources = {
   tatoeba: ["data/tatoeba.tsv", (line) => line.split("\t")[2]],
-  wiki: ["data/wiki.txt", (line) => line],
+  aozora: ["data/aozora.txt", plain],
+  wiki: ["data/wiki.txt", plain],
 };
-for (const [name, [file, textOf]] of Object.entries(sources)) {
+const wanted = process.argv.slice(2).length ? process.argv.slice(2) : ["tatoeba", "aozora"];
+for (const name of wanted) {
+  const [file, textOf] = sources[name];
   const forms = new Map();
   const bases = new Map();
   const add = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);

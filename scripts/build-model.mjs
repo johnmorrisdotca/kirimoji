@@ -6,7 +6,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } 
 import { createInterface } from "node:readline";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { pack } from "./pack.mjs";
-import { readingOf } from "./reading.mjs";
+import { readingOf, toKatakana } from "./reading.mjs";
 
 const source = "data/unidic";
 const targets = process.argv.slice(2).map((arg) => {
@@ -28,6 +28,7 @@ for (const line of readFileSync(`${source}/lex.csv`, "utf8").split("\n")) {
   const pron = f[13];
   const base = f[14];
   entries.push({
+    role: f[6] === "人名" ? f[7] : "",
     surface,
     id: Number(left),
     cost: Number(cost),
@@ -43,6 +44,60 @@ const unknown = readFileSync(`${source}/unk.def`, "utf8")
     const [category, left, , cost, pos1, pos2] = line.split(",");
     return { category, id: Number(left), cost: Number(cost), pos: pos2 === "*" ? pos1 : `${pos1}-${pos2}` };
   });
+
+// Names, from @johnmorrisdotca/nanori (Wikidata, CC0): of each spelling the reading most people have. The commonest
+// are kept whatever their rank, in place of UniDic's entries for the same surname or given name.
+const [givenWanted, surnamesWanted] = (process.env.NAMES ?? "10000,10000").split(",").map(Number);
+const nameCost = Number(process.env.NAMECOST ?? 8000);
+async function nameList(files) {
+  const bySpelling = new Map();
+  for (const file of files) {
+    const path = new URL(`../node_modules/@johnmorrisdotca/nanori/dist/data/${file}.js`, import.meta.url);
+    for (const row of (await import(path)).default.split("\n")) {
+      const [surface, reading, count] = row.split("|");
+      const n = Number.parseInt(count, 36);
+      const name = bySpelling.get(surface) ?? { surface, total: 0, best: 0, reading: "" };
+      name.total += n;
+      if (n > name.best) Object.assign(name, { best: n, reading: toKatakana(reading.replaceAll(".", "")) });
+      bySpelling.set(surface, name);
+    }
+  }
+  return [...bySpelling.values()].sort((a, b) => b.total - a.total || (a.surface < b.surface ? -1 : 1));
+}
+for (const [role, files, wanted] of [
+  ["名", ["given-core", "given-more"], givenWanted],
+  ["姓", ["surnames-core", "surnames-more"], surnamesWanted],
+]) {
+  if (!wanted) continue;
+  const mine = new Map();
+  const idCount = new Map();
+  for (const entry of entries) {
+    if (entry.role !== role) continue;
+    idCount.set(entry.id, (idCount.get(entry.id) ?? 0) + 1);
+    mine.set(entry.surface, Math.min(mine.get(entry.surface) ?? Infinity, entry.cost));
+  }
+  const usual = [...idCount].sort((a, b) => b[1] - a[1])[0][0];
+  const added = new Map();
+  for (const name of (await nameList(files)).slice(0, wanted)) {
+    const cost = mine.get(name.surface) ?? Math.round(nameCost - 400 * Math.log(name.total));
+    added.set(name.surface, {
+      role,
+      kept: true,
+      surface: name.surface,
+      id: usual,
+      cost,
+      pos: "名詞-固有名詞",
+      reading: name.reading,
+      base: name.surface,
+    });
+  }
+  let at = 0;
+  for (const entry of entries) {
+    if (entry.role !== role || !added.has(entry.surface)) entries[at++] = entry;
+  }
+  entries.length = at;
+  for (const entry of added.values()) entries.push(entry);
+}
 
 // The matrix is half a gigabyte of text: keep it in binary after the first reading.
 let ids = 0;
@@ -69,6 +124,8 @@ if (existsSync(cache)) {
 
 // The weight of Wikipedia beside Tatoeba in the counts.
 const wiki = Number(process.env.WIKI ?? 0.6);
+// The text counted beside Tatoeba, and its weight (WIKI is the name of that weight).
+const second = process.env.SECOND ?? "wiki";
 // How often the word was seen in free text, if it has been counted (scripts/count-words.mjs). A form that was
 // not seen still counts for a little when other forms of the same word were.
 // Counts per million words of each text, so that the longer text does not drown the other.
@@ -76,7 +133,7 @@ const formCount = new Map();
 const baseCount = new Map();
 for (const [name, part] of [
   ["tatoeba", 1 - wiki],
-  ["wiki", wiki],
+  [second, wiki],
 ]) {
   const file = `data/counts-${name}.json`;
   if (!part || !existsSync(file)) continue;
@@ -108,7 +165,7 @@ const order = [...weight.keys()].sort((a, b) => weight[b] - weight[a] || a - b);
 
 // Weighted k-means of the rows (as the word before) or the columns (as the word after) of the matrix.
 function cluster(count, asPrevious) {
-  const saved = `${source}/classes-${count}-${asPrevious ? "previous" : "next"}-pin${pinned}-wiki${wiki}.json`;
+  const saved = `${source}/classes-${count}-${asPrevious ? "previous" : "next"}-pin${pinned}-${second}${wiki}.json`;
   if (existsSync(saved)) {
     const { of, k } = JSON.parse(readFileSync(saved, "utf8"));
     return { of: Int32Array.from(of), k };
@@ -241,7 +298,7 @@ const rank = (lambda) =>
       // Particles, endings, marks and single characters are few and are in nearly every sentence.
       const closed = /^(助詞|助動詞|補助記号|記号|代名詞|接続詞|連体詞)/.test(entry.pos) || length === 1;
       const seen = lambda * Math.log(frequency(entry) + 0.01);
-      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed ? 20000 : 0) };
+      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - (closed || entry.kept ? 20000 : 0) };
     })
     .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 
