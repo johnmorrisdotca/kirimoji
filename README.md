@@ -23,6 +23,18 @@ for (const word of split(model, "東京に行った")) console.log(word.surface,
 // た タ た               (ta, past tense)
 ```
 
+Furigana and readings of a whole text:
+
+```js
+import { furigana, read, rubyHtml } from "@johnmorrisdotca/kirimoji";
+
+const text = "東京へ行きました。";
+const words = split(model, text);
+rubyHtml(furigana(text, words)); // <ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby>へ… (HTML, escaped)
+read(text, words, "hiragana"); // とうきょうへいきました。
+read(text, words, "latin"); // tōkyō e ikimashita.   ("I went to Tokyo.")
+```
+
 ## Results so far
 
 A 1.50 MB model is ahead of `kuromoji` (17.9 MB) on word borders, readings and dictionary forms on two checked

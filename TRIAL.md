@@ -333,6 +333,50 @@ took `m` from 865,000 to the figure above with the same 2,036-sentence checksum.
 into all words of one class (6% faster), and the lattice in typed arrays (55% faster). Nothing tried was dropped. Not
 tried: the tests of a character's kind, about 6% of the time.
 
+## Furigana and readings
+
+`furigana(text, words)` gives stretches of the text with the hiragana to set over them, `rubyHtml` writes them as
+`<ruby>` with `<rp>` and escapes everything, and `read(text, words, script)` gives the whole text in hiragana, katakana
+or Latin letters. `readings` gives the same in pieces that keep their offsets in the text.
+
+**Which kana go where** is our own rule. The kana a word is written with are looked for in its reading, and what lies
+between them belongs to the kanji between them: 食べる (taberu, "to eat") has た over 食 only. Kanji side by side are
+never taken apart: 東京 (Tōkyō) and 今日 (kyō, "today") carry one reading over both. Where the written kana fit in two
+ways, one reading goes over everything between the kana that are certain. A number and its counter are taken together
+where the reading cannot be shared out: 一人 (hitori, "one person"), 二十歳 (hatachi, "20 years old").
+
+Against JmdictFurigana 2.3.1 (CC BY-SA 4.0, from JMdict; used to test only, not in the package or the repository):
+of its 235,438 words with kanji, 99.99% have nothing over them that the list contradicts. 27.13% have the same parts,
+and 72.85% have one reading over kanji that the list takes apart. 35 differ, nearly all sayings with a comma in them or
+words with カ月 (kagetsu, "months"). This tests the alignment alone: each word's own reading was given.
+
+**Latin letters** are Hepburn as commonly written: ō and ū for long o and u (and for おう, おお, うう), えい and いい as ei
+and ii, a verb's own final う kept (思う omou), は, へ, を as wa, e, o, n' before a vowel or y, tch for っ before ch. What
+belongs to a verb or adjective is joined to it (tabemashita, yonde), as are a number and its counter and a suffix;
+です, だ, particles and 円 (en, "yen") stand apart. A long vowel across two roots, as in 湖 (mizuumi, "lake"), is wrongly
+written with a macron (mizūmi): the reading does not say where the roots meet.
+
+**Beside `kuroshiro` 1.2.0 on `kuromoji`**, both giving furigana as HTML, read back the same way. Right: the reading
+over a word with kanji and no figures.
+
+| Words | Checked | `kuroshiro` | kirimoji m |
+| --- | --- | --- | --- |
+| everyday test, unseen part | 533 | 84.2% | 91.9% |
+| everyday test, working part | 1,326 | 83.3% | 91.8% |
+| GSD test | 4,393 | 91.1% | 96.6% |
+| Latin letters, 20 sentences we wrote, one rule each | 20 | 17 | 19 |
+
+The GSD readings follow UniDic, as ours do and `kuromoji`'s do not, and we wrote the other two tests. Speed on the
+MacBook, characters a second:
+
+| Output | `kuroshiro`, long / short | kirimoji m, long / short |
+| --- | --- | --- |
+| ruby HTML | 657,000 / 671,000 | 1,187,000 / 1,096,000 |
+| hiragana | 747,000 / 754,000 | 1,351,000 / 1,206,000 |
+| Latin letters | 360,000 / 359,000 | 907,000 / 814,000 |
+
+Both are only as right as the splitting: 一日中 is read ichinichi naka, not ichinichijū ("all day").
+
 ## Running it again
 
 `pnpm run data`, `pnpm run build`, `pnpm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install
