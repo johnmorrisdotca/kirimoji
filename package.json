@@ -12,7 +12,12 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./models/*": {
+      "types": "./dist/models/*.d.ts",
+      "default": "./dist/models/*.js"
+    },
+    "./models/*.bin.gz": "./models/*.bin.gz"
   },
   "engines": {
     "node": ">=22"
@@ -20,7 +25,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "data": "sh scripts/fetch-data.sh",
-    "model": "sh scripts/model.sh",
+    "model": "sh scripts/model.sh && node scripts/wrap-model.mjs",
     "test": "vitest run",
     "lint": "biome lint --error-on-warnings ."
   },
@@ -29,5 +34,12 @@
     "@johnmorrisdotca/nanori": "0.4.0",
     "typescript": "~5.9.0",
     "vitest": "5.1.2"
-  }
+  },
+  "files": [
+    "dist",
+    "models/m.bin.gz",
+    "models/m1.bin.gz",
+    "models/s.bin.gz",
+    "NOTICE.md"
+  ]
 }
