@@ -21,7 +21,11 @@ interface Table {
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const language = (): "en" | "ja" => (document.documentElement.lang.startsWith("ja") ? "ja" : "en");
-const say = (key: Key) => WORDS[language()][key];
+const megabytes = (bytes: number, digits: number) => `${(bytes / 1e6).toFixed(digits)} MB`;
+const say = (key: Key) =>
+  WORDS[language()][key]
+    .replace("{size}", megabytes(figures.sizes["kirimoji m"], 1))
+    .replace("{their_size}", megabytes(figures.sizes.kuromoji, 1));
 const element = <K extends keyof HTMLElementTagNameMap>(name: K, ...children: (Node | string)[]) => {
   const node = document.createElement(name);
   node.append(...children);

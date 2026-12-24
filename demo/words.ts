@@ -1,7 +1,7 @@
 export const WORDS = {
   en: {
     pitch:
-      "Words and furigana for Japanese text from a 1.5 MB download (kuromoji: 17.9 MB), with {ours}% of whole sentences read right (kuroshiro, on kuromoji: {theirs}%).",
+      "Words and furigana for Japanese text from a {size} download (kuromoji: {their_size}), with {ours}% of whole sentences read right (kuroshiro, on kuromoji: {theirs}%).",
     name: "The name is “cut letters”: a text is cut into its words.",
     nameLink: "About the name",
     install: "Not on npm yet.",
@@ -30,7 +30,7 @@ export const WORDS = {
     part: "Part of speech",
     hiragana: "Hiragana",
     katakana: "Katakana",
-    loading: "Loading the dictionary (1.5 MB)…",
+    loading: "Loading the dictionary ({size})…",
     failed: "The dictionary could not be loaded.",
     split: "{words} words in {ms} ms. Nothing is sent anywhere.",
     howIntro:
@@ -42,7 +42,7 @@ export const WORDS = {
   },
   ja: {
     pitch:
-      "日本語の文章を語に分けてふりがなを付けます。ダウンロードは1.5 MB（kuromojiは17.9 MB）、文全体を正しく読めた割合は{ours}%（kuromojiを使うkuroshiroは{theirs}%）。",
+      "日本語の文章を語に分けてふりがなを付けます。ダウンロードは{size}（kuromojiは{their_size}）、文全体を正しく読めた割合は{ours}%（kuromojiを使うkuroshiroは{theirs}%）。",
     name: "名前は「切り文字」です。文章を語に切り分けます。",
     nameLink: "名前について",
     install: "まだnpmにありません。",
@@ -71,7 +71,7 @@ export const WORDS = {
     part: "品詞",
     hiragana: "ひらがな",
     katakana: "カタカナ",
-    loading: "辞書を読み込んでいます（1.5 MB）…",
+    loading: "辞書を読み込んでいます（{size}）…",
     failed: "辞書を読み込めませんでした。",
     split: "{words}語、{ms}ミリ秒。文章はどこにも送りません。",
     howIntro:
