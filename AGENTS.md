@@ -7,7 +7,7 @@
 | Board | `modules` |
 | Title prefix and `--area` | `kirimoji` |
 | Ports | 9425 to 9449 |
-| Checks | `npm run build`, `npm test`, `npm run lint` |
+| Checks | `pnpm run build`, `pnpm test`, `pnpm run lint` |
 
 ## Rules
 
@@ -16,4 +16,4 @@
 - **Answers first.** `split` is held to the slow version in `test/slow.ts`.
 - **The dictionary's notice travels with every model** (UniDic, BSD): copyright, conditions and disclaimer.
 - **Choose on GSD dev, report on GSD test, PUD and KNBC.** No model is built from the corpora.
-- `data/` and `models/` are not committed: `npm run data`, then `npm run model`.
+- `data/` and `models/` are not committed: `pnpm run data`, then `pnpm run model`.

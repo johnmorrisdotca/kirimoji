@@ -5,7 +5,7 @@ how it is read. This splits Japanese text into words with their readings and dic
 published.
 
 ```sh
-npm run data && npm run build && npm run model
+pnpm install && pnpm run data && pnpm run build && pnpm run model
 node example.mjs
 ```
 
