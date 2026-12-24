@@ -74,6 +74,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && pnpm build && node scripts/wrap-model.mjs",
     "data": "sh scripts/fetch-data.sh",
     "model": "sh scripts/model.sh && node scripts/wrap-model.mjs",
     "test": "vitest run",
