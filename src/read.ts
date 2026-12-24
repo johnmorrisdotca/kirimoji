@@ -52,6 +52,43 @@ function kanaOf(word: Word): string {
   return word.reading || word.surface;
 }
 
+// Nouns of one kanji that make one word with the noun before them, in the reading they have then: 郵便局 yūbinkyoku.
+const endings: Record<string, string> = {
+  局: "キョク",
+  館: "カン",
+  所: "ショ ジョ",
+  場: "ジョウ",
+  室: "シツ",
+  員: "イン",
+  者: "シャ",
+  家: "カ",
+  品: "ヒン",
+  費: "ヒ",
+  料: "リョウ",
+  書: "ショ",
+  券: "ケン",
+  機: "キ",
+  器: "キ",
+  力: "リョク",
+  性: "セイ",
+  化: "カ",
+  的: "テキ",
+  語: "ゴ",
+  人: "ジン ニン",
+  院: "イン",
+  園: "エン",
+  校: "コウ",
+  社: "シャ",
+  部: "ブ",
+  課: "カ",
+  会: "カイ",
+  車: "シャ",
+  店: "テン",
+  屋: "ヤ",
+};
+// Signs typed as one byte: no space is put beside one where the text had none.
+const sign = /^[!-/:-@[-`{-~]+$/;
+
 const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏"]);
 const inflecting = /^(動詞|形容詞|助動詞)/;
 const standsApart = new Set(["です", "だ", "らしい", "べし"]);
@@ -67,6 +104,13 @@ function joint(before: Word, word: Word): string | undefined {
   const { pos, surface, base } = word;
   if (before.pos.startsWith("接頭辞")) return "";
   if (isNumber(before.surface) && (isNumber(surface) || (isCounter(surface) && surface !== "円"))) return "";
+  // The past and te forms that sound だ and で are part of their verb, as た and て are: 読んだ yonda.
+  if (before.pos.startsWith("動詞") && /^[ンイ]$/.test(before.reading.slice(-1)) && /^(だ|だら|だり)$/.test(surface)) {
+    return "";
+  }
+  if (before.pos.startsWith("名詞-") && before.pos !== "名詞-数詞" && endings[surface]?.split(" ").includes(word.reading)) {
+    return "";
+  }
   if (inflecting.test(before.pos)) {
     if (pos.startsWith("助動詞") && !standsApart.has(base)) return "";
     if (pos.startsWith("助詞") && /^(て|で|ば|ちゃ|じゃ|たり|だり)$/.test(surface) && !pos.endsWith("格助詞")) return "";
@@ -100,7 +144,7 @@ function latin(input: string, all: readonly Word[]): Piece[] {
   let at = 0;
   let quoted = false;
   let open = true;
-  return groups.map((group) => {
+  return groups.map((group, n) => {
     const start = (group.words[0] as Word).start;
     const end = (group.words[group.words.length - 1] as Word).end;
     let text = "";
@@ -126,8 +170,9 @@ function latin(input: string, all: readonly Word[]): Piece[] {
       }
       let said = hiragana(kanaOf(word));
       if (said === "こんにちは" || said === "こんばんは") said = `${said.slice(0, -1)}わ`;
+      for (const offset of word.apart ?? []) apart.add(kana.length + offset);
       kana += said;
-      // A verb's own final う is said apart: 思う omou, 食う kuu.
+      // A verb's own final う is said apart, whether or not the vowels sound long: 食う kuu.
       if (word.pos.startsWith("動詞") && word.base === word.surface && said.endsWith("う")) apart.add(kana.length - 1);
     });
     flush();
@@ -142,7 +187,8 @@ function latin(input: string, all: readonly Word[]): Piece[] {
       quoted = !quoted;
     }
     const gap = input.slice(at, start);
-    const space = gap.includes("\n") ? gap : open || closes ? "" : " ";
+    const beside = sign.test((group.words[0] as Word).surface) || sign.test(groups[n - 1]?.words.at(-1)?.surface ?? "");
+    const space = gap.includes("\n") ? gap : open || closes || (beside && !gap) ? "" : " ";
     at = end;
     open = opens;
     return { start, end, text, space };

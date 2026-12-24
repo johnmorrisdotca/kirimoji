@@ -6,8 +6,11 @@ import type { Word } from "../src/split.js";
 const words = (...list: string[]): [string, Word[]] => {
   let start = 0;
   const out = list.map((item): Word => {
-    const [surface = "", reading = "", pos = "名詞-普通名詞", base = surface] = item.split("/");
-    const word = { surface, start, end: start + surface.length, reading, base, pos, known: reading !== "" };
+    const [surface = "", marked = "", pos = "名詞-普通名詞", base = surface] = item.split("/");
+    const [first = "", second] = marked.split("'");
+    const reading = first + (second ?? "");
+    const apart = second === undefined ? undefined : [first.length];
+    const word = { surface, start, end: start + surface.length, reading, apart, base, pos, known: reading !== "" };
     start = word.end;
     return word;
   });
@@ -51,8 +54,8 @@ describe("read", () => {
     expect(latin("田中/タナカ/名詞-固有名詞", "さん/サン/接尾辞-名詞的")).toBe("tanaka-san");
   });
 
-  it("keeps a verb's own final う apart from the vowel before it", () => {
-    expect(latin("思う/オモウ/動詞-一般/思う")).toBe("omou");
+  it("keeps a vowel marked apart from the one before it", () => {
+    expect(latin("思う/オモ'ウ/動詞-一般/思う")).toBe("omou");
     expect(latin("行こう/イコウ/動詞-非自立可能/行く")).toBe("ikō");
   });
 

@@ -70,7 +70,8 @@ function units(words: readonly Word[]): Unit[] {
   const out: (Unit & { number: boolean })[] = [];
   for (const word of words) {
     const tied =
-      (word.surface === "日" && (word.reading === "チ" || word.reading === "カ")) ||
+      ((word.surface === "日" || word.surface === "日間") && /^(チ|カ|カカン|イ)$/.test(word.reading)) ||
+      (word.surface === "年" && word.reading === "シ") ||
       (word.surface === "人" && word.reading === "リ") ||
       ((word.surface === "歳" || word.surface === "才") && word.reading === "チ");
     const unit = { start: word.start, end: word.end, reading: word.reading, number: isNumber(word.surface) };

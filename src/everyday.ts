@@ -1,0 +1,309 @@
+import type { Word } from "./split.js";
+
+// The one place where the everyday reading is chosen over the one the dictionary gives. UniDic reads formally
+// (私 as わたくし) and gives a word the same neighbours whichever way it is read, so the costs of its neighbours
+// cannot decide there. Chosen by going through the 500 commonest words that have more than one reading, and by what
+// a word does in the company of others. Borders never change.
+
+// A word, the reading the dictionary chose, and the one people say.
+const spoken: Record<string, [string, string]> = {
+  // The formal standard reading in place of the everyday one.
+  私: ["ワタクシ", "ワタシ"],
+  日本: ["ニッポン", "ニホン"],
+  明日: ["アス", "アシタ"],
+  明後日: ["ミョウゴニチ", "アサッテ"],
+  今日: ["コンニチ", "キョウ"],
+  他: ["タ", "ホカ"],
+  抱く: ["イダク", "ダク"],
+  志: ["ココロ", "ココロザシ"],
+  表せ: ["ヒョウセ", "アラワセ"],
+  有れ: ["ハベレ", "アレ"],
+  臭う: ["クソウ", "ニオウ"],
+  易し: ["ヤスシ", "ヤサシ"],
+  不味: ["フミ", "マズ"],
+  清め: ["スメ", "キヨメ"],
+  数多: ["スウタ", "アマタ"],
+  一重: ["イチエ", "ヒトエ"],
+  瞬い: ["シバタタイ", "マタタイ"],
+  出せ: ["デセ", "ダセ"],
+  富士山: ["フジヤマ", "フジサン"],
+  // 白髪 alone is grey hair.
+  白髪: ["ハクハツ", "シラガ"],
+  // Questions with a counter that the dictionary has as one word, read as something rarer.
+  何人: ["ナニジン", "ナンニン"],
+  何時: ["ナンドキ", "ナンジ"],
+};
+
+// Words said another way only together: 一昨日 is おととい, この間 このあいだ.
+const together: [string, string, string, string][] = [
+  ["一昨", "日", "オトト", "イ"],
+  ["一昨", "年", "オトト", "シ"],
+  ["他人", "事", "ヒト", "ゴト"],
+  ["この", "間", "コノ", "アイダ"],
+  ["一", "晩", "ヒト", "バン"],
+  ["意気", "地", "イク", "ジ"],
+  ["綿", "菓子", "ワタ", "ガシ"],
+  ["数", "多", "アマ", "タ"],
+  ["清水", "寺", "キヨミズ", "デラ"],
+];
+
+// The last part of a compound, when it is a word of its own in the dictionary: what it says after a name or a noun.
+const afterName: Record<string, [RegExp, string]> = {
+  川: [/^カワ$/, "ガワ"],
+  橋: [/^ハシ$/, "バシ"],
+  寺: [/^テラ$/, "ジ"],
+};
+
+// 中 is じゅう where it means all through, ちゅう where it means while or within.
+const throughout = new Set("世界 今日 一晩 一生 体 身体 部屋 家 町 街 村 国 日本 学校 世間".split(" "));
+// Those who do something are にん; people of a place or a kind are じん.
+const doers = new Set(
+  "管理 料理 世話 商売 通行 代理 弁護 保証 使用 差出 受取 立会 案内 相続 支配 発起 当事 請負 奉公 苦労 病 悪 証".split(" "),
+);
+const popular = new Set(["人気", "働き", "怠け"]);
+const family: Record<string, string> = { 母: "カア", 父: "トウ", 兄: "ニイ", 姉: "ネエ" };
+const horned = /^(鬼|牛|鹿|羊|山羊|雄牛|サイ)$/;
+const instrument = /ピアノ|ギター|バイオリン|ヴァイオリン|オルガン|楽器|三味線|ベース/;
+// What 何 is なん before; before particles such as を, が, も and か, and before most words, it is なに.
+// Words that are voiced after another word in a compound, and not where they stand on their own: 靴箱 ばこ, 箱 はこ.
+const alone: Record<string, [string, string]> = {
+  箱: ["バコ", "ハコ"],
+  橋: ["バシ", "ハシ"],
+  川: ["ガワ", "カワ"],
+  紙: ["ガミ", "カミ"],
+  口: ["グチ", "クチ"],
+  所: ["ドコロ", "トコロ"],
+  時: ["ドキ", "トキ"],
+  頃: ["ゴロ", "コロ"],
+  鼻: ["バナ", "ハナ"],
+  戸: ["ド", "ト"],
+  手: ["デ", "テ"],
+  心: ["ゴコロ", "ココロ"],
+  城: ["ジョウ", "シロ"],
+  米: ["ベイ", "コメ"],
+};
+// Words that are voiced after these: 期待通り どおり, 夫婦喧嘩 げんか, 注意深い ぶかい.
+const voiced: [RegExp, RegExp, string, string][] = [
+  [/^(期待|予定|予想|言葉|希望|指示|計画|定刻|例年|文字|額面)$/, /^通り$/, "トオ", "ドオ"],
+  [/^(夫婦|親子|兄弟|口)$/, /^喧嘩$/, "ケン", "ゲン"],
+  [/^雪$/, /^化粧$/, "ケ", "ゲ"],
+  [/^(夕暮れ|食事|昼|会社|通勤)$/, /^時$/, "トキ", "ドキ"],
+  [/^(時|昼|年|月|日)$/, /^頃$/, "コロ", "ゴロ"],
+  [/^長$/, /^電話/, "デ", "デ"],
+  [/^(冒険|勉強|話|お洒落|酒|女|男|子供)$/, /^好き/, "ス", "ズ"],
+];
+// Where 深い is said ぶかい; on its own it is ふかい.
+const deeply = new Set("注意 欲 興味 疑い 情け 遠慮 用心 慎み 印象 感慨 意味".split(" "));
+// What is hot to the mouth; a hard life or parting is つらい.
+const taste = /食|料理|味|カレー|唐辛子|胡椒|スパイ|ラーメン|鍋|口|舌|酒|塩|スープ|わさび|キムチ|麻婆|大根/u;
+// Verbs that 通っ belongs to 通る after, and not to 通う.
+const passed = /試験|審査|予選|法案|選考|合格|検査|企画|前を|道を|中を/u;
+
+// A verb in 〜い before だ or で belongs to a verb in 〜ぐ: 銃を担いだ かつい, ナイフを研いで とい.
+const gaRow: Record<string, [string, string]> = { 担い: ["ニナイ", "カツイ"], 研い: ["ミガイ", "トイ"], 剥い: ["ムイ", "ハイ"] };
+// Adjectives that are one kanji before すぎる and そう.
+const adjectives: Record<string, [string, string]> = { 熱: ["ネツ", "アツ"], 苦: ["ク", "ニガ"], 美味: ["ビミ", "ウマ"] };
+
+const nan =
+  /^(だ|で|の|と|です|でし|だろ|でしょ|じゃ|な|なん|なら|て|って|十|百|千|万|億|度|曜|番|名|倍|社|校|件|種|秒|週|通|組|丁目|キロ|メートル|センチ|グラム|パーセント|ページ|ドル|カ|ヵ|ヶ)/u;
+
+const say = (word: Word, reading: string): void => {
+  word.reading = reading;
+  if (word.apart) delete word.apart;
+};
+
+// The first character of every word that a rule below changes or starts from. Most words have none, and are passed by.
+const cared = new Set(
+  [
+    ...Object.keys(spoken),
+    ...together.map(([first]) => first),
+    ...Object.keys(alone),
+    ...Object.keys(gaRow),
+    ...Object.keys(adjectives),
+    ...Object.keys(family),
+    ...Object.keys(afterName),
+    ..."辛金深通不沿強物大山下恋家込何中人者入行今群額方市身角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁",
+  ].map((word) => word[0]),
+);
+
+/** Puts the everyday reading on the words of one text. */
+export function everyday(input: string, words: Word[]): Word[] {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] as Word;
+    if (!cared.has(word.surface[0])) continue;
+    const before = words[i - 1]?.end === word.start ? words[i - 1] : undefined;
+    const after = words[i + 1]?.start === word.end ? words[i + 1] : undefined;
+    const second = words[i + 2];
+    const { surface, reading } = word;
+    const next = after?.surface ?? "";
+    const last = before?.surface ?? "";
+
+    const usual = spoken[surface];
+    // その他 is そのた, and 今日では こんにちでは.
+    const kept = (surface === "他" && last === "その") || (surface === "今日" && next === "で" && second?.surface === "は");
+    if (usual && reading === usual[0] && !kept) say(word, usual[1]);
+    // 何時も and 何時か are いつも and いつか; 何時まで and 何時ですか ask the hour.
+    if (surface === "何時") {
+      if (next === "も" || next === "か") say(word, "イツ");
+      else if (/^(まで|です|ごろ|頃)$/.test(next) || (next === "から" && /まで|時間|開|閉/u.test(input))) say(word, "ナンジ");
+    }
+    // Said voiced after any noun: 時間通り どおり, 睡眠不足 ぶそく, 我慢強い づよい, 通り沿い ぞい.
+    if (before?.pos.startsWith("名詞") && !word.counted) {
+      if (surface === "通り" && reading === "トオリ") say(word, "ドオリ");
+      if (surface === "不足" && reading === "フソク") say(word, "ブソク");
+      if (surface === "沿い" && reading === "ソイ") say(word, "ゾイ");
+      if (surface.startsWith("強") && reading.startsWith("ツヨ")) say(word, `ヅ${reading.slice(1)}`);
+    }
+    if (surface === "物" && reading === "ブツ" && /^(洗濯|忘れ|落とし|贈り|乗り|漬け)$/.test(last)) say(word, "モノ");
+    // 大怪我 and 大掃除 are おお.
+    if (surface === "大" && reading === "ダイ" && /^(怪我|掃除|喧嘩|騒ぎ|雨|声|勢)/.test(next)) say(word, "オオ");
+    // 富士山 and エベレスト山 are さん.
+    if (surface === "山" && reading === "ヤマ" && (last === "富士" || /^[\p{sc=Katakana}ー]{3,}$/u.test(last))) {
+      say(word, "サン");
+    }
+    if (surface === "下" && reading === "カ" && last.endsWith("番")) say(word, "シタ");
+    if (surface === "恋" && reading === "コ") say(word, "コイ");
+    // 溶かし込む and 縫い込む are こむ.
+    if (surface.startsWith("込") && reading.startsWith("ゴ") && before?.pos.startsWith("動詞")) {
+      say(word, `コ${reading.slice(1)}`);
+    }
+    if (surface === "家" && last === "お" && (reading === "イエ" || reading === "カ")) say(word, "ウチ");
+
+    const past = gaRow[surface];
+    if (past && reading === past[0] && /^(だ|で)/.test(next)) say(word, past[1]);
+    const felt = adjectives[surface];
+    if (felt && reading === felt[0] && /^(すぎ|過ぎ|そう)/.test(next)) say(word, felt[1]);
+    // らちが明かない is あかない.
+    if (surface === "明か" && next === "ない") say(word, "アカ");
+    // 開けられる is あける; 道が開けた is ひらける.
+    if (surface.startsWith("開け") && reading.startsWith("ヒラケ") && last !== "が") say(word, `ア${reading.slice(2)}`);
+    // 一つ下 is した.
+    if (surface === "下" && reading === "モト" && last === "つ") say(word, "シタ");
+    // 雨が止めば is やめば, from 止む.
+    if (surface === "止め" && next === "ば") say(word, "ヤメ");
+    const free = !before?.pos.startsWith("名詞");
+    if (surface === "声" && reading === "セイ" && free) say(word, "コエ");
+    if (surface === "顔" && reading === "ガン" && free) say(word, "カオ");
+    // 風 on its own is the wind, かぜ; こんな風に is ふう.
+    if (surface === "風" && reading === "フウ" && (!before || /^(助詞|補助記号)/.test(before.pos))) {
+      if (!(next === "に" && /^(な|の|いう)$/.test(last))) say(word, "カゼ");
+    }
+    // A dynasty after its name is ちょう.
+    if (surface === "朝" && reading === "アサ" && before && /^[\p{sc=Katakana}ー]+$/u.test(last)) say(word, "チョウ");
+    if (surface === "間" && (reading === "マ" || reading === "アイダ")) {
+      if (next === "も") say(word, "マ");
+      else if (before?.pos.startsWith("動詞") && /^(に|、|は)$/.test(next)) say(word, "アイダ");
+    }
+    // 辛い food is からい; a hard time is つらい.
+    if (surface.startsWith("辛") && /^(ツラ|カラ)/.test(reading)) {
+      say(word, `${taste.test(input) ? "カラ" : "ツラ"}${reading.slice(2)}`);
+    }
+    // 金 alone is money, かね; the metal is きん, and きむ only somebody's name.
+    if (surface === "金" && /^(キム|キン|カネ)$/.test(reading) && !/^(さん|氏|君)$/.test(next)) {
+      const metal = next === "は" ? /鉄|銀|銅|貴/u.test(input) : next === "の" && /延べ|指輪|メダル|像|塊/u.test(input);
+      say(word, metal ? "キン" : "カネ");
+    }
+
+    const bare = alone[surface];
+    const attached = before && /^(名詞|動詞|形状詞|接頭辞|形容詞)/.test(before.pos);
+    if (bare && reading === bare[0] && !attached) say(word, bare[1]);
+    for (const [first, then, plain, sounded] of voiced) {
+      if (before && first.test(last) && then.test(surface) && reading.startsWith(plain)) {
+        say(word, `${sounded}${reading.slice(plain.length)}`);
+      }
+    }
+    if (surface.startsWith("深") && reading.startsWith("ブカ") && !deeply.has(last) && !deeply.has(words[i - 2]?.surface ?? "")) {
+      say(word, `フ${reading.slice(1)}`);
+    }
+
+    for (const [one, two, first, rest] of together) {
+      if (surface === one && after && next === two) {
+        say(word, first);
+        say(after, rest);
+      }
+    }
+
+    // In the family, 母さん is かあさん and 兄ちゃん にいちゃん, not はは and あに.
+    const kin = family[surface];
+    if (kin && /^(さん|ちゃん|様)$/.test(next)) say(word, kin);
+
+    if (surface === "何" && reading === "ナン" && after && !after.counted && !nan.test(next)) say(word, "ナニ");
+    // 何 at the end of what is said asks "what?": なに.
+    if (surface === "何" && reading === "ナン" && (!after || after.pos.startsWith("補助記号"))) say(word, "ナニ");
+
+    if (surface === "中" && before && (reading === "チュウ" || reading === "ナカ")) {
+      // 一日中 and 一年中, but 午前中 and 三日中.
+      if (throughout.has(last) || (/^(日|年|晩)$/.test(last) && words[i - 2]?.surface === "一")) {
+        say(word, "ジュウ");
+        if (last === "今日") say(before, "キョウ");
+      }
+    }
+
+    // 中国人 is じん, 料理人 にん; a number before 人 has had its say already.
+    if (surface === "人" && reading === "ニン" && before?.pos.startsWith("名詞-") && !word.counted) {
+      if (!doers.has(last) && before.pos !== "名詞-数詞" && last !== "何") say(word, "ジン");
+    }
+    if (surface === "者" && popular.has(last)) say(word, "モノ");
+
+    // 気に入る is いる.
+    if (surface.startsWith("入") && reading.startsWith("ハイ") && last === "に" && words[i - 2]?.surface === "気") {
+      say(word, `イ${reading.slice(2)}`);
+    }
+    // 行った is いった; おこなった takes what is done: 調査を行った.
+    if (surface.startsWith("行っ") && reading === "オコナッ" && last !== "を" && last !== "が") say(word, "イッ");
+    if (surface.startsWith("通っ") && reading === "カヨッ" && passed.test(input.slice(0, word.start))) say(word, "トオッ");
+    // 今 before a noun is こん only in the words the dictionary has whole.
+    if (surface === "今" && reading === "コン" && !/^(度|回|期|般|後)/.test(next)) say(word, "イマ");
+    if (surface === "家" && reading === "カ" && (!before || last === "中" || /^(助詞|補助記号)/.test(before.pos))) {
+      say(word, "イエ");
+    }
+    if (surface === "群" && reading === "グン" && last === "の") say(word, "ムレ");
+    if (surface === "額" && reading === "ガク" && /傷|汗|前髪|熱|こぶ|しわ|皺|さす|撫|なで/u.test(input)) say(word, "ヒタイ");
+
+    const tail = afterName[surface];
+    if (tail && before?.pos === "名詞-固有名詞" && tail[0].test(reading)) say(word, tail[1]);
+    // 記念日 and 誕生日 are び; 買い物 is もの; 豚汁 and its kind じる.
+    if (before?.pos.startsWith("名詞-普通名詞") && [...last].length > 1) {
+      if (surface === "日" && (reading === "ニチ" || reading === "ヒ") && !word.counted) say(word, "ビ");
+      if (surface === "汁" && reading === "シル") say(word, "ジル");
+    }
+    if (surface === "物" && reading === "ブツ" && before?.pos.startsWith("動詞")) say(word, "モノ");
+
+    // 方: ほう for a side or a choice (行った方がいい), かた for a person (あの方は).
+    // 話し方 and 扱い方 are かた: how a thing is done.
+    const stem = surface === "方" && before?.pos.startsWith("動詞") && last !== before.base && !/[ただ]$/.test(last);
+    if (stem) say(word, "カタ");
+    else if (surface === "方" && (reading === "カタ" || reading === "ホウ") && before) {
+      const described = /^(動詞|形容詞|助動詞)/.test(before.pos) || last === "の";
+      if (described && /^(が|に|へ)$/.test(next)) say(word, "ホウ");
+      else if (last === "の" && /^(です|でし)/.test(next)) say(word, "カタ");
+      else if (/^(この|その|あの|どの)$/.test(last) && /^(は|も|と|です|を)$/.test(next)) say(word, "カタ");
+    }
+
+    // A market one goes to is いちば; a market in money or in trade is しじょう.
+    if (surface === "市場" && reading === "シジョウ") {
+      const buying = next === "に" && /買|仕入れ/u.test(input);
+      if (/^(で|へ|まで)$/.test(next) || /^(魚|朝|青物)$/.test(last) || buying) say(word, "イチバ");
+    }
+    // The body one washes is からだ; 身体検査 keeps しんたい.
+    if (surface === "身体" && reading === "シンタイ" && (!after || after.pos.startsWith("助詞"))) say(word, "カラダ");
+    // An animal's 角 is its horn.
+    if (surface === "角" && last === "の" && horned.test(words[i - 2]?.surface ?? "")) say(word, "ツノ");
+    // 最中 one eats is a もなか.
+    if (surface === "最中" && next === "を" && second?.surface.startsWith("食")) say(word, "モナカ");
+    // 弾く is to play where an instrument is named, はじく otherwise.
+    if (surface.startsWith("弾") && reading.startsWith("ハジ") && instrument.test(input)) say(word, `ヒ${reading.slice(2)}`);
+
+    // Idioms: お腹が空く is すく, not あく; 寒気がする is さむけ; 大人気ない is おとなげない.
+    if (/^(お腹|腹|小腹)$/.test(surface) && /^(が|も)$/.test(next) && second?.surface.startsWith("空")) {
+      if (second.reading.startsWith("ア")) say(second, `ス${second.reading.slice(1)}`);
+    }
+    if (/^(お腹|腹|小腹)$/.test(last) && surface.startsWith("空") && reading.startsWith("ア")) say(word, `ス${reading.slice(1)}`);
+    if (surface === "寒気" && next === "が" && second?.base === "する") say(word, "サムケ");
+    if (surface === "大" && next === "人気" && after && /^(無い|ない)$/.test(second?.base ?? "")) {
+      say(word, "オトナ");
+      say(after, "ゲ");
+    }
+  }
+  return words;
+}

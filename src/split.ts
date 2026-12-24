@@ -1,5 +1,6 @@
 import type { Model, UnknownWord } from "./model.js";
 import { normalize } from "./normalize.js";
+import { everyday } from "./everyday.js";
 import { readNumbers } from "./numbers.js";
 
 /** One word of a text. `text.slice(start, end)` is `surface`. */
@@ -8,8 +9,15 @@ export interface Word {
   /** Offsets into the text given, in UTF-16 units, as `String.prototype.slice` counts. */
   start: number;
   end: number;
-  /** How the word is read, in katakana; empty when the dictionary does not have the word. */
+  /** How the word is read, in katakana as kana spells it (ツヅク); empty when the dictionary lacks the word. */
   reading: string;
+  /**
+   * Places in the reading where two vowels are said apart and are no long vowel: ミズウミ (湖) has 2, before ウ.
+   * Absent when there is none.
+   */
+  apart?: number[];
+  /** True for a counter whose number stands before it. */
+  counted?: boolean;
   /** The dictionary form: 行っ gives 行く. The surface when the word is not in the dictionary. */
   base: string;
   /** The part of speech, as UniDic names it: 名詞-普通名詞. */
@@ -57,6 +65,10 @@ function kindOf(code: number): Kind {
 // Two costs of this package's own, chosen on GSD dev and the everyday test.
 const namedBefore = 4000;
 const shortPiece = 5000;
+// The last characters of what 中 (じゅう) is said after: 一日, 一年, 世界.
+const wholes = "日年界晩昨";
+const middle = "中".charCodeAt(0);
+const sun = "日".charCodeAt(0);
 const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督"]);
 const honorificStarts = [...honorifics].map((word) => word[0]).join("");
 
@@ -107,6 +119,9 @@ export function split(model: Model, input: string): Word[] {
   const inKatakana = (at: number): boolean =>
     at > 0 && at < length && kindOf(text.charCodeAt(at - 1)).name === "KATAKANA" && kindOf(text.charCodeAt(at)).name === "KATAKANA";
 
+  const swallows = (first: number, start: number, word: number): boolean =>
+    word >= 0 && model.kind[word] === proper && (first === middle || text[start - 1] === "昨");
+
   // The cheapest way here depends only on the word's class as the word after, so the last answer often serves.
   let knownNext = -1;
   let knownBoundary = -1;
@@ -126,7 +141,10 @@ export function split(model: Model, input: string): Word[] {
     let bestNode = -1;
     // The first character is asked before the word is cut out of the text, which few words then need.
     const honorific = honorificStarts.includes(text[start] as string) && honorifics.has(text.slice(start, end));
-    if (!honorific && next === knownNext && boundary === knownBoundary) {
+    // 一日中本を is 一日中 and 本, not a person called 中本; 昨日本を is 昨日 and 本, not 昨 and 日本.
+    const first = text.charCodeAt(start);
+    const inside = (first === middle || first === sun) && end - start > 1 && swallows(first, start, word);
+    if (!honorific && !inside && next === knownNext && boundary === knownBoundary) {
       best = knownBest;
       bestNode = knownNode;
     } else {
@@ -134,13 +152,14 @@ export function split(model: Model, input: string): Word[] {
         let reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
         // A name is likelier before さん than a word spelled the same way.
         if (honorific && (row[node] as number) >= 0 && model.kind[row[node] as number] === proper) reached -= namedBefore;
+        if (inside && wholes.includes(text[(to[node] as number) - 1] as string)) reached += 2 * namedBefore;
         // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
         if (reached < best || (reached === best && node < bestNode)) {
           best = reached;
           bestNode = node;
         }
       }
-      if (!honorific) {
+      if (!honorific && !inside) {
         knownNext = next;
         knownBoundary = boundary;
         knownBest = best;
@@ -262,16 +281,26 @@ export function split(model: Model, input: string): Word[] {
       words.push({ surface, start, end, reading, base: surface, pos, known: false });
     } else {
       const written = text.slice(from[node] as number, to[node] as number);
-      words.push({
+      // The model marks with ' a vowel that does not lengthen the one before it, which few readings have.
+      let reading = model.reading(word, written);
+      let apart: number[] | undefined;
+      for (let at = reading.indexOf("'"); at >= 0; at = reading.indexOf("'")) {
+        reading = reading.slice(0, at) + reading.slice(at + 1);
+        apart ??= [];
+        apart.push(at);
+      }
+      const made: Word = {
         surface,
         start,
         end,
-        reading: model.reading(word, written),
+        reading,
         base: model.base(word, written),
         pos: model.pos[model.kind[word] as number] as string,
         known: true,
-      });
+      };
+      if (apart) made.apart = apart;
+      words.push(made);
     }
   }
-  return readNumbers(input, words.reverse());
+  return everyday(input, readNumbers(input, words.reverse()));
 }

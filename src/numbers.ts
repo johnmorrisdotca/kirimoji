@@ -8,7 +8,7 @@ const digits = /^[0-9０-９]+(?:[,.，．][0-9０-９]+)*$/u;
 const kanjiNumber = /^[〇一二三四五六七八九十百千万億兆]+$/u;
 // A circle typed for 〇 between or after kanji digits, and two counts side by side, such as 一、二 (one or two).
 const circle = /^[○◯]$/u;
-const eitherOf = /^([一二三四五六七八九十]+)、([一二三四五六七八九十]+)$/u;
+const eitherOf = /^([一二三四五六七八九十0-9０-９]+)、([一二三四五六七八九十0-9０-９]+)$/u;
 const one = ["ゼロ", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュウ"];
 const kanjiDigit = "〇一二三四五六七八九";
 const places: Record<string, string> = { 十: "ジュウ", 百: "ヒャク", 千: "セン", 万: "マン", 億: "オク", 兆: "チョウ" };
@@ -111,6 +111,17 @@ const counters: Record<string, Counter> = {
   週: { reading: "シュウ", stop: s },
   週間: { reading: "シュウカン", stop: s },
   頭: { reading: "トウ", stop: s },
+  発: { reading: "ハツ", stop: hk, half: ["パツ", "1 3 4 6 8 10 100"] },
+  泊: { reading: "ハク", stop: hk, half: ["パク", "1 3 4 6 8 10 100"] },
+  歩: { reading: "ホ", stop: hk, half: ["ポ", "1 3 4 6 8 10 100"] },
+  缶: { reading: "カン", stop: hk },
+  キロ: { reading: "キロ", stop: hk },
+  キロメートル: { reading: "キロメートル", stop: hk },
+  センチ: { reading: "センチ", stop: s },
+  パーセント: { reading: "パーセント", stop: s },
+  ポイント: { reading: "ポイント", stop: s },
+  ページ: { reading: "ページ", stop: s },
+  トン: { reading: "トン", stop: s },
   秒: { reading: "ビョウ" },
   枚: { reading: "マイ" },
   台: { reading: "ダイ" },
@@ -122,8 +133,6 @@ const counters: Record<string, Counter> = {
   時間: { reading: "ジカン", four: "ヨ", nine: "ク" },
   月: { reading: "ガツ", four: "シ", seven: "シチ", nine: "ク" },
 };
-
-const family: Record<string, string> = { 母: "カア", 父: "トウ", 兄: "ニイ", 姉: "ネエ" };
 
 // The days of the month, and the counts of days, that are said in the old way.
 const days: Record<number, string> = {
@@ -195,7 +204,7 @@ export const isNumber = (surface: string): boolean => digits.test(surface) || ka
 
 /** Whether a word counts what a number before it says: 本, 人, 日. */
 export const isCounter = (surface: string): boolean =>
-  Object.hasOwn(counters, surface) || surface === "日" || surface === "つ";
+  Object.hasOwn(counters, surface) || surface === "日" || surface === "日間" || surface === "つ" || surface === "切れ";
 
 /** Joins the digits of one number into one word, and reads numbers and their counters. */
 export function readNumbers(input: string, words: Word[]): Word[] {
@@ -231,18 +240,22 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     }
   }
 
-  // In the family, 母さん is かあさん and 兄ちゃん にいちゃん, not はは and あに.
-  for (let i = 1; i < out.length; i++) {
-    const word = out[i - 1] as Word;
-    const reading = family[word.surface];
-    if (reading && /^(さん|ちゃん|様)$/.test((out[i] as Word).surface)) word.reading = reading;
-  }
-
   for (let i = 0; i < out.length; i++) {
     const first = out[i] as Word;
     // 日 after a day of the week is ビ: 木曜日.
     if (first.surface === "日" && out[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
     let inDigits = digits.test(first.surface);
+    // 何 before a counter is なん, and changes it as さん does: 何本 is なんぼん.
+    if (first.surface === "何") {
+      const next = out[i + 1];
+      if (next && next.start === first.end && isCounter(next.surface)) {
+        first.reading = "ナン";
+        next.counted = true;
+        if (next.surface === "日") next.reading = "ニチ";
+        else if (Object.hasOwn(counters, next.surface)) join([first.reading], 3, next, next.surface);
+      }
+      continue;
+    }
     if (!inDigits && !kanjiNumber.test(first.surface)) continue;
     let end = i + 1;
     let written = first.surface;
@@ -279,31 +292,38 @@ export function readNumbers(input: string, words: Word[]): Word[] {
     const value = numberValue(written);
     const next = out[end];
     const counter = next && next.start === (number[number.length - 1] as Word).end ? next : undefined;
+    if (counter && isCounter(counter.surface)) counter.counted = true;
     const tail = readings.length - 1;
-    if (counter?.surface === "日") {
+    if (counter?.surface === "日" || counter?.surface === "日間") {
       const month = out[i - 1]?.surface === "月";
-      const old = value === 1 && month ? "ツイタ" : days[value];
+      const old = value === 1 && month && counter.surface === "日" ? "ツイタ" : days[value];
       if (old) {
         readings = readings.map((_, n) => (n === 0 ? old : ""));
-        counter.reading = value === 1 ? "チ" : "カ";
+        counter.reading = value === 1 ? "チ" : `カ${counter.surface === "日間" ? "カン" : ""}`;
       } else {
         // 十四日 and 二十四日 end in よっか; the others end in にち.
         const fourth = value === 14 || value === 24;
         if (fourth) readings[tail] = (readings[tail] as string).replace(/ヨン$/, "ヨッ");
         if (value % 10 === 7) readings[tail] = (readings[tail] as string).replace(/ナナ$/, "シチ");
         if (value % 10 === 9) readings[tail] = (readings[tail] as string).replace(/キュウ$/, "ク");
-        counter.reading = fourth ? "カ" : "ニチ";
+        counter.reading = `${fourth ? "カ" : "ニチ"}${counter.surface === "日間" ? "カン" : ""}`;
       }
     } else if (counter?.surface === "人" && (value === 1 || value === 2)) {
       readings = [value === 1 ? "ヒト" : "フタ"];
       counter.reading = "リ";
-    } else if (counter?.surface === "つ" && value >= 1 && value <= 9) {
+    } else if ((counter?.surface === "つ" && value <= 9 && value >= 1) || (counter?.surface === "切れ" && value <= 2)) {
       readings = [things[value] as string];
     } else if (counter && (counter.surface === "歳" || counter.surface === "才") && value === 20) {
       readings = readings.map((_, n) => (n === 0 ? "ハタ" : ""));
       counter.reading = "チ";
     } else if (counter && Object.hasOwn(counters, counter.surface)) {
       join(readings, value, counter, counter.surface);
+      // 3分の2 is さんぶんのに, a part and no minute.
+      const then = out[end + 1];
+      if (counter.surface === "分" && then?.surface === "の" && isNumber(out[end + 2]?.surface ?? "")) {
+        readings[tail] = readings[tail]?.replace(/ッ$/, "ジュウ") as string;
+        counter.reading = "ブン";
+      }
     }
     number.forEach((word, n) => {
       word.reading = readings[n] as string;
