@@ -123,9 +123,7 @@ const days: Record<number, string> = {
   8: "ヨウ",
   9: "ココノ",
   10: "トオ",
-  14: "ジュウヨッ",
   20: "ハツ",
-  24: "ニジュウヨッ",
 };
 const things = ["", "ヒト", "フタ", "ミッ", "ヨッ", "イツ", "ムッ", "ナナ", "ヤッ", "ココノ"];
 const stopped: Record<string, string> = { チ: "ッ", ク: "ッ", ウ: "ッ" };
@@ -202,6 +200,8 @@ export function readNumbers(input: string, words: Word[]): Word[] {
 
   for (let i = 0; i < out.length; i++) {
     const first = out[i] as Word;
+    // 日 after a day of the week is ビ: 木曜日.
+    if (first.surface === "日" && out[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
     const inDigits = digits.test(first.surface);
     if (!inDigits && !kanjiNumber.test(first.surface)) continue;
     let end = i + 1;
@@ -231,9 +231,12 @@ export function readNumbers(input: string, words: Word[]): Word[] {
         readings = readings.map((_, n) => (n === 0 ? old : ""));
         counter.reading = value === 1 ? "チ" : "カ";
       } else {
+        // 十四日 and 二十四日 end in よっか; the others end in にち.
+        const fourth = value === 14 || value === 24;
+        if (fourth) readings[tail] = (readings[tail] as string).replace(/ヨン$/, "ヨッ");
         if (value % 10 === 7) readings[tail] = (readings[tail] as string).replace(/ナナ$/, "シチ");
         if (value % 10 === 9) readings[tail] = (readings[tail] as string).replace(/キュウ$/, "ク");
-        counter.reading = "ニチ";
+        counter.reading = fourth ? "カ" : "ニチ";
       }
     } else if (counter?.surface === "人" && (value === 1 || value === 2)) {
       readings = [value === 1 ? "ヒト" : "フタ"];
