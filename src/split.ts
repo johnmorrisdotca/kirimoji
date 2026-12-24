@@ -54,6 +54,11 @@ function kindOf(code: number): Kind {
   return kinds.SYMBOL as Kind;
 }
 
+// Two costs of this package's own, chosen on GSD dev and the everyday test.
+const namedBefore = 4000;
+const shortPiece = 5000;
+const honorifics = new Set(["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督"]);
+
 /**
  * Splits Japanese text into words, with the reading and the dictionary form of each.
  *
@@ -87,6 +92,10 @@ export function split(model: Model, input: string): Word[] {
   // A model without rules for a kind of character still gives a word for it.
   const anyGuess = [...model.unknown.values()][0] ?? [];
 
+  const proper = model.pos.indexOf("名詞-固有名詞");
+  const inKatakana = (at: number): boolean =>
+    at > 0 && at < length && kindOf(text.charCodeAt(at - 1)).name === "KATAKANA" && kindOf(text.charCodeAt(at)).name === "KATAKANA";
+
   const add = (
     start: number,
     end: number,
@@ -98,8 +107,11 @@ export function split(model: Model, input: string): Word[] {
   ): void => {
     let best = Number.POSITIVE_INFINITY;
     let bestNode = -1;
+    const honorific = honorifics.has(text.slice(start, end));
     for (let node = ends[boundary] as number; node >= 0; node = sameEnd[node] as number) {
-      const reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
+      let reached = (total[node] as number) + (costs[(previousClass[node] as number) * nextCount + next] as number);
+      // A name is likelier before さん than a word spelled the same way.
+      if (honorific && (row[node] as number) >= 0 && model.kind[row[node] as number] === proper) reached -= namedBefore;
       // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
       if (reached < best || (reached === best && node < bestNode)) {
         best = reached;
@@ -112,7 +124,9 @@ export function split(model: Model, input: string): Word[] {
     row.push(word);
     guess.push(unknown);
     previousClass.push(previous);
-    total.push(best + cost);
+    // A piece of one or two characters cut out of a longer run of katakana is likelier part of a word we lack.
+    const piece = end - start <= 2 && (inKatakana(start) || inKatakana(end));
+    total.push(best + cost + (piece ? shortPiece : 0));
     back.push(bestNode);
     sameEnd.push(ends[end] as number);
     ends[end] = node;
