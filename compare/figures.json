@@ -327,18 +327,66 @@
   "@sglkc/kuromoji": 17859288
  },
  "memory": {
-  "Intl.Segmenter": 9,
-  "tiny-segmenter": 9,
-  "budoux": 35,
-  "kuromoji": 409,
-  "@sglkc/kuromoji": 419,
-  "lindera (IPADIC)": 4,
-  "lindera (UniDic)": 11,
-  "sudachi (mode C)": 739,
-  "kirimoji xs": 37,
-  "kirimoji s": 32,
-  "kirimoji m1": 49,
-  "kirimoji m": 56
+  "Intl.Segmenter": {
+   "total": 18,
+   "private": 7,
+   "file": 11
+  },
+  "tiny-segmenter": {
+   "total": 15,
+   "private": 7,
+   "file": 8
+  },
+  "budoux": {
+   "total": 45,
+   "private": 31,
+   "file": 14
+  },
+  "kuromoji": {
+   "total": 323,
+   "private": 314,
+   "file": 9
+  },
+  "@sglkc/kuromoji": {
+   "total": 319,
+   "private": 310,
+   "file": 9
+  },
+  "lindera (IPADIC)": {
+   "total": 55,
+   "private": 3,
+   "file": 52
+  },
+  "lindera (UniDic)": {
+   "total": 152,
+   "private": 8,
+   "file": 144
+  },
+  "sudachi (mode C)": {
+   "total": 638,
+   "private": 622,
+   "file": 15
+  },
+  "kirimoji xs": {
+   "total": 36,
+   "private": 27,
+   "file": 9
+  },
+  "kirimoji s": {
+   "total": 37,
+   "private": 28,
+   "file": 9
+  },
+  "kirimoji m1": {
+   "total": 55,
+   "private": 46,
+   "file": 9
+  },
+  "kirimoji m": {
+   "total": 63,
+   "private": 54,
+   "file": 9
+  }
  },
  "speed": {
   "Intl.Segmenter": {
