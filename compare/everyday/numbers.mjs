@@ -133,7 +133,7 @@ export function hundreds() {
   return list.flatMap((pair) => {
     const [written, reading] = pair.split(" ");
     return [
-      ["counter", `全部で{${written}人|${alternatives(reading)}にん}います`],
+      ["counter", `全部で{${written}人|${reading.split("/").map((r) => `${r}にん`)}}います`],
       ["counter", `距離は約{${written}|${alternatives(reading)}}メートル`],
     ];
   });
