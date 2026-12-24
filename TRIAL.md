@@ -1,5 +1,20 @@
 # Trial
 
+**Verdict: build it** — for splitting with readings and dictionary forms at about 1 to 3 MB. Do not build it as a
+splitter alone under 200 kB: `tiny-segmenter` (9 kB) splits better than our model of that size.
+
+At 1.05 MB compressed it splits 92.8 to 93.7 of words right on the two test corpora (`Intl.Segmenter` 80 to 83,
+`kuromoji` 92 to 93 at 17.9 MB) and reads 91 to 94 of the words written with kanji (`kuromoji` 88 to 89). Those
+corpora follow UniDic's idea of a word, which favours us over IPADIC packages. On blog text cut by a third standard,
+`kuromoji` is a little ahead: 78.0 against 76.5 for borders and 75.4 against 73.0 for readings. So the honest claim
+is about the same quality as `kuromoji` for a seventeenth of the download, not better quality.
+
+| Measure | The bar, written first | Result | Met |
+| --- | --- | --- | --- |
+| Borders | 5 points above `Intl.Segmenter` at 1 MB or less | +12.4, +10.4, +3.9 (blogs) at 1.05 MB; +4.3 at 213 kB | Yes on the two test corpora, 49 kB over the size line; no on blogs |
+| Readings | within 2 points of `kuromoji` at 3 MB or less, or above it | +3.8, +5.4, -2.4 (blogs) at 1.05 MB | Yes on the two test corpora; 0.4 short on blogs |
+| Speed | at most 2 times slower than the fastest JavaScript package with readings | 2.3 times faster than `kuromoji`, level with native `lindera` on long text | Yes (provisional) |
+
 ## 1. Licences of the dictionaries (read before any code)
 
 A dictionary is usable: **UniDic 2.1.2 (UniDic-mecab, NINJAL)**, which its users may take under GPL, LGPL or the
@@ -15,7 +30,8 @@ conditions and disclaimer, and does not use the consortium's name to promote its
 | JMdict (in `jisho` and `kotoba`) | CC BY-SA 4.0 and the EDRDG's conditions | Allowed, but the data stays CC BY-SA, must be credited on screen and refreshed. It has no connection costs, so it cannot split text on its own. Not used. |
 
 The corpora are only measured against and are not shipped: UD Japanese GSD (CC BY-SA 4.0), UD Japanese PUD
-(CC BY-SA 3.0), KNBC 1.0 (3-clause BSD, Kyoto University).
+(CC BY-SA 3.0), KNBC 1.0 (3-clause BSD, Kyoto University). Tatoeba's Japanese sentences (CC BY 2.0 FR, 249,026)
+are counted to choose the words of a small model; no sentence is shipped. The model's notice is in `NOTICE.md`.
 
 ## 2. What "better" means (written before any code)
 
@@ -32,3 +48,147 @@ Choices are made on GSD dev only.
 
 Not worth building: borders within 2 points of `Intl.Segmenter` at the size a page would load, or readings that need a
 download close to kuromoji's to come near it.
+
+## 3. The rivals
+
+Weekly downloads are npm's for 16 to 22 December 2026. "Download" is what a page would fetch, gzip: code and
+dictionary. None of the READMEs gives a benchmark (searched for figures, not read in full).
+
+| Package | Version, released | Weekly | Licence | Download | What it says it is |
+| --- | --- | --- | --- | --- | --- |
+| `Intl.Segmenter` (built in) | Node 26 | — | — | 0 | word borders only |
+| `kuromoji` | 0.1.2, 2018 | 616,513 | Apache-2.0 | 17.9 MB | morphological analyzer (IPADIC); 41 MB unpacked |
+| `@sglkc/kuromoji` | 1.1.0, 2023 | 37,260 | Apache-2.0 | 17.9 MB | the same, for browsers |
+| `lindera` / `lindera-wasm` | 7.4.3, 24 December 2026 | 22,815 / 2,595 | MIT | 11.4 MB (IPADIC), 47.2 MB (UniDic) | analysis engine; dictionaries fetched apart |
+| `tiny-segmenter` | 0.2.0, 2016 | 65,036 | its own (TinySegmenter's) | 9 kB | "super compact" tokenizer, borders only |
+| `budoux` | 0.11.0, December 2026 | 308,220 | Apache-2.0 | 11 kB | phrases for line breaks, not words |
+| `sudachi` | 0.1.5, 2021 | 318 | Apache-2.0 | 69.6 MB | Sudachi in WebAssembly |
+| `mecab-wasm` | 1.0.3, 2021 | 208 | BSD-3-Clause | not measured; 57 MB unpacked | MeCab in WebAssembly, for browsers: not measured, it does not load in Node |
+
+`kuromojin` (501,290 a week) and `kuroshiro` (44,758, furigana) sit on top of `kuromoji`, so they are not measured
+apart. Outside JavaScript the names to know are MeCab, KyTea and Juman++ (C++), Vibrato, Lindera and sudachi.rs
+(Rust), and fugashi, SudachiPy and Janome (Python): none was run here.
+
+`sudachi` 0.1.5 returns nothing in two of its three modes, and its reading and dictionary-form fields are the wrong
+way round; it is measured in the mode that works, with the fields read the other way.
+
+## 4. What was built
+
+`split(model, text)` returns each word with offsets into the original text, reading, dictionary form, part of speech
+and whether the dictionary had it.
+
+- The cheapest path through the lattice of words (Viterbi 1967), with UniDic 2.1.2's costs, which were trained as a
+  conditional random field (Kudo, Yamamoto and Matsumoto 2004).
+- **Small models** are our own step. The 5,981 by 5,981 matrix of connection costs is brought down to classes of
+  words by weighted k-means (96 to 1,024 classes), and words are ranked by their own cost and by how often the full
+  model finds them in Tatoeba's sentences.
+- The word list is front coded and stored in columns; at load it becomes a trie in flat arrays (compare Aoe 1989 and
+  Daciuk and others 2000, which a later version could use). Pointwise prediction (Neubig, Nakata and Mori 2011) was
+  not tried. Nagata 1994 is the earlier model of this kind for Japanese.
+- Half-width katakana and ASCII are looked up in their full-width forms, and offsets point back into the input.
+- `test/slow.ts` prices every cut the slow way; 3,000 random dictionaries and texts agree. Offsets are tested with
+  emoji, half-width katakana and full-width letters.
+
+## 5. The comparison
+
+Corpora: GSD test (543 sentences, 13,034 words), PUD (1,000 sentences, 28,788 words), KNBC (4,186 blog sentences,
+66,922 words). Settings were chosen on GSD dev only. Another package's own dictionary decides what it calls a word:
+GSD and PUD follow UniDic (ours, `lindera` UniDic, `sudachi`), KNBC follows JUMAN (nobody here), none follows IPADIC.
+
+**Word F1** (both ends right), in percent:
+
+| Package | Download | GSD test | PUD | KNBC blogs |
+| --- | --- | --- | --- | --- |
+| `sudachi` | 69.6 MB | 97.3 | 96.5 | not run |
+| `lindera` UniDic | 47.2 MB | 96.9 | 96.2 | 78.2 |
+| viterbite all | 3.79 MB | 96.2 | 95.3 | 77.9 |
+| viterbite l | 3.14 MB | 96.1 | 95.2 | 77.8 |
+| viterbite m | 1.05 MB | 92.8 | 93.7 | 76.5 |
+| `lindera` IPADIC | 11.4 MB | 92.4 | 94.0 | 78.1 |
+| `kuromoji`, `@sglkc/kuromoji` | 17.9 MB | 92.2 | 93.2 | 78.0 |
+| `tiny-segmenter` | 9 kB | 87.2 | 89.2 | 71.4 |
+| viterbite s | 213 kB | 84.7 | 87.8 | 73.5 |
+| `Intl.Segmenter` | 0 | 80.4 | 83.3 | 72.6 |
+| viterbite xs | 66 kB | 60.3 | 65.7 | 54.2 |
+| `budoux` (phrases, not words) | 11 kB | 4.9 | 4.4 | 11.2 |
+
+**Readings** of words written with kanji (same borders and same reading), and **dictionary forms** of verbs,
+adjectives and auxiliaries, in percent. Spellings of long vowels count as the same.
+
+| Package | Readings GSD | PUD | KNBC | Forms GSD | PUD | KNBC |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sudachi` | 96.4 | 96.9 | — | 99.1 | 99.5 | — |
+| `lindera` UniDic | 96.2 | 96.9 | 74.9 | 99.1 | 99.5 | 46.8 |
+| viterbite all | 95.7 | 96.1 | 74.5 | 89.3 | 89.2 | 45.0 |
+| viterbite l | 95.6 | 96.1 | 74.5 | 89.1 | 89.1 | 44.8 |
+| viterbite m | 91.4 | 94.4 | 73.0 | 80.9 | 80.8 | 42.7 |
+| `lindera` IPADIC | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 | 43.0 |
+| `kuromoji` | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 | 43.0 |
+| viterbite s | 80.8 | 86.6 | 67.9 | 65.6 | 63.1 | 38.3 |
+| viterbite xs | 25.6 | 28.3 | 25.7 | 49.3 | 53.9 | 16.6 |
+
+Where a word is cut the same way, readings are equally good: on GSD `kuromoji` 97.3 and viterbite m 96.9. Its lower
+figure above comes from cutting words differently from the corpus. The other packages give no readings.
+
+**Hard cases**, share of the corpus's words found (GSD test and PUD; 1,676 names, 2,662 katakana words, 865 words
+after a number, 708 words UniDic 2.1.2 does not have):
+
+| Package | Names | Katakana | After a number | Not in UniDic |
+| --- | --- | --- | --- | --- |
+| `sudachi` | 94.2 / 92.5 | 98.1 / 94.7 | 96.7 / 98.1 | 25.0 / 35.3 |
+| `lindera` UniDic | 91.7 / 89.6 | 98.0 / 94.2 | 97.9 / 99.5 | 19.1 / 30.6 |
+| viterbite l | 91.1 / 89.6 | 97.8 / 94.1 | 97.1 / 96.1 | 15.4 / 27.6 |
+| viterbite m | 75.4 / 88.9 | 98.0 / 94.4 | 97.1 / 96.5 | 16.9 / 29.0 |
+| `lindera` IPADIC | 85.9 / 92.3 | 85.6 / 90.1 | 95.0 / 94.7 | 77.2 / 89.5 |
+| `kuromoji` | 83.1 / 80.8 | 82.4 / 80.1 | 95.0 / 94.7 | 75.7 / 78.8 |
+| `tiny-segmenter` | 86.9 / 94.6 | 80.2 / 85.6 | 84.7 / 86.7 | 41.2 / 49.8 |
+| `Intl.Segmenter` | 80.5 / 83.8 | 84.3 / 85.9 | 83.9 / 84.8 | 65.4 / 76.7 |
+
+"Not in UniDic" is measured against our own dictionary, so it is hard on everything built from UniDic.
+
+**Speed**, provisional: the computer had a load of 27 to 36 on 20 cores. Compare ratios only. Best of 9 turns in one
+process; first result is import, dictionary load and one sentence in a new process, best of 5, from local disk.
+
+| Package | Long text, characters/s | Short messages | First result |
+| --- | --- | --- | --- |
+| `Intl.Segmenter` | 4,654,000 | 3,394,000 | 10 ms |
+| viterbite xs | 1,303,000 | 1,710,000 | 6 ms |
+| `budoux` | 1,030,000 | 1,150,000 | 73 ms |
+| viterbite s | 1,011,000 | 1,244,000 | 12 ms |
+| `lindera` IPADIC (native) | 936,000 | 705,000 | 6 ms |
+| viterbite m | 934,000 | 1,058,000 | 31 ms |
+| viterbite l | 880,000 | 895,000 | 90 ms |
+| viterbite all | 839,000 | 887,000 | 140 ms |
+| `lindera` UniDic (native) | 550,000 | 437,000 | 6 ms |
+| `@sglkc/kuromoji` | 425,000 | 428,000 | 133 ms |
+| `kuromoji` | 411,000 | 439,000 | 127 ms |
+| `tiny-segmenter` | 408,000 | 418,000 | 2 ms |
+| `sudachi` (small sample) | 13,000 | 226 | 3,082 ms |
+
+`lindera` was timed as its native Node add-on, its sizes are of the WebAssembly build and release dictionaries; the
+WebAssembly build's speed was not measured.
+
+## 6. What we win and lose
+
+Win: download size for a given quality with readings; faster than `kuromoji`; dictionary forms and offsets; long
+katakana words.
+
+Lose: under about 500 kB, splitting is worse than `tiny-segmenter`. Words the dictionary lacks, and names in small
+models. Dictionary forms at 1 MB (80.9 against `kuromoji`'s 86.9). Everything on quality to UniDic `lindera` and
+`sudachi`, at 12 to 70 times the download. First result against native `lindera`.
+
+Untested: any browser, a phone, memory use, Bun and Deno. The 66 to 1,049 kB settings were tuned in few steps.
+
+## 7. Next steps
+
+1. Give each word its own correction for what its class loses. With every word, dictionary forms are 89 where the
+   full matrix gives 99: on GSD dev the commonest cases are い of いる (iru, "to
+   be") taken for いく (iku, "to go").
+2. Count words in more text than Tatoeba's conversational sentences, and set the cuts for 300 kB and 1 MB with it;
+   read the licence of a newer UniDic.
+3. Try it in browsers and on a phone (load time, memory, a worker), then decide the model files' packaging.
+
+## Running it again
+
+`npm run data`, `npm run build`, `npm run model`, `sh compare/quality.sh`, `node compare/bench.mjs` (install
+`compare/` with `npm install --ignore-scripts`; `lindera`'s dictionaries go in `data/` from its 7.4.3 release).
