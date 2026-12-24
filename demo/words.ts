@@ -34,7 +34,6 @@ export const WORDS = {
       "Afterwards a few rules read numbers with their counters and choose the everyday reading. The guide “How a sentence is split” shows each step.",
     lattice: "Dictionary words at each character",
     none: "none",
-    credits: "Dictionary: UniDic-mecab 2.1.2 (BSD).",
   },
   ja: {
     what: "日本語の語と読み",
@@ -71,7 +70,6 @@ export const WORDS = {
       "このあと、いくつかのきまりで数と助数詞を読み、ふだんの読みを選びます。「文の分け方」のガイドで各段階を説明しています。",
     lattice: "文字ごとの辞書の語",
     none: "なし",
-    credits: "辞書：UniDic-mecab 2.1.2（BSD）。",
   },
 } as const;
 

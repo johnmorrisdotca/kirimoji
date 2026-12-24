@@ -241,13 +241,6 @@ function speak(): void {
       { name: "Kirimoji", what: words.what, description: words.description },
     ]),
   );
-  const credits = document.querySelector("kazoku-page-credits") as HTMLElement & { credits: unknown };
-  credits.credits = Object.fromEntries(
-    Object.entries(WORDS).map(([name, words]) => [
-      name,
-      words.credits,
-    ]),
-  );
   $("examples").replaceChildren(
     ...EXAMPLES.map(([id, example]) => {
       const button = element("button", EXAMPLE_NAMES[language()][id]);
