@@ -120,7 +120,10 @@ function units(words: readonly Word[]): Unit[] {
 }
 
 const mark = /^[\p{M}ﾞﾟ]$/u;
-const written = (kana: string): string => hiragana(kana.normalize("NFKC").replace(/\p{M}/gu, ""));
+const written = (kana: string): string => {
+  const plain = kana.normalize("NFKC");
+  return hiragana(plain.length > 1 ? plain.replace(/\p{M}/gu, "") : plain);
+};
 
 /** Stretches `[from, to, reading]` of one word; the reading is empty over the kana it is written with. */
 function align(surface: string, reading: string): [number, number, string][] {
@@ -133,7 +136,8 @@ function align(surface: string, reading: string): [number, number, string][] {
     const isWritten = added ? !!last.kana : isKana(c) && !kanji.test(c);
     if (last && !!last.kana === isWritten) {
       last.to = i + c.length;
-      if (isWritten) last.kana = written(surface.slice(last.from, last.to));
+      // A voicing mark changes the kana before it, so the run is read again.
+      if (isWritten) last.kana = added ? written(surface.slice(last.from, last.to)) : last.kana + written(c);
     } else runs.push({ from: i, to: i + c.length, kana: isWritten ? written(c) : "" });
     i += c.length;
   }
@@ -145,7 +149,7 @@ function align(surface: string, reading: string): [number, number, string][] {
   // Every way the written kana fit the reading, up to two: a second one means the split is not certain.
   const ways: string[][] = [];
   // Where nothing fits from: without this, a reading that does not fit is tried in every way there is.
-  const dead = new Set<number>();
+  let dead: Set<number> | undefined;
   const place = (run: number, at: number, taken: string[]): void => {
     if (ways.length > 1) return;
     const here = runs[run];
@@ -158,10 +162,13 @@ function align(surface: string, reading: string): [number, number, string][] {
       return;
     }
     const state = run * (reading.length + 1) + at;
-    if (dead.has(state)) return;
+    if (dead?.has(state)) return;
     const found = ways.length;
     for (let end = at + 1; end <= reading.length; end++) place(run + 1, end, [...taken, reading.slice(at, end)]);
-    if (ways.length === found) dead.add(state);
+    if (ways.length === found) {
+      dead ??= new Set();
+      dead.add(state);
+    }
   };
   place(0, 0, []);
   if (ways.length === 1) return runs.map((run, i) => [run.from, run.to, (ways[0] as string[])[i] as string]);

@@ -181,7 +181,12 @@ function clues(input: string): (clue: RegExp, from: number, to: number) => boole
 
 /** Puts the everyday reading on the words of one text. */
 export function everyday(input: string, words: Word[]): Word[] {
-  const found = clues(input);
+  // Made at the first clue asked for: most texts ask for none.
+  let looked: ReturnType<typeof clues> | undefined;
+  const found = (clue: RegExp, from: number, to: number): boolean => {
+    looked ??= clues(input);
+    return looked(clue, from, to);
+  };
   const around = (clue: RegExp, at: number): boolean => found(clue, at - near, at + near);
   for (let i = 0; i < words.length; i++) {
     const word = words[i] as Word;
