@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "noEmit": true, "rootDir": "..", "declaration": false },
+  "compilerOptions": { "noEmit": true, "resolveJsonModule": true, "rootDir": "..", "declaration": false },
   "include": ["*.ts", "../src"]
 }

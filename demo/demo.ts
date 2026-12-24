@@ -2,7 +2,8 @@ import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
-import { furigana, type Model, openModel, read, rubyHtml, split, type Word } from "../src/index.js";
+import figures from "../compare/figures.json" with { type: "json" };
+import { furigana, type Model, openModel, posName, read, split, type Word } from "../src/index.js";
 import { EXAMPLE_NAMES, EXAMPLES, WORDS } from "./words.js";
 
 type Key = keyof typeof WORDS.en;
@@ -27,20 +28,28 @@ const element = <K extends keyof HTMLElementTagNameMap>(name: K, ...children: (N
   return node;
 };
 const pressed = (group: HTMLElement, chosen: Element) => {
-  for (const button of group.querySelectorAll("button"))
-    button.setAttribute("aria-pressed", String(button === chosen));
+  for (const button of group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button === chosen));
 };
 
 let model: Model | undefined;
-let view = "words";
+let view = "furigana";
 let units: "short" | "long" = "short";
 let tables: Record<"en" | "ja", Table[]> | undefined;
-let chosenTable = "ahead";
+let chosenTable = "summary";
 const text = $("text") as HTMLTextAreaElement;
 
 // ---- A sortable table ----
 
-function sortable(heads: string[], rows: { ours?: boolean; cells: Cell[] }[]): HTMLTableElement {
+interface Column {
+  head: string;
+  /** Left out on a narrow screen. */
+  wide?: boolean;
+}
+
+function sortable(
+  columns: Column[],
+  rows: { ours?: boolean; cells: (Cell & { under?: string })[] }[],
+): HTMLTableElement {
   const body = element("tbody");
   const lines = rows.map(({ ours, cells }) => {
     const line = element(
@@ -49,20 +58,27 @@ function sortable(heads: string[], rows: { ours?: boolean; cells: Cell[] }[]): H
         const node = element(i === 0 ? "th" : "td", cell.words);
         if (i === 0) node.setAttribute("scope", "row");
         else if (typeof cell.value !== "string") node.className = "number";
+        if (columns[i]?.wide) node.classList.add("wide");
+        if (cell.under) {
+          const under = element("small", cell.under);
+          under.className = "under";
+          node.append(under);
+        }
         return node;
       }),
     );
     line.toggleAttribute("data-ours", Boolean(ours));
     return { line, cells };
   });
-  const columns: HTMLTableCellElement[] = heads.map((words, at) => {
+  const heads: HTMLTableCellElement[] = columns.map(({ head: words, wide }, at) => {
     const button = element("button", words);
     button.type = "button";
     const head = element("th", button);
     head.scope = "col";
+    if (wide) head.className = "wide";
     button.addEventListener("click", () => {
       const up = head.getAttribute("aria-sort") !== "ascending";
-      for (const one of columns) one.removeAttribute("aria-sort");
+      for (const one of heads) one.removeAttribute("aria-sort");
       head.setAttribute("aria-sort", up ? "ascending" : "descending");
       lines.sort((a, b) => {
         const one = (a.cells[at] as Cell).value;
@@ -78,39 +94,137 @@ function sortable(heads: string[], rows: { ours?: boolean; cells: Cell[] }[]): H
     return head;
   });
   body.append(...lines.map(({ line }) => line));
-  return element("table", element("thead", element("tr", ...columns)), body);
+  return element("table", element("thead", element("tr", ...heads)), body);
 }
 
 // ---- Try it ----
 
 const plain = (value: string): Cell => ({ words: value, value });
+const kindOfWord = (word: Word) => posName(word.pos, language());
+const inLatin = (word: Word) =>
+  word.reading ? read(word.surface, [{ ...word, start: 0, end: word.surface.length }], "latin") : "";
+const isMark = (word: Word) => /記号|空白/.test(word.pos);
+
+function drawDetails(word?: Word): void {
+  const box = $("details");
+  if (!word) {
+    const hint = element("p", view === "furigana" ? say("hint") : "");
+    hint.className = "quiet";
+    box.replaceChildren(hint);
+    return;
+  }
+  const list = element("dl");
+  const add = (name: Key, value: string, also?: string) => {
+    const shown = element("dd", value || "—");
+    if (also) {
+      const small = element("small", also);
+      small.lang = "ja";
+      shown.append(" ", small);
+    }
+    list.append(element("div", element("dt", say(name)), shown));
+  };
+  add("word", word.surface);
+  add("reading", word.reading, inLatin(word));
+  add("base", word.base);
+  add("part", kindOfWord(word), language() === "ja" ? undefined : word.pos);
+  box.replaceChildren(list);
+}
+
+/** The words with their readings over them, each a thing to tap. Words a reading spans together stay together. */
+function prettily(input: string, words: Word[]): HTMLElement {
+  const box = element("div");
+  box.className = "furigana";
+  box.lang = "ja";
+  const parts = furigana(input, words);
+  let at = 0;
+  for (let i = 0; i < words.length; i++) {
+    const first = words[i] as Word;
+    let end = first.end;
+    // A reading over more than one word (一人) makes one thing of them.
+    for (;;) {
+      const over = parts.find((part) => part.reading && part.start < end && part.end > end);
+      if (!over) break;
+      end = over.end;
+      while (words[i + 1] && (words[i + 1] as Word).start < end) end = Math.max(end, (words[++i] as Word).end);
+    }
+    box.append(input.slice(at, first.start));
+    at = end;
+    const node = element("span");
+    for (const part of parts) {
+      if (part.end <= first.start || part.start >= end) continue;
+      if (part.reading) node.append(element("ruby", part.text, element("rt", part.reading)));
+      else node.append(input.slice(Math.max(part.start, first.start), Math.min(part.end, end)));
+    }
+    if (!isMark(first)) {
+      node.className = "word";
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      const choose = () => {
+        for (const other of box.querySelectorAll(".word")) other.removeAttribute("aria-pressed");
+        node.setAttribute("aria-pressed", "true");
+        drawDetails(first);
+      };
+      node.addEventListener("click", choose);
+      node.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        choose();
+      });
+    }
+    box.append(node);
+  }
+  box.append(input.slice(at));
+  return box;
+}
 
 function drawResult(): void {
+  const input = text.value;
+  const example = EXAMPLES.find(([, japanese]) => japanese === input);
+  $("meaning").textContent = language() === "en" ? (example?.[2] ?? "") : "";
   const result = $("result");
   if (!model) return;
-  const input = text.value;
   const start = performance.now();
   const words = split(model, input, { units });
   const ms = Math.max(1, Math.round(performance.now() - start));
   $("status").textContent = say("split").replace("{words}", String(words.length)).replace("{ms}", String(ms));
+  const long = words.length > 60;
+  result.classList.toggle("long", long);
+  $("count").textContent =
+    view === "words" ? say(long ? "scroll" : "count").replace("{words}", String(words.length)) : "";
+  drawDetails();
   if (view === "words") {
-    const rows = words.map((word) => ({
-      cells: [
-        plain(word.surface),
-        plain(word.reading),
-        plain(word.reading ? read(word.surface, [{ ...word, start: 0, end: word.surface.length }], "latin") : ""),
-        plain(word.base),
-        plain(word.pos),
-      ],
-    }));
-    result.replaceChildren(sortable([say("word"), say("reading"), say("latin"), say("base"), say("part")], rows));
+    const columns = [
+      { head: say("word") },
+      { head: say("reading") },
+      { head: say("part") },
+      { head: say("latin"), wide: true },
+      { head: say("base"), wide: true },
+    ];
+    const rows = words.map((word) => {
+      const latin = inLatin(word);
+      return {
+        cells: [
+          { ...plain(word.surface), under: isMark(word) ? "" : [latin, word.base].filter(Boolean).join(" · ") },
+          plain(word.reading),
+          { ...plain(kindOfWord(word)), under: "" },
+          plain(latin),
+          plain(word.base),
+        ],
+      };
+    });
+    const table = sortable(columns, rows);
+    if (language() === "en") {
+      for (const [i, row] of [...table.querySelectorAll("tbody tr")].entries()) {
+        const cell = row.children[2] as HTMLElement;
+        const name = element("small", (words[i] as Word).pos);
+        name.lang = "ja";
+        name.className = "japanese";
+        cell.append(name);
+      }
+    }
+    result.replaceChildren(table);
   } else if (view === "furigana") {
-    const box = element("div");
-    box.className = "furigana";
-    box.lang = "ja";
-    // rubyHtml escapes what was typed.
-    box.innerHTML = rubyHtml(furigana(input, words));
-    result.replaceChildren(box);
+    result.replaceChildren(prettily(input, words));
   } else {
     const list = element("dl");
     list.className = "readings";
@@ -194,7 +308,12 @@ function drawTable(): void {
   );
   $("table-title").textContent = table.title;
   $("table-note").textContent = table.note;
-  $("table").replaceChildren(sortable(table.heads, table.rows));
+  $("table").replaceChildren(
+    sortable(
+      table.heads.map((head) => ({ head })),
+      table.rows,
+    ),
+  );
 }
 
 // ---- Tabs and language ----
@@ -234,13 +353,13 @@ function speak(): void {
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-docs]")) link.href = `docs/${folder}`;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-guide]"))
     link.href = `docs/${folder}guides/${link.dataset.guide}.html`;
-  const header = document.querySelector("kazoku-page-header") as HTMLElement & { texts: unknown };
-  header.texts = Object.fromEntries(
-    Object.entries(WORDS).map(([name, words]) => [
-      name,
-      { name: "Kirimoji", what: words.what, description: words.description },
-    ]),
-  );
+  const percent = (one: { without: number; plain: number }) => ((100 * one.without) / one.plain).toFixed(1);
+  const { unseen } = figures.whole;
+  (document.querySelector('[data-say="pitch"]') as HTMLElement).textContent = say("pitch")
+    .replace("{ours}", percent(unseen["kirimoji m"]))
+    .replace("{theirs}", percent(unseen.kuroshiro));
+  document.title =
+    language() === "ja" ? "Kirimoji 切り文字：日本語の語と読み" : "Kirimoji: Japanese words and readings";
   $("examples").replaceChildren(
     ...EXAMPLES.map(([id, example]) => {
       const button = element("button", EXAMPLE_NAMES[language()][id]);

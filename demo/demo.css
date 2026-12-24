@@ -19,29 +19,6 @@
   --accent: light-dark(#b5452c, #c87e6a);
 }
 
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-bottom: 12px;
-}
-.top kazoku-page-header::part(link) {
-  display: none;
-}
-.top nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-}
-.top nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height);
-}
-
 fieldset {
   margin: 0;
   min-width: 0;
@@ -59,8 +36,23 @@ fieldset.fam-seg {
   gap: 16px;
 }
 @media (max-width: 759px) {
+  /* One column: the text, then what comes of it, then the examples and the other choices. */
   .two {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .two > .side {
+    display: contents;
+  }
+  #examples,
+  .side > span.fam-label,
+  #units,
+  #status {
+    order: 1;
+  }
+  .side > fieldset {
+    align-self: flex-start;
   }
 }
 .side {
@@ -79,21 +71,96 @@ textarea {
   font-size: 0.85rem;
 }
 
-/* Results and long tables scroll in their own box, so that the choices stay on the screen. */
-.result,
+/* Comparison tables and the lattice scroll in their own box, so that the choices stay on the screen. */
 .lattice,
 .table {
   overflow: auto;
   max-height: min(60vh, 34rem);
 }
+/* A short result is shown whole. A long one scrolls, with a shadow at the edge that has more beyond it. */
+.result {
+  overflow: auto;
+}
+.result.long {
+  max-height: min(65vh, 36rem);
+  background:
+    linear-gradient(var(--surface) 30%, transparent) top / 100% 40px no-repeat local,
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 40px no-repeat local,
+    linear-gradient(color-mix(in srgb, var(--ink) 25%, transparent), transparent) top / 100% 14px no-repeat scroll,
+    linear-gradient(transparent, color-mix(in srgb, var(--ink) 25%, transparent)) bottom / 100% 14px no-repeat scroll;
+}
+.meaning {
+  margin: 0;
+  color: var(--muted);
+}
+.meaning:empty {
+  display: none;
+}
+#count:empty {
+  display: none;
+}
 .furigana {
-  font-size: 1.6rem;
-  line-height: 2.4;
+  font-size: 1.8rem;
+  line-height: 2.3;
   white-space: pre-wrap;
 }
 .furigana rt {
   font-size: 0.5em;
   color: var(--muted);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.furigana .word {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--on) 10%, transparent);
+  cursor: pointer;
+}
+.furigana .word:hover {
+  background: color-mix(in srgb, var(--on) 20%, transparent);
+}
+.furigana .word[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--on) 26%, transparent);
+  box-shadow: inset 0 0 0 2px var(--on);
+}
+.details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+.details dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.details dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+small.japanese {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+small.under {
+  display: none;
+}
+@media (max-width: 759px) {
+  .result .wide {
+    display: none;
+  }
+  .result small.under {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .result th,
+  .result td {
+    padding: 6px;
+  }
 }
 .readings dt {
   color: var(--muted);

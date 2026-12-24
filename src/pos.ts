@@ -23,7 +23,8 @@ const names: Record<string, string> = {
  * The English name of a part of speech: noun, proper noun, particle, verb and so on.
  *
  * @param pos - A word's `pos`, as UniDic names it: 名詞-固有名詞.
- * @returns The English name, or `pos` itself when it has none.
+ * @param language - `"en"` (the default) for English, `"ja"` for the dictionary's own name, unchanged.
+ * @returns The name, or `pos` itself when it has none.
  * @example
  * ```ts
  * import { posName } from "@johnmorrisdotca/kirimoji";
@@ -31,4 +32,5 @@ const names: Record<string, string> = {
  * console.log(posName("名詞-固有名詞"), posName("助詞-格助詞")); // proper noun particle
  * ```
  */
-export const posName = (pos: string): string => names[pos] ?? names[pos.split("-")[0] as string] ?? pos;
+export const posName = (pos: string, language: "en" | "ja" = "en"): string =>
+  language === "ja" ? pos : (names[pos] ?? names[pos.split("-")[0] as string] ?? pos);

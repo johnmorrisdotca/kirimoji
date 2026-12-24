@@ -15,8 +15,9 @@ No translation and no meanings, no line breaking, no layout of furigana. It take
   *namamono*), 辛い (*karai* or *tsurai*), 金, 間, 角 and 行った (*itta* or *okonatta*) are decided by a few signs.
 - **Names** with two readings get the commoner one.
 - **Rare words** can be missing from the model, and then stay in kanji: 俯く, 呻く and 孵る are three.
-- **Words the dictionary lacks** are guesses (`known: false`). On news text the package finds fewer of them than
-  `kuromoji` does: see [the comparison](comparison.md#where-others-are-better).
+- **Words the dictionary lacks** are guesses (`known: false`), and newer words and names are the weak spot: 推し活 comes
+  out as 推し and 活, the given name 玄師 as 玄 and 師, and 映え is read はえ where ばえ is meant. See
+  [the comparison](comparison.md#where-others-are-better).
 - **Long words** join only what is described in [readings](readings.md#long-words). A voicing that only the whole word
   has is missed.
 - **Latin letters in the text**, such as CD and UFO, are left as they are.

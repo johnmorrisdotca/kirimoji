@@ -11,11 +11,15 @@
 </head>
 <body>
 <main>
-  <header class="top">
-    <kazoku-page-header name="Kirimoji" what="Japanese words and readings" meta></kazoku-page-header>
-    <nav id="site" aria-label="Site">
+  <header>
+    <div class="intro">
+      <h1>Kirimoji<span lang="ja">切り文字</span></h1>
+      <p data-say="pitch">Words, readings and furigana for Japanese text.</p>
+      <p class="name"><span data-say="name">The name is “cut letters”: a text is cut into its words.</span> <a href="https://github.com/johnmorrisdotca/kirimoji#the-name--名前" data-say="nameLink">About the name</a></p>
+    </div>
+    <nav aria-label="Site">
       <a data-docs href="docs/" data-say="docs">Docs</a>
-      <a data-guide="how-it-works" href="docs/guides/how-it-works.html" data-say="explained">How a sentence is split</a>
+      <a href="api.html">API</a>
       <kazoku-language-picker languages="en ja" address storage="kirimoji.lang"></kazoku-language-picker>
       <kazoku-menu which="menu" class="fam-menu">
         <div class="fam-menu-row"><span class="fam-menu-label" data-say="theme">Theme</span><kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch></div>
@@ -37,7 +41,8 @@
       <div class="two">
         <div class="side">
           <label class="fam-label" for="text" data-say="text">Japanese text</label>
-          <textarea id="text" class="fam-field" rows="5" maxlength="5000" spellcheck="false" lang="ja">東京へ行きました。図書館で大学生が本を読んでいます。</textarea>
+          <textarea id="text" class="fam-field" rows="3" maxlength="5000" spellcheck="false" lang="ja">市場で魚を買い、株式市場の話をした。</textarea>
+          <p id="meaning" class="meaning" lang="en"></p>
           <fieldset class="fam-actions" id="examples" data-say-label="examples" aria-label="Examples"></fieldset>
           <span class="fam-label" data-say="length">Words</span>
           <fieldset class="fam-seg" id="units" data-say-label="length" aria-label="Words">
@@ -48,12 +53,14 @@
         </div>
         <div class="side">
           <fieldset class="fam-seg" id="views" data-say-label="show" aria-label="Show">
-            <button type="button" data-view="words" aria-pressed="true" data-say="words">Words</button>
-            <button type="button" data-view="furigana" aria-pressed="false" data-say="furigana">Furigana</button>
+            <button type="button" data-view="furigana" aria-pressed="true" data-say="furigana">Furigana</button>
+            <button type="button" data-view="words" aria-pressed="false" data-say="words">Words</button>
             <button type="button" data-view="readings" aria-pressed="false" data-say="readings">Readings</button>
           </fieldset>
+          <p id="count" class="quiet"></p>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
           <section id="result" class="result" tabindex="0" aria-live="polite" data-say-label="result" aria-label="Result"></section>
+          <div id="details" class="details" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -74,6 +81,7 @@
     </section>
   </div>
 
+  <footer><span data-say="install">Not on npm yet.</span><span><a href="https://github.com/johnmorrisdotca/kirimoji/blob/main/LICENSE">MIT</a> © John Morris</span></footer>
   <kazoku-page-credits credits="Dictionary: UniDic-mecab 2.1.2 (BSD)." credits-ja="辞書：UniDic-mecab 2.1.2（BSD）。" href="licences.txt"></kazoku-page-credits>
 </main>
 <script type="module" src="demo.js"></script>

@@ -120,6 +120,7 @@
       "vue": "no component: the functions return strings and plain arrays that any framework shows",
       "svelte": "no component: the functions return strings and plain arrays that any framework shows",
       "angular": "no component: the functions return strings and plain arrays that any framework shows",
+      "page-frame": "the demo writes the family demos' header by hand (name with its kanji, what it is, the line about the name, Docs, API, language and menu), which kazoku-page-header does not draw; the credit line is kazoku-page-credits",
       "family-files": "the shared styles, parts and docs site come from kazoku-ui, but its family list does not hold this package yet"
     }
   }

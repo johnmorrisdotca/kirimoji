@@ -42,7 +42,7 @@ console.log(read(model, "東京に行った", "latin"));
 | `start`, `end` | Where it stands, so that `text.slice(start, end)` is `surface`. |
 | `reading` | In katakana. Empty for marks, Latin letters and words the dictionary lacks and cannot be read. |
 | `base` | The dictionary form: 行っ gives 行く. |
-| `pos` | The part of speech, as the UniDic dictionary names it. |
+| `pos` | The part of speech, as the UniDic dictionary names it. `posName(pos)` gives the English name: noun, particle, verb. |
 | `known` | `false` when the dictionary has no such word. |
 
 ## Choosing a model

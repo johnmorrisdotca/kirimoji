@@ -42,7 +42,7 @@ console.log(read(model, "東京に行った", "latin"));
 | `start`、`end` | 語の位置です。`text.slice(start, end)` が `surface` になります。 |
 | `reading` | カタカナの読みです。記号、ローマ字、辞書になくて読めない語では空です。 |
 | `base` | 辞書の形です。行っ は 行く になります。 |
-| `pos` | 品詞です。名前はUniDic辞書のものです。 |
+| `pos` | 品詞です。名前はUniDic辞書のものです。`posName(pos)` で英語の名前（noun、particle、verbなど）になります。 |
 | `known` | 辞書にない語では `false` です。 |
 
 ## モデルの選び方

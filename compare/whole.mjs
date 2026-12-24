@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { read } from "../dist/index.js";
-import { kirimoji } from "./systems.mjs";
+import { kirimoji, systems as packages } from "./systems.mjs";
 
 const require = createRequire(import.meta.url);
 const [part = "working", ...models] = process.argv.slice(2);
@@ -31,13 +31,19 @@ const sentences = readFileSync(new URL("../data/tatoeba-read/jpn_transcriptions.
   .filter(({ gold }) => !/\p{sc=Han}/u.test(gold));
 
 const systems = {};
-if (process.env.ALONE !== "1") {
+if (process.env.ALONE !== "1" && !process.env.OTHERS) {
   const Kuroshiro = require("kuroshiro").default ?? require("kuroshiro");
   const kuroshiro = new Kuroshiro();
   await kuroshiro.init(new (require("kuroshiro-analyzer-kuromoji"))());
   systems.kuroshiro = (text) => kuroshiro.convert(text, { to: "hiragana" });
 }
-for (const name of models.length ? models : ["m"]) {
+// OTHERS=a,b reads with those packages instead, each word's reading after the last, and a word without one as written.
+const others = process.env.OTHERS?.split(",") ?? [];
+for (const name of others) {
+  const run = await packages[name]();
+  systems[name] = async (text) => run(text).map((word) => word.reading || word.surface).join("");
+}
+for (const name of others.length ? [] : models.length ? models : ["m"]) {
   const split = await kirimoji(name);
   systems[`kirimoji ${name}`] = async (text) => read(text, split(text), "hiragana");
 }
@@ -63,4 +69,4 @@ for (const [name, say] of Object.entries(systems)) {
 }
 for (const line of listed) console.log(line);
 mkdirSync(new URL("results/", import.meta.url), { recursive: true });
-writeFileSync(new URL(`results/whole-${part}.json`, import.meta.url), JSON.stringify(counts, null, 1));
+writeFileSync(new URL(`results/whole-${part}${others.length ? "-others" : ""}.json`, import.meta.url), JSON.stringify(counts, null, 1));

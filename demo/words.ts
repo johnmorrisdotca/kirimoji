@@ -1,9 +1,14 @@
 export const WORDS = {
   en: {
-    what: "Japanese words and readings",
-    description: "Splits Japanese text into words with readings, furigana and dictionary forms, in your browser.",
+    pitch:
+      "Words and furigana for Japanese text from a 1.5 MB download (kuromoji: 17.9 MB), with {ours}% of whole sentences read right (kuroshiro, on kuromoji: {theirs}%).",
+    name: "The name is “cut letters”: a text is cut into its words.",
+    nameLink: "About the name",
+    install: "Not on npm yet.",
     docs: "Docs",
-    explained: "How a sentence is split",
+    hint: "Tap a word to see how it is read, its dictionary form and what kind of word it is.",
+    count: "{words} words",
+    scroll: "{words} words: scroll for the rest",
     theme: "Theme",
     try: "Try it",
     how: "How it splits",
@@ -36,10 +41,15 @@ export const WORDS = {
     none: "none",
   },
   ja: {
-    what: "日本語の語と読み",
-    description: "日本語の文章を語に分け、読み、ふりがな、辞書の形を付けます。ブラウザーの中で動きます。",
+    pitch:
+      "日本語の文章を語に分けてふりがなを付けます。ダウンロードは1.5 MB（kuromojiは17.9 MB）、文全体を正しく読めた割合は{ours}%（kuromojiを使うkuroshiroは{theirs}%）。",
+    name: "名前は「切り文字」です。文章を語に切り分けます。",
+    nameLink: "名前について",
+    install: "まだnpmにありません。",
     docs: "ドキュメント",
-    explained: "文の分け方",
+    hint: "語を押すと、読み、辞書の形、品詞が表示されます。",
+    count: "{words}語",
+    scroll: "{words}語（続きはスクロール）",
     theme: "テーマ",
     try: "試す",
     how: "分け方",
@@ -73,15 +83,48 @@ export const WORDS = {
   },
 } as const;
 
+// Each example with what it says in English, for a visitor who reads no Japanese.
 export const EXAMPLES = [
-  ["travel", "東京へ行きました。図書館で大学生が本を読んでいます。"],
-  ["numbers", "3月20日の午後4時半に、1人1,200円で3本買った。"],
-  ["names", "佐藤さんは京都府の北大路駅の近くに住んでいます。"],
-  ["neighbours", "会議中だが、世界中の人気を集めた方にお会いした。"],
-  ["everyday", "今日は私の誕生日だから、お寿司を食べに行こう。"],
+  [
+    "two",
+    "市場で魚を買い、株式市場の話をした。",
+    "I bought fish at the market and talked about the stock market. (市場 is read ichiba, then shijō.)",
+  ],
+  [
+    "numbers",
+    "3月20日の午後4時半に、1人1,200円で3本買った。",
+    "At half past four in the afternoon on 20 March I bought three, at 1,200 yen a person.",
+  ],
+  [
+    "people",
+    "佐藤さんは京都府の北大路駅の近くに住んでいます。",
+    "Mr Sato lives near Kitaoji station in Kyoto Prefecture.",
+  ],
+  [
+    "friends",
+    "ねえ、明日ひま？駅前のラーメン屋に行かない？",
+    "Hey, are you free tomorrow? Want to go to the ramen shop by the station?",
+  ],
+  [
+    "news",
+    "政府は20日、来年度の予算案を閣議決定した。",
+    "On the 20th the government's cabinet approved next year's draft budget.",
+  ],
 ] as const;
 
 export const EXAMPLE_NAMES = {
-  en: { travel: "Library", numbers: "Numbers", names: "Names", neighbours: "Neighbours", everyday: "Everyday" },
-  ja: { travel: "図書館", numbers: "数字", names: "名前", neighbours: "となりの語", everyday: "日常" },
+  en: {
+    two: "Same word, two readings",
+    numbers: "Numbers and dates",
+    people: "People and places",
+    friends: "Friends talking",
+    news: "News",
+  },
+  ja: {
+    two: "同じ語で二つの読み",
+    numbers: "数字と日付",
+    people: "人と場所",
+    friends: "友だちの会話",
+    news: "ニュース",
+  },
 } as const;

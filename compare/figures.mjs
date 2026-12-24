@@ -3,6 +3,7 @@
 //
 //   sh compare/quality.sh                      quality and sizes
 //   node compare/whole.mjs unseen m            whole sentences (and working)
+//   OTHERS="lindera (IPADIC),lindera (UniDic),sudachi (mode C)" node compare/whole.mjs unseen
 //   node compare/everyday/score.mjs unseen     everyday text (and dev)
 //   node compare/units.mjs                     short and long units
 //   OUT=-laptop node compare/bench.mjs         speed of splitting
@@ -14,7 +15,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const read = (name) => JSON.parse(readFileSync(new URL(`results/${name}.json`, import.meta.url), "utf8"));
 
 const quality = {};
-for (const file of ["quality-gsd-test+pud+knbc", "quality-gsd-test+pud-sudachi"]) {
+for (const file of ["quality-gsd-test+pud+knbc", "quality-gsd-test+pud+knbc-sudachi"]) {
   for (const [corpus, systems] of Object.entries(read(file))) {
     for (const [name, one] of Object.entries(systems)) {
       const percent = (value) => Math.round(1000 * value) / 10;
@@ -36,7 +37,7 @@ const figures = {
   sizes: read("sizes"),
   speed: read("speed-laptop").systems,
   furiganaSpeed: read("speed-furigana"),
-  whole: { unseen: read("whole-unseen"), working: read("whole-working") },
+  whole: { unseen: { ...read("whole-unseen"), ...read("whole-unseen-others") }, working: read("whole-working") },
   everyday: {
     unseen: Object.fromEntries(Object.entries(read("everyday-unseen")).map(([name, kinds]) => [name, kinds.all])),
   },

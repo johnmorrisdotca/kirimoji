@@ -16,14 +16,30 @@ const safe = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 // Each graph: one column of one table, longest or shortest first.
 const graphs = {
-  size: { table: "borders", column: 1, lower: true, title: ["Download: smaller is better", "ダウンロード：小さいほど良い"] },
-  borders: { table: "borders", column: 3, title: ["Word borders, GSD, figures joined (%)", "語の区切り GSD・数字まとめ（％）"] },
-  sentences: { table: "sentences", column: 1, title: ["Whole sentences read right (%)", "文全体を正しく読めた割合（％）"] },
+  size: {
+    table: "borders",
+    column: 1,
+    lower: true,
+    title: ["Download: smaller is better", "ダウンロード：小さいほど良い"],
+  },
+  borders: {
+    table: "borders",
+    column: 3,
+    title: ["Word borders, GSD, digits joined (%)", "語の区切り GSD・数字まとめ（％）"],
+  },
+  sentences: {
+    table: "sentences",
+    column: 1,
+    title: ["Whole sentences read right (%)", "文全体を正しく読めた割合（％）"],
+  },
   speed: { table: "speed", column: 1, title: ["Splitting long text, characters a second", "長い文章の分割（字/秒）"] },
 };
 
 function draw(graph, language) {
-  const table = inLanguage(tables.find((one) => one.id === graph.table), language);
+  const table = inLanguage(
+    tables.find((one) => one.id === graph.table),
+    language,
+  );
   const title = graph.title[language === "ja" ? 1 : 0];
   const rows = table.rows
     .map(({ cells, ours }) => ({ name: cells[0].words, ours, ...cells[graph.column] }))
