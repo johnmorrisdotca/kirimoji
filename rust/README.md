@@ -48,9 +48,9 @@ With `default-features = false` no model is built in. Read one with `Model::open
 
 ## Same results / 同じ結果
 
-This crate gives the same words, readings, dictionary forms, parts of speech, furigana and Latin letters as the JavaScript package of the same version. It was compared on 438,425 texts with no difference.
+This crate gives the same words, readings, dictionary forms, parts of speech, furigana and Latin letters as version 0.1.2 of the JavaScript package. It was compared on 438,425 texts with no difference.
 
-このクレートは、同じバージョンのJavaScriptパッケージと同じ結果を返します。単語、読み、辞書形、品詞、ふりがな、ローマ字を438,425件の文章で比べて、違いはありませんでした。
+このクレートは、JavaScriptパッケージの0.1.2と同じ結果を返します。単語、読み、辞書形、品詞、ふりがな、ローマ字を438,425件の文章で比べて、違いはありませんでした。
 
 ## Licence / ライセンス
 

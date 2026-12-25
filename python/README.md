@@ -45,9 +45,9 @@ A damaged model file or a wrong option raises `kirimoji.KirimojiError`, a `Value
 
 ## Same results / 同じ結果
 
-This package gives the same results as the JavaScript package of the same version. Its core was compared with it on 438,425 texts with no difference.
+This package gives the same results as version 0.1.2 of the JavaScript package. Its core was compared with it on 438,425 texts with no difference.
 
-このパッケージは、同じバージョンのJavaScriptパッケージと同じ結果を返します。中心の処理を438,425件の文章で比べて、違いはありませんでした。
+このパッケージは、JavaScriptパッケージの0.1.2と同じ結果を返します。中心の処理を438,425件の文章で比べて、違いはありませんでした。
 
 ## Licence / ライセンス
 
