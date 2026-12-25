@@ -4,6 +4,7 @@
 
 - The README has a table in the place of its picture. / READMEの画像を表に替えました。
 - Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
+- 米 is read べい where it means America (米政府, 米・カナダ) and こめ where it means rice, by the words beside it and near it. / アメリカを表す米は「べい」（米政府、米・カナダ）、お米を表す米は「こめ」と、前後の言葉を見て読み分けます。
 
 ## [0.1.0] - 2026-12-25
 
