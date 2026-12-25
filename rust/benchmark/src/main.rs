@@ -9,7 +9,8 @@ use lindera::mode::Mode;
 use lindera::segmenter::Segmenter;
 use lindera::analysis::tokenizer::Tokenizer;
 
-/// Gives a text's count of words, having asked for the surface, reading and dictionary form of each.
+/// Gives a text's count of words, having asked for the surface, reading and dictionary form of each. Whatever a crate
+/// gives borrowed is taken borrowed.
 type Split = Box<dyn FnMut(&str) -> usize>;
 
 fn load(system: &str, path: &str) -> Split {
@@ -27,7 +28,7 @@ fn load(system: &str, path: &str) -> Split {
                 worker.reset_sentence(text);
                 worker.tokenize();
                 for token in worker.token_iter() {
-                    black_box((token.surface().to_string(), token.feature().to_string()));
+                    black_box((token.surface(), token.feature()));
                 }
                 worker.num_tokens()
             })
@@ -42,8 +43,7 @@ fn load(system: &str, path: &str) -> Split {
                 sentence.fill_tags();
                 let mut count = 0;
                 for token in sentence.iter_tokens() {
-                    black_box(token.surface().to_string());
-                    black_box(token.tags().iter().map(|tag| tag.as_ref().map(ToString::to_string)).collect::<Vec<_>>());
+                    black_box((token.surface(), token.tags()));
                     count += 1;
                 }
                 count
@@ -55,7 +55,7 @@ fn load(system: &str, path: &str) -> Split {
             Box::new(move |text| {
                 let mut tokens = tokenizer.tokenize(text).expect("words");
                 for token in &mut tokens {
-                    black_box(token.details().iter().map(ToString::to_string).collect::<Vec<_>>());
+                    black_box(token.details());
                 }
                 tokens.len()
             })
