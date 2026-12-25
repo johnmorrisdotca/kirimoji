@@ -327,6 +327,8 @@ $("which").addEventListener("change", (event) => {
 function speak(): void {
   for (const node of document.querySelectorAll<HTMLElement>("[data-say]"))
     node.textContent = say(node.dataset.say as Key);
+  for (const node of document.querySelectorAll<HTMLElement>("[data-en]"))
+    node.textContent = (language() === "ja" ? node.dataset.ja : node.dataset.en) ?? "";
   for (const node of document.querySelectorAll<HTMLElement>("[data-say-label]"))
     node.setAttribute("aria-label", say(node.dataset.sayLabel as Key));
   const folder = language() === "ja" ? "ja/" : "";
