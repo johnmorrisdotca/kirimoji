@@ -39,10 +39,11 @@ jobs:
         working-directory: rust
         env:
           RUSTDOCFLAGS: -D warnings
-      # The files that go to crates.io, and a build from the packed crate.
-      - run: cargo package --list
+      # The files that go to crates.io, and a build from the packed crate. The models are in it and not in git, which
+      # cargo counts as changes that are not committed.
+      - run: cargo package --list --allow-dirty
         working-directory: rust
-      - run: cargo package
+      - run: cargo package --allow-dirty
         working-directory: rust
   test:
     if: ${{ !github.event.repository.private }}
