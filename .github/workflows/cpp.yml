@@ -1,0 +1,69 @@
+name: C++
+on:
+  push:
+    branches: [main]
+    paths: [cpp/**, rust/**, src/**, scripts/**, .github/workflows/cpp.yml]
+  pull_request:
+    paths: [cpp/**, rust/**, src/**, scripts/**, .github/workflows/cpp.yml]
+  workflow_dispatch:
+  # A release runs all of it first.
+  workflow_call:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+# GitHub's machines are free for a public repository only, so every job is skipped while it is private.
+jobs:
+  models:
+    uses: ./.github/workflows/models.yml
+  cpp:
+    if: ${{ !github.event.repository.private }}
+    needs: models
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    env:
+      CMAKE_PREFIX_PATH: ${{ github.workspace }}/installed
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: rust/models
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check
+        working-directory: cpp
+      - run: cargo clippy -- -D warnings
+        working-directory: cpp
+      - run: cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build --build-config Release --output-on-failure
+      # The package as another program finds it.
+      - run: cmake --install build --config Release --prefix installed
+      - run: cmake -S cpp/test/package -B other -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build other --config Release
+      - run: ctest --test-dir other --build-config Release --output-on-failure
+  sanitizers:
+    if: ${{ !github.event.repository.private }}
+    needs: models
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: rust/models
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: sh cpp/test/sanitize.sh "$RUNNER_TEMP/sanitized"

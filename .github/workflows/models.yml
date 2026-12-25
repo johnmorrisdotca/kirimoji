@@ -1,0 +1,27 @@
+name: Models
+# The models are not in git. This builds them from the data, checks them against scripts/model.sha256, and hands the
+# folder rust/models to the jobs that call it.
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  models:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sh scripts/fetch-data.sh model && pnpm run model
+      - run: sh scripts/native-models.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: models
+          path: rust/models/
+          if-no-files-found: error

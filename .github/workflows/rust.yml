@@ -1,0 +1,92 @@
+name: Rust
+on:
+  push:
+    branches: [main]
+    paths: [rust/**, rust/**, src/**, scripts/**, .github/workflows/rust.yml]
+  pull_request:
+    paths: [rust/**, rust/**, src/**, scripts/**, .github/workflows/rust.yml]
+  workflow_dispatch:
+  # A release runs all of it first.
+  workflow_call:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+# GitHub's machines are free for a public repository only, so every job is skipped while it is private.
+jobs:
+  models:
+    uses: ./.github/workflows/models.yml
+  style:
+    if: ${{ !github.event.repository.private }}
+    needs: models
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: rust/models
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check
+        working-directory: rust
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: rust
+      - run: cargo clippy --all-targets --no-default-features -- -D warnings
+        working-directory: rust
+      - run: cargo doc --no-deps
+        working-directory: rust
+        env:
+          RUSTDOCFLAGS: -D warnings
+      # The files that go to crates.io, and a build from the packed crate.
+      - run: cargo package --list
+        working-directory: rust
+      - run: cargo package
+        working-directory: rust
+  test:
+    if: ${{ !github.event.repository.private }}
+    needs: models
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        # The oldest version is rust-version in Cargo.toml.
+        rust: [stable, "1.80"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: rust/models
+      - run: rustup toolchain install ${{ matrix.rust }} --profile minimal && rustup default ${{ matrix.rust }}
+      - run: cargo test --release
+        working-directory: rust
+      - run: cargo test --release --no-default-features
+        working-directory: rust
+  same-results:
+    if: ${{ !github.event.repository.private }}
+    needs: models
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: models
+          path: rust/models
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: node scripts/native-vectors.mjs bytes "$RUNNER_TEMP/vectors.txt"
+      - run: cargo test --release
+        working-directory: rust
+        env:
+          KIRIMOJI_VECTORS: ${{ runner.temp }}/vectors.txt
