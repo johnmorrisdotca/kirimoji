@@ -265,22 +265,27 @@ export function readNumbers(input: string, words: Token[]): Token[] {
     if (digits.test(word.surface)) figure = word;
   }
 
+  // From the end, so that each word is looked at with what follows it already cut. The list is made anew: cutting it in
+  // place would move all the words after each cut.
+  const turned: Token[] = [];
   for (let i = out.length - 1; i >= 0; i--) {
     const word = out[i] as Token;
     const either = eitherOf.exec(word.surface);
-    if (either) out.splice(i, 1, ...cut(word, [either[1] as string, "、", either[2] as string]));
-    const counted = word.pos === "名詞-固有名詞" && !addressed.test(out[i + 1]?.surface ?? "") && countedName.exec(word.surface);
-    if (counted) {
+    const counted =
+      word.pos === "名詞-固有名詞" && !addressed.test(turned[turned.length - 1]?.surface ?? "") && countedName.exec(word.surface);
+    if (either) turned.push(...cut(word, [either[1] as string, "、", either[2] as string]).reverse());
+    else if (counted) {
       const [number, counter] = cut(word, [counted[1] as string, counted[2] as string]) as [Token, Token];
       number.pos = "名詞-数詞";
       counter.pos = "接尾辞-名詞的";
-      out.splice(i, 1, number, counter);
-    }
+      turned.push(counter, number);
+    } else turned.push(word);
   }
+  turned.reverse();
   const circles: Token[] = [];
-  for (let i = 1; i < out.length; i++) {
-    const word = out[i] as Token;
-    const before = out[i - 1] as Token;
+  for (let i = 1; i < turned.length; i++) {
+    const word = turned[i] as Token;
+    const before = turned[i - 1] as Token;
     if (circle.test(word.surface) && before.end === word.start && kanjiNumber.test(before.surface)) {
       // Read as 〇; the surface goes back to what was typed below.
       word.surface = word.base = "〇";
@@ -288,14 +293,16 @@ export function readNumbers(input: string, words: Token[]): Token[] {
     }
   }
 
-  for (let i = 0; i < out.length; i++) {
-    const first = out[i] as Token;
+  const whole = joinPositional(input, turned, circles);
+
+  for (let i = 0; i < whole.length; i++) {
+    const first = whole[i] as Token;
     // 日 after a day of the week is ビ: 木曜日.
-    if (first.surface === "日" && out[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
+    if (first.surface === "日" && whole[i - 1]?.surface.endsWith("曜")) first.reading = "ビ";
     let inDigits = digits.test(first.surface);
     // 何 before a counter is なん, and changes it as さん does: 何本 is なんぼん.
     if (first.surface === "何") {
-      const next = out[i + 1];
+      const next = whole[i + 1];
       if (next && next.start === first.end && isCounter(next.surface)) {
         first.reading = "ナン";
         next.counted = true;
@@ -305,26 +312,15 @@ export function readNumbers(input: string, words: Token[]): Token[] {
       continue;
     }
     if (!inDigits && !kanjiNumber.test(first.surface)) continue;
-    let end = i + 1;
-    let written = first.surface;
-    while (!inDigits && end < out.length) {
-      const next = out[end] as Token;
-      if (next.start !== (out[end - 1] as Token).end || !kanjiNumber.test(next.surface)) break;
-      written += next.surface;
-      end++;
-    }
-    // 二〇二六 and 一九九五 are written figure by figure, like digits, and are read as the same digits would be.
-    const run = out.slice(i, end);
-    if (!inDigits && positional(written, out[end]?.surface)) {
-      for (const word of run.slice(1)) extend(first, word, input);
-      out.splice(i + 1, run.length - 1);
+    let [end, written] = inDigits ? [i + 1, first.surface] : kanjiRun(whole, i);
+    // A run written figure by figure is one word by now, and is read as the same digits would be.
+    if (!inDigits && positional(written, whole[end]?.surface)) {
       written = [...written].map((c) => kanjiDigit.indexOf(c)).join("");
       inDigits = true;
-      end = i + 1;
     }
-    const number = out.slice(i, end);
+    const number = whole.slice(i, end);
     let readings: string[];
-    const after = `${out[end]?.surface ?? ""}${out[end + 1]?.surface ?? ""}`;
+    const after = `${whole[end]?.surface ?? ""}${whole[end + 1]?.surface ?? ""}`;
     // A room's number is said figure by figure, with マル for nought: 三〇五号室.
     if (inDigits && written.length > 2 && after.startsWith("号室")) readings = [spell(written).replaceAll("ゼロ", "マル")];
     else if (inDigits) readings = [readDigits(written)];
@@ -338,12 +334,12 @@ export function readNumbers(input: string, words: Token[]): Token[] {
       });
     }
     const value = numberValue(written);
-    const next = out[end];
+    const next = whole[end];
     const counter = next && next.start === (number[number.length - 1] as Token).end ? next : undefined;
     if (counter && isCounter(counter.surface)) counter.counted = true;
     const tail = readings.length - 1;
     if (counter?.surface === "日" || counter?.surface === "日間") {
-      const month = out[i - 1]?.surface === "月";
+      const month = whole[i - 1]?.surface === "月";
       const old = value === 1 && month && counter.surface === "日" ? "ツイタ" : days[value];
       if (old) {
         readings = readings.map((_, n) => (n === 0 ? old : ""));
@@ -356,7 +352,7 @@ export function readNumbers(input: string, words: Token[]): Token[] {
         if (value % 10 === 9) readings[tail] = (readings[tail] as string).replace(/キュウ$/, "ク");
         counter.reading = `${fourth ? "カ" : "ニチ"}${counter.surface === "日間" ? "カン" : ""}`;
       }
-    } else if (counter?.surface === "人" && (value === 1 || value === 2) && out[end + 1]?.surface !== "者") {
+    } else if (counter?.surface === "人" && (value === 1 || value === 2) && whole[end + 1]?.surface !== "者") {
       readings = [value === 1 ? "ヒト" : "フタ"];
       counter.reading = "リ";
     } else if ((counter?.surface === "つ" && value <= 9 && value >= 1) || (counter?.surface === "切れ" && value <= 2)) {
@@ -367,8 +363,8 @@ export function readNumbers(input: string, words: Token[]): Token[] {
     } else if (counter && Object.hasOwn(counters, counter.surface)) {
       join(readings, value, counter, counter.surface);
       // 3分の2 is さんぶんのに, a part and no minute.
-      const then = out[end + 1];
-      if (counter.surface === "分" && then?.surface === "の" && isNumber(out[end + 2]?.surface ?? "")) {
+      const then = whole[end + 1];
+      if (counter.surface === "分" && then?.surface === "の" && isNumber(whole[end + 2]?.surface ?? "")) {
         readings[tail] = readings[tail]?.replace(/ッ$/, "ジュウ") as string;
         counter.reading = "ブン";
       }
@@ -379,6 +375,43 @@ export function readNumbers(input: string, words: Token[]): Token[] {
     i = end - 1;
   }
   for (const word of circles) word.surface = input.slice(word.start, word.end);
+  return whole;
+}
+
+/** The end of the run of kanji numbers, side by side, that starts at `start`, and what the run says. */
+function kanjiRun(words: readonly Token[], start: number): [number, string] {
+  let end = start + 1;
+  let written = (words[start] as Token).surface;
+  while (end < words.length) {
+    const next = words[end] as Token;
+    if (next.start !== (words[end - 1] as Token).end || !kanjiNumber.test(next.surface)) break;
+    written += next.surface;
+    end++;
+  }
+  return [end, written];
+}
+
+/**
+ * 二〇二六 and 一九九五 are written figure by figure, like digits: each such run becomes one word. The list is made anew, so
+ * that a text of many numbers is gone through once.
+ */
+function joinPositional(input: string, words: Token[], circles: Token[]): Token[] {
+  const out: Token[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const first = words[i] as Token;
+    out.push(first);
+    if (!kanjiNumber.test(first.surface)) continue;
+    const [end, written] = kanjiRun(words, i);
+    if (end - i > 1 && positional(written, words[end]?.surface)) {
+      for (let k = i + 1; k < end; k++) extend(first, words[k] as Token, input);
+      // A ○ stays 〇 until the number has been read; then the surface goes back to what was typed.
+      if (first.surface !== written) {
+        first.surface = written;
+        circles.push(first);
+      }
+    } else for (let k = i + 1; k < end; k++) out.push(words[k] as Token);
+    i = end - 1;
+  }
   return out;
 }
 
