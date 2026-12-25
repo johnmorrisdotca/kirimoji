@@ -24,7 +24,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run data && pnpm build && pnpm run model
+      - run: sh scripts/fetch-data.sh model && pnpm run model
       - run: pnpm check
       - run: pnpm site
       - run: pnpm docs:site

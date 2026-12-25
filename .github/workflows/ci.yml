@@ -17,7 +17,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run data && pnpm build && pnpm run model
+      - run: sh scripts/fetch-data.sh model && pnpm run model
       - run: pnpm check
       - run: pnpm docs:check
   usage:
@@ -35,5 +35,6 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run data && pnpm build && pnpm run model
+      - run: apt-get update -qq && apt-get install -y -qq unzip
+      - run: sh scripts/fetch-data.sh model && pnpm run model
       - run: pnpm test:usage
