@@ -1,7 +1,7 @@
 //! Reading gzip (RFC 1952) with DEFLATE inside (RFC 1951).
 
 /// No model comes near this: it stops a small file from filling the memory.
-const LIMIT: usize = 256 << 20;
+pub(crate) const LIMIT: usize = 64 << 20;
 
 struct Bits<'a> {
     data: &'a [u8],
@@ -33,7 +33,7 @@ impl Bits<'_> {
     }
 }
 
-/// A Huffman code as a table of every run of 15 bits: the symbol and its length.
+/// A Huffman code as a table of every run of bits as long as its longest code: the symbol and its length.
 struct Code {
     table: Vec<u16>,
 }
@@ -54,7 +54,9 @@ impl Code {
                 return None;
             }
         }
-        let mut table = vec![0u16; 1 << 15];
+        // No wider than it has to be: a file of many small blocks would otherwise spend its time on tables.
+        let widest = lengths.iter().copied().max().unwrap_or(0);
+        let mut table = vec![0u16; 1 << widest];
         for (symbol, &length) in lengths.iter().enumerate() {
             if length == 0 {
                 continue;
@@ -75,7 +77,7 @@ impl Code {
         if bits.count < 15 {
             bits.fill();
         }
-        let entry = self.table[(bits.buffer & 0x7fff) as usize];
+        let entry = self.table[bits.buffer as usize & (self.table.len() - 1)];
         let length = u32::from(entry & 15);
         if length == 0 || length > bits.count {
             return None;
@@ -132,6 +134,7 @@ fn fixed_codes() -> Option<(Code, Code)> {
 }
 
 fn inflate(bits: &mut Bits, out: &mut Vec<u8>) -> Option<()> {
+    let mut fixed = None;
     loop {
         let last = bits.take(1)? == 1;
         let kind = bits.take(2)?;
@@ -145,9 +148,16 @@ fn inflate(bits: &mut Bits, out: &mut Vec<u8>) -> Option<()> {
                 out.push(bits.take(8)? as u8);
             }
         } else {
+            let dynamic;
             let (literal, distance) = match kind {
-                1 => fixed_codes()?,
-                2 => dynamic_codes(bits)?,
+                1 => match &mut fixed {
+                    Some(codes) => codes,
+                    empty => empty.insert(fixed_codes()?),
+                },
+                2 => {
+                    dynamic = dynamic_codes(bits)?;
+                    &dynamic
+                }
                 _ => return None,
             };
             loop {
@@ -234,4 +244,74 @@ pub(crate) fn gunzip(data: &[u8]) -> Option<Vec<u8>> {
     inflate(&mut bits, &mut out)?;
     let sum = u32::from_le_bytes([tail[0], tail[1], tail[2], tail[3]]);
     (out.len() as u32 == size && crc32(&out) == sum).then_some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{crc32, gunzip, LIMIT};
+
+    /// A gzip file around a DEFLATE stream that should give `out`.
+    fn gzip(body: &[u8], out: &[u8]) -> Vec<u8> {
+        let mut file = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255];
+        file.extend_from_slice(body);
+        file.extend_from_slice(&crc32(out).to_le_bytes());
+        file.extend_from_slice(&(out.len() as u32).to_le_bytes());
+        file
+    }
+
+    #[test]
+    fn a_file_of_nothing_but_empty_blocks_is_quickly_read() {
+        // Four fixed blocks of ten bits each, none the last, then a last one. With a full table made for every block
+        // this took minutes.
+        let mut body: Vec<u8> = [0x02, 0x08, 0x20, 0x80, 0x00].repeat(200_000);
+        body.extend([0x03, 0x00]);
+        assert_eq!(gunzip(&gzip(&body, b"")).as_deref(), Some(&b""[..]));
+    }
+
+    #[test]
+    fn nothing_past_the_limit() {
+        // One block with the fixed codes: a zero, then copies of 258 bytes from one back until past the limit.
+        let mut body = Vec::new();
+        let (mut buffer, mut count) = (0u64, 0u32);
+        let mut put = |value: u32, bits: u32| {
+            buffer |= u64::from(value) << count;
+            count += bits;
+            while count >= 8 {
+                body.push(buffer as u8);
+                buffer >>= 8;
+                count -= 8;
+            }
+        };
+        let turned = |code: u32, bits: u32| code.reverse_bits() >> (32 - bits);
+        put(0b011, 3);
+        put(turned(0x30, 8), 8);
+        for _ in 0..LIMIT / 258 + 1 {
+            put(turned(0xc5, 8), 8);
+            put(0, 5);
+        }
+        put(0, 7);
+        put(0, 8);
+        assert_eq!(gunzip(&gzip(&body, b"")), None);
+    }
+
+    /// A short run of the longer fuzzing done by hand: whatever follows a gzip header, there is an answer and no panic.
+    #[test]
+    fn made_up_and_damaged_streams() {
+        let mut state = 1u64;
+        let mut next = |n: usize| {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) as usize % n
+        };
+        for _ in 0..3000 {
+            let body: Vec<u8> = (0..next(300)).map(|_| next(256) as u8).collect();
+            let mut file = gzip(&body, b"x");
+            if next(4) == 0 {
+                file[3] = next(32) as u8;
+            }
+            if next(4) == 0 {
+                file.truncate(next(file.len() + 1));
+            }
+            let _ = gunzip(&file);
+        }
+    }
 }

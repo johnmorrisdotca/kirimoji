@@ -1,16 +1,20 @@
 //! The model file: the same one, byte for byte, as the TypeScript version reads.
 
+use std::io::Read;
 use std::path::Path;
 
 use crate::checksum::checksum;
 use crate::error::{Error, ErrorKind};
-use crate::inflate::gunzip;
+use crate::inflate::{gunzip, LIMIT};
 use crate::json::{self, Json};
 use crate::kana::katakana;
 
 pub(crate) const COST_STEP: i32 = 64;
 const FORMAT: f64 = 2.0;
 const SECTION_COUNT: usize = 13;
+/// A header lists the parts of speech and the guesses, a few thousand bytes. A far longer one is no model, and reading
+/// it would take memory and time out of all measure.
+const LONGEST_HEADER: usize = 1 << 20;
 
 #[derive(Clone, Copy)]
 pub(crate) struct UnknownWord {
@@ -155,8 +159,15 @@ impl Model {
 
     /// Reads a model file from disk.
     pub fn open(path: impl AsRef<Path>) -> Result<Self, Error> {
-        let data = std::fs::read(path.as_ref())
-            .map_err(|e| Error::new(ErrorKind::Io, format!("{}: {e}", path.as_ref().display())))?;
+        let path = path.as_ref();
+        let mut data = Vec::new();
+        // A path such as /dev/zero has no end, so no more is read than a model could be.
+        std::fs::File::open(path)
+            .and_then(|file| file.take(LIMIT as u64 + 1).read_to_end(&mut data))
+            .map_err(|e| Error::new(ErrorKind::Io, format!("{}: {e}", path.display())))?;
+        if data.len() > LIMIT {
+            return Err(Error::new(ErrorKind::NotAModel, format!("{}: too large to be a model", path.display())));
+        }
         Self::from_bytes(&data)
     }
 
@@ -169,6 +180,9 @@ impl Model {
         let length = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
         if length > bytes.len() - 4 {
             return Err(cut());
+        }
+        if length > LONGEST_HEADER {
+            return Err(other());
         }
         let header = std::str::from_utf8(&bytes[4..4 + length]).ok().and_then(json::parse).ok_or_else(other)?;
         let format = header.get("format").and_then(Json::number).ok_or_else(other)?;
@@ -224,7 +238,8 @@ impl Model {
         let previous: Vec<u16> = joined(previous_bytes).map(|c| c as u16).collect();
         let next: Vec<u16> = joined(next_bytes).map(|c| c as u16).collect();
         let cost: Vec<i16> = joined(cost_bytes).collect();
-        if kind.iter().any(|&k| usize::from(k) >= pos.len()) {
+        // A base kind is 0 or 1: any other would be looked up among dictionary forms it was not counted with.
+        if kind.iter().any(|&k| usize::from(k) >= pos.len()) || base_kind.iter().any(|&k| k > 1) {
             return None;
         }
 

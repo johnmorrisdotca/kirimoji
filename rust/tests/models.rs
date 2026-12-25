@@ -64,6 +64,45 @@ fn sum(bytes: &[u8]) -> u32 {
     a ^ b.rotate_left(8) ^ c.rotate_left(16) ^ d.rotate_left(24)
 }
 
+/// The file with its sum made right again.
+fn summed(mut bytes: Vec<u8>) -> Vec<u8> {
+    let end = bytes.len() - 4;
+    let right = sum(&bytes[..end]).to_le_bytes();
+    bytes[end..].copy_from_slice(&right);
+    bytes
+}
+
+/// The sizes of the sections, as the header lists them.
+fn sections(plain: &[u8]) -> Vec<usize> {
+    let header =
+        std::str::from_utf8(&plain[4..4 + u32::from_le_bytes([plain[0], plain[1], plain[2], plain[3]]) as usize])
+            .expect("a header");
+    let list = &header[header.find("\"sections\":[").expect("sections") + 12..];
+    list[..list.find(']').expect("an end")].split(',').map(|n| n.trim().parse().expect("a size")).collect()
+}
+
+/// A base kind that is neither 0 nor 1 sent the lookup of dictionary forms past their end.
+#[test]
+fn a_base_kind_that_does_not_exist() {
+    let Some(mut plain) = unpacked() else { return };
+    let sizes = sections(&plain);
+    let header = 4 + u32::from_le_bytes([plain[0], plain[1], plain[2], plain[3]]) as usize;
+    // The eleventh section of thirteen.
+    let start = header + sizes[..10].iter().sum::<usize>();
+    plain[start + sizes[10] - 1] = 2;
+    assert_eq!(kind(&summed(plain)), ErrorKind::ModelDamaged);
+}
+
+#[test]
+fn what_is_too_large_to_be_a_model() {
+    let header = [b"{\"a\":[".to_vec(), b"1,".repeat(1 << 20), b"1]}".to_vec()].concat();
+    let file = [(header.len() as u32).to_le_bytes().to_vec(), header].concat();
+    assert_eq!(kind(&file), ErrorKind::NotAModel);
+    if cfg!(unix) {
+        assert_eq!(Model::open("/dev/zero").expect_err("no end").kind(), ErrorKind::NotAModel);
+    }
+}
+
 /// A file made to do harm: its sum is right and its contents are not. Whatever it holds, reading it and splitting with
 /// it must not panic.
 #[test]
