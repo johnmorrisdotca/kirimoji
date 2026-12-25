@@ -120,7 +120,7 @@ console.log(readings(model, short, { script: "hiragana" }).map((piece) => piece.
 </script>
 ```
 
-どちらのページも `とうきょうへいく` と表示します（`test/browser-guides.mjs` で確認しています）。アドレスは、自分のサーバーに置いたコピーのものです。
+どちらのページも `とうきょうへいく` と表示します（`test/browser-guides.mjs` で確認しています）。例のアドレスは、パッケージをコピーして自分のサーバーに置いた場合のものです。
 
 ## オプションの対応
 

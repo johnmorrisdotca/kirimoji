@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- The README has a table in the place of its picture. / READMEの画像を表に替えました。
+- Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
+
 ## [0.1.0] - 2026-12-25
 
 The first release. / 最初のバージョンです。

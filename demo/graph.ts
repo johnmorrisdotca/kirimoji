@@ -22,7 +22,7 @@ export interface Tables {
 
 const SAY = {
   en: { lower: "Smaller is better", higher: "Larger is better", measure: "What the graph shows" },
-  ja: { lower: "小さいほど良い", higher: "大きいほど良い", measure: "グラフの項目" },
+  ja: { lower: "小さいほど良い", higher: "大きいほど良い", measure: "グラフに表示する項目" },
 };
 
 const element = (name: string, className: string, ...children: (Node | string)[]) => {
