@@ -10,9 +10,9 @@ Japanese words: splits Japanese text into words and gives each word's reading, d
 pip install kirimoji
 ```
 
-Python 3.10 or later. The work is done by the Rust version of Kirimoji, so there is nothing to compile where a wheel is provided.
+Python 3.10 or later. The work is done by the Rust version of Kirimoji, so there is nothing to compile where a wheel is provided. Elsewhere pip builds it from source, which needs Rust 1.85 or later.
 
-Python 3.10以降で使えます。処理はRust版のKirimojiが行います。wheelがある環境では、コンパイルは必要ありません。
+Python 3.10以降で使えます。処理はRust版のKirimojiが行います。wheelがある環境では、コンパイルは必要ありません。wheelがない環境では、pipがソースからビルドします。このときはRust 1.85以降が必要です。
 
 ## Quick start / すぐに試す
 
