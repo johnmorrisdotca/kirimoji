@@ -7,23 +7,21 @@ speech, plus furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f
 
 日本語の文章を単語に分け（分かち書き）、単語ごとの読み、辞書形（活用する前の形）、品詞を調べます。このような処理は形態素解析と呼ばれます。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->です。ほかのパッケージは要りません。文章はどこにも送りません。
 
-<!-- bench:download -->
+<!-- bench:glance -->
 
-| Package / パッケージ | Download / ダウンロード | Smaller is better / 小さいほど良い |
-| --- | ---: | --- |
-| Intl.Segmenter | 0 | `░░░░░░░░░░░░░░░░░░░░` |
-| tiny-segmenter | 9 kB | `░░░░░░░░░░░░░░░░░░░░` |
-| budoux | 11 kB | `░░░░░░░░░░░░░░░░░░░░` |
-| **kirimoji (xs)** | **99 kB** | `░░░░░░░░░░░░░░░░░░░░` |
-| **kirimoji (s)** | **241 kB** | `░░░░░░░░░░░░░░░░░░░░` |
-| **kirimoji (m1)** | **1.14 MB** | `░░░░░░░░░░░░░░░░░░░░` |
-| **kirimoji (m)** | **1.51 MB** | `░░░░░░░░░░░░░░░░░░░░` |
-| lindera (IPADIC) | 11.39 MB | `███░░░░░░░░░░░░░░░░░` |
-| kuromoji | 17.86 MB | `█████░░░░░░░░░░░░░░░` |
-| lindera (UniDic) | 47.23 MB | `██████████████░░░░░░` |
-| sudachi (mode C) | 69.58 MB | `████████████████████` |
+| Package / パッケージ | Download / ダウンロード | Memory, MB / メモリ（MB） | Word segmentation (F1), % / 単語の区切り（F1、％） | Sentences read without a mistake, % / 読みがすべて正しい文（％） |
+| --- | ---: | ---: | ---: | ---: |
+| **kirimoji (m)** | **1.51 MB** | **63** | **92.0** | **95.1** |
+| lindera (IPADIC) | 11.39 MB | 55 | 88.2 | 88.8 |
+| lindera (UniDic) | 47.23 MB | 152 | 90.4 | 78.3 |
+| kuromoji | 17.86 MB | 323 | 87.8 | 87.3 |
+| sudachi (mode C) | 69.58 MB | 638 | 90.9 | 75.2 |
 
-<!-- /bench:download -->
+<!-- /bench:glance -->
+
+The sentences are everyday ones from Tatoeba. [Every measure, with those where another package is better](#how-it-compares--比較).
+
+文はTatoebaの日常的な文です。[ほかのパッケージのほうが良い項目も含めた、すべての比較](#how-it-compares--比較)もご覧ください。
 
 ## Install / インストール
 
