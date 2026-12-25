@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Kirimoji is now available for Rust, Python and C++, with the same results from the same models. / Rust、Python、C++でも使えるようになりました。同じモデルを使い、結果も同じです。
+
 ## [0.1.1] - 2026-12-25
 
 Better readings in news text. / ニュースの文章の読みがよくなりました。
