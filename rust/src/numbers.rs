@@ -163,7 +163,8 @@ const PLAIN_HK: &str = "期:キ 機:キ 基:キ 曲:キョク 局:キョク 巻:
 級:キュウ 球:キュウ 句:ク 画:カク 脚:キャク 拠点:キョテン カ国:カコク か国:カコク ヶ国:カコク ヵ国:カコク \
 カ所:カショ か所:カショ ヶ所:カショ ヵ所:カショ 箇所:カショ カ年:カネン か年:カネン ヶ年:カネン カ条:カジョウ か条:カジョウ ヶ条:カジョウ \
 項目:コウモク 科目:カモク 区画:クカク 区間:クカン 局面:キョクメン 系統:ケイトウ 機種:キシュ 回忌:カイキ";
-const PLAIN_S: &str = "周:シュウ 周年:シュウネン 周忌:シュウキ 社:シャ 首:シュ 種:シュ 種類:シュルイ 州:シュウ 章:ショウ 勝:ショウ \
+const PLAIN_S: &str =
+    "周:シュウ 周年:シュウネン 周忌:シュウキ 社:シャ 首:シュ 種:シュ 種類:シュルイ 州:シュウ 章:ショウ 勝:ショウ \
 床:ショウ 症:ショウ 食:ショク 親等:シントウ 審:シン 戦:セン 線:セン 選:セン 席:セキ 隻:セキ 節:セツ 世紀:セイキ \
 世帯:セタイ 作:サク 層:ソウ 艘:ソウ 双:ソウ セット:セット サイクル:サイクル 丁目:チョウメ 着:チャク \
 店:テン 等:トウ 棟:トウ 通:ツウ 滴:テキ 車線:シャセン 種目:シュモク 周目:シュウメ";
@@ -179,10 +180,8 @@ fn counter_of(surface: &str) -> Option<Counter> {
             .find(|(name, _)| *name == surface)
             .map(|(_, reading)| counter(reading, stop))
     };
-    let changing = |reading, half: &'static str, when: &'static str| Counter {
-        half: Some((half, when)),
-        ..counter(reading, HK)
-    };
+    let changing =
+        |reading, half: &'static str, when: &'static str| Counter { half: Some((half, when)), ..counter(reading, HK) };
     let both = |reading, half: &'static str, when: &'static str, voiced: &'static str, also: &'static str| Counter {
         voiced: Some((voiced, also)),
         ..changing(reading, half, when)
@@ -246,16 +245,16 @@ fn counter_of(surface: &str) -> Option<Counter> {
 /// The days of the month, and the counts of days, that are said in the old way.
 fn day(value: f64) -> Option<&'static str> {
     Some(match value {
-        v if v == 2.0 => "フツ",
-        v if v == 3.0 => "ミッ",
-        v if v == 4.0 => "ヨッ",
-        v if v == 5.0 => "イツ",
-        v if v == 6.0 => "ムイ",
-        v if v == 7.0 => "ナノ",
-        v if v == 8.0 => "ヨウ",
-        v if v == 9.0 => "ココノ",
-        v if v == 10.0 => "トオ",
-        v if v == 20.0 => "ハツ",
+        2.0 => "フツ",
+        3.0 => "ミッ",
+        4.0 => "ヨッ",
+        5.0 => "イツ",
+        6.0 => "ムイ",
+        7.0 => "ナノ",
+        8.0 => "ヨウ",
+        9.0 => "ココノ",
+        10.0 => "トオ",
+        20.0 => "ハツ",
         _ => return None,
     })
 }
@@ -272,10 +271,24 @@ fn number_value(written: &str) -> f64 {
         if let Some(d) = digit_of(c) {
             digit = digit * 10.0 + d as f64;
         } else if matches!(c, '十' | '百' | '千') {
-            group += or_one(digit) * if c == '十' { 10.0 } else if c == '百' { 100.0 } else { 1000.0 };
+            group += or_one(digit)
+                * if c == '十' {
+                    10.0
+                } else if c == '百' {
+                    100.0
+                } else {
+                    1000.0
+                };
             digit = 0.0;
         } else {
-            total += or_one(group + digit) * if c == '万' { 1e4 } else if c == '億' { 1e8 } else { 1e12 };
+            total += or_one(group + digit)
+                * if c == '万' {
+                    1e4
+                } else if c == '億' {
+                    1e8
+                } else {
+                    1e12
+                };
             group = 0.0;
             digit = 0.0;
         }
@@ -310,7 +323,8 @@ fn replace_end(text: &mut String, from: &str, to: &str) {
 fn join(tail: &mut String, value: f64, counter: &mut Word, form: &Counter) {
     let last = ending(value);
     let has = |list: &str| !last.is_empty() && list.split(' ').any(|one| one == last);
-    for (sound, plain, other) in [("4", "ヨン", form.four), ("7", "ナナ", form.seven), ("9", "キュウ", form.nine)] {
+    for (sound, plain, other) in [("4", "ヨン", form.four), ("7", "ナナ", form.seven), ("9", "キュウ", form.nine)]
+    {
         if let Some(other) = other.filter(|_| last == sound) {
             replace_end(tail, plain, other);
         }
@@ -360,7 +374,8 @@ fn cut<'m>(word: &Word<'m>, parts: &[&str]) -> Vec<Word<'m>> {
 
 /// Two counts side by side, such as 一、二 (one or two).
 fn either_of(surface: &str) -> Option<(&str, &str)> {
-    let count = |part: &str| !part.is_empty() && part.chars().all(|c| is_figure(c) || "一二三四五六七八九十".contains(c));
+    let count =
+        |part: &str| !part.is_empty() && part.chars().all(|c| is_figure(c) || "一二三四五六七八九十".contains(c));
     surface.split_once('、').filter(|(a, b)| count(a) && count(b))
 }
 
@@ -375,7 +390,21 @@ fn counted_name(surface: &str) -> Option<(&str, &str)> {
 fn addressed(surface: &str) -> bool {
     matches!(
         surface,
-        "さん" | "氏" | "君" | "くん" | "ちゃん" | "様" | "さま" | "先生" | "家" | "町" | "村" | "市" | "郡" | "区" | "駅"
+        "さん"
+            | "氏"
+            | "君"
+            | "くん"
+            | "ちゃん"
+            | "様"
+            | "さま"
+            | "先生"
+            | "家"
+            | "町"
+            | "村"
+            | "市"
+            | "郡"
+            | "区"
+            | "駅"
     )
 }
 
@@ -411,7 +440,9 @@ pub(crate) fn read_numbers<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m
     }
 
     // From the end, so that a word cut in several does not move those still to be looked at.
-    if out.iter().any(|w| either_of(&w.surface).is_some() || (w.pos == "名詞-固有名詞" && counted_name(&w.surface).is_some()))
+    if out
+        .iter()
+        .any(|w| either_of(&w.surface).is_some() || (w.pos == "名詞-固有名詞" && counted_name(&w.surface).is_some()))
     {
         for i in (0..out.len()).rev() {
             let word = out[i].clone();

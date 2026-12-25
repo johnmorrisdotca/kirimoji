@@ -64,6 +64,8 @@ impl Search<'_> {
             self.cheapest = cost;
         }
         let child = trie.first_child[node] as usize;
+        // Two tables are read at the same place.
+        #[allow(clippy::needless_range_loop)]
         for next in child..child + usize::from(trie.child_count[node]) {
             let unit = trie.code[next];
             // No word is this long; a model that says so is not followed to the end of it.
@@ -99,8 +101,7 @@ pub(crate) fn read_stems<'m>(model: &Model, input: &str, mut words: Vec<Word<'m>
         if !is_han(character) {
             continue;
         }
-        let after: Vec<u16> =
-            input[word.end..].encode_utf16().take(8).take_while(|&u| is_kana_of_ending(u)).collect();
+        let after: Vec<u16> = input[word.end..].encode_utf16().take(8).take_while(|&u| is_kana_of_ending(u)).collect();
         if !after.is_empty() {
             word.reading = stem(model, character, after);
         }

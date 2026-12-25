@@ -66,8 +66,11 @@ impl Pool {
 /// The dictionary and the connection costs, ready to split with.
 ///
 /// ```
+/// # #[cfg(feature = "model")]
+/// # {
 /// let model = kirimoji::Model::bundled();
 /// assert!(model.words() > 100_000);
+/// # }
 /// ```
 pub struct Model {
     words: usize,
@@ -141,8 +144,7 @@ impl Model {
         if length > bytes.len() - 4 {
             return Err(cut());
         }
-        let header =
-            std::str::from_utf8(&bytes[4..4 + length]).ok().and_then(json::parse).ok_or_else(other)?;
+        let header = std::str::from_utf8(&bytes[4..4 + length]).ok().and_then(json::parse).ok_or_else(other)?;
         let format = header.get("format").and_then(Json::number).ok_or_else(other)?;
         if format > FORMAT {
             return Err(Error::new(ErrorKind::ModelNewer, "this model was made by a newer version: update the crate"));
@@ -159,7 +161,10 @@ impl Model {
         }
         let tail = &bytes[end..];
         if checksum(&bytes[..end]) != u32::from_le_bytes([tail[0], tail[1], tail[2], tail[3]]) {
-            return Err(Error::new(ErrorKind::ModelDamaged, "the model file has changed since it was made: get it again"));
+            return Err(Error::new(
+                ErrorKind::ModelDamaged,
+                "the model file has changed since it was made: get it again",
+            ));
         }
         let mut at = 4 + length;
         let mut sections = [&bytes[0..0]; SECTION_COUNT];
@@ -217,11 +222,13 @@ impl Model {
             }
         }
         // Any class before any other has to be in the table of costs; class 0 is the start and the end.
-        let before = previous.iter().map(|&c| usize::from(c)).chain(unknown.iter().flat_map(|u| u.1.iter().map(|w| w.previous)));
+        let before =
+            previous.iter().map(|&c| usize::from(c)).chain(unknown.iter().flat_map(|u| u.1.iter().map(|w| w.previous)));
         let after = next.iter().map(|&c| usize::from(c)).chain(unknown.iter().flat_map(|u| u.1.iter().map(|w| w.next)));
         let top_before = before.max().unwrap_or(0);
         let top_after = after.max().unwrap_or(0);
-        if top_after >= next_count.max(1) || top_before.checked_mul(next_count)?.checked_add(top_after)? >= costs.len() {
+        if top_after >= next_count.max(1) || top_before.checked_mul(next_count)?.checked_add(top_after)? >= costs.len()
+        {
             return None;
         }
 

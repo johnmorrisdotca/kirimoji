@@ -35,7 +35,8 @@ fn joins(before: &Word, word: &Word) -> bool {
     }
     // 体中 and 一日中 end in じゅう, which is nothing but a part of the word before.
     let closes = one_of(CLOSING, &word.surface) || (word.surface == "中" && word.reading == "ジュウ");
-    if !["名詞-普通名詞", "名詞-固有名詞", "接尾辞-名詞的", "形状詞"].iter().any(|p| before.pos.starts_with(p)) {
+    if !["名詞-普通名詞", "名詞-固有名詞", "接尾辞-名詞的", "形状詞"].iter().any(|p| before.pos.starts_with(p))
+    {
         return false;
     }
     if !word.pos.starts_with("接尾辞-") && !(closes && word.pos == "名詞-普通名詞") {

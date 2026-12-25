@@ -65,7 +65,11 @@ fn kana_of(word: &Word) -> String {
     if is_kana(&word.surface) {
         return nfkc(&word.surface).into_owned();
     }
-    if word.reading.is_empty() { word.surface.clone() } else { word.reading.clone() }
+    if word.reading.is_empty() {
+        word.surface.clone()
+    } else {
+        word.reading.clone()
+    }
 }
 
 // Nouns of one kanji that make one word with the noun before them, in the reading they have then: 郵便局 yūbinkyoku.
@@ -114,7 +118,8 @@ fn joint(before: &Word, word: &Word) -> Option<&'static str> {
         return Some("");
     }
     // The past and te forms that sound だ and で are part of their verb, as た and て are: 読んだ yonda.
-    if before.pos.starts_with("動詞") && before.reading.ends_with(['ン', 'イ']) && listed("だ だら だり", surface) {
+    if before.pos.starts_with("動詞") && before.reading.ends_with(['ン', 'イ']) && listed("だ だら だり", surface)
+    {
         return Some("");
     }
     if before.pos.starts_with("名詞-")
@@ -130,7 +135,8 @@ fn joint(before: &Word, word: &Word) -> Option<&'static str> {
         if pos.starts_with("助動詞") && !listed("です だ らしい べし", &word.base) {
             return Some("");
         }
-        if pos.starts_with("助詞") && listed("て で ば ちゃ じゃ たり だり", surface) && !pos.ends_with("格助詞") {
+        if pos.starts_with("助詞") && listed("て で ば ちゃ じゃ たり だり", surface) && !pos.ends_with("格助詞")
+        {
             return Some("");
         }
     }
@@ -158,10 +164,10 @@ fn figures(text: &str) -> bool {
 
 fn latin(input: &str, all: &[Word]) -> Vec<Piece> {
     let mut words = all.to_vec();
-    for i in 0..words.len() {
+    for (i, word) in words.iter_mut().enumerate() {
         let next = all.get(i + 1).map_or("", |w| w.surface.as_str());
-        if figures(&words[i].surface) && !is_counter(next) {
-            words[i].reading.clear();
+        if figures(&word.surface) && !is_counter(next) {
+            word.reading.clear();
         }
     }
     // Each group is its words, each with what stands before it inside the group.

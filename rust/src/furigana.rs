@@ -157,11 +157,8 @@ fn align(surface: &str, reading: &[char]) -> Vec<(usize, usize, String)> {
         // A mark belongs to what it stands on.
         let added = !runs.is_empty() && (is_mark(c) || c == 'ﾞ' || c == 'ﾟ');
         let one = &surface[i..i + c.len_utf8()];
-        let is_written = if added {
-            runs.last().is_some_and(|last| !last.kana.is_empty())
-        } else {
-            !is_kanji(c) && is_kana(one)
-        };
+        let is_written =
+            if added { runs.last().is_some_and(|last| !last.kana.is_empty()) } else { !is_kanji(c) && is_kana(one) };
         match runs.last_mut() {
             Some(last) if last.kana.is_empty() != is_written => {
                 last.to = i + c.len_utf8();
@@ -174,14 +171,17 @@ fn align(surface: &str, reading: &[char]) -> Vec<(usize, usize, String)> {
                     }
                 }
             }
-            _ => runs.push(Run { from: i, to: i + c.len_utf8(), kana: if is_written { written(one) } else { Vec::new() } }),
+            _ => runs.push(Run {
+                from: i,
+                to: i + c.len_utf8(),
+                kana: if is_written { written(one) } else { Vec::new() },
+            }),
         }
     }
     let text = |from: usize, to: usize| reading[from..to].iter().collect::<String>();
 
     if runs.len() <= MOST_RUNS {
-        let mut fit =
-            Fit { runs: &runs, reading, ways: Vec::new(), taken: Vec::new(), dead: HashSet::new() };
+        let mut fit = Fit { runs: &runs, reading, ways: Vec::new(), taken: Vec::new(), dead: HashSet::new() };
         fit.place(0, 0);
         if let [way] = fit.ways.as_slice() {
             return runs.iter().zip(way).map(|(run, &(from, to))| (run.from, run.to, text(from, to))).collect();

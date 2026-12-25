@@ -51,17 +51,10 @@ const ALONE: &[(&str, &str, &str)] = &[
     ("城", "ジョウ", "シロ"),
 ];
 // A verb in 〜い before だ or で belongs to a verb in 〜ぐ.
-const GA_ROW: &[(&str, &str, &str)] = &[
-    ("担い", "ニナイ", "カツイ"),
-    ("研い", "ミガイ", "トイ"),
-    ("剥い", "ムイ", "ハイ"),
-];
+const GA_ROW: &[(&str, &str, &str)] =
+    &[("担い", "ニナイ", "カツイ"), ("研い", "ミガイ", "トイ"), ("剥い", "ムイ", "ハイ")];
 // Adjectives that are one kanji before すぎる and そう.
-const ADJECTIVES: &[(&str, &str, &str)] = &[
-    ("熱", "ネツ", "アツ"),
-    ("苦", "ク", "ニガ"),
-    ("美味", "ビミ", "ウマ"),
-];
+const ADJECTIVES: &[(&str, &str, &str)] = &[("熱", "ネツ", "アツ"), ("苦", "ク", "ニガ"), ("美味", "ビミ", "ウマ")];
 // Words said another way only together: 一昨日 is おととい.
 const TOGETHER: &[(&str, &str, &str, &str)] = &[
     ("一昨", "日", "オトト", "イ"),
@@ -121,7 +114,8 @@ const POINTED: &str = "こちら そちら あちら どちら この その あ
 const PEOPLE: &str = "係 女 男 担当 受付 外国 お連れ 近所 地元";
 const CROWDED: &str = "電車 バス 車内 店内 道 道路 車両 地下鉄 高速";
 const THROUGHOUT: &str = "世界 今日 一晩 一生 体 身体 部屋 家 町 街 村 国 日本 学校 世間";
-const DOERS: &str = "管理 料理 世話 商売 通行 代理 弁護 保証 使用 差出 受取 立会 案内 相続 支配 発起 当事 請負 奉公 苦労 病 悪 証 被告";
+const DOERS: &str =
+    "管理 料理 世話 商売 通行 代理 弁護 保証 使用 差出 受取 立会 案内 相続 支配 発起 当事 請負 奉公 苦労 病 悪 証 被告";
 const COUNTRIES: &str = "米国 中国 韓国 北朝鮮 台湾 ロシア ウクライナ 欧州 英国 フランス ドイツ イタリア カナダ メキシコ オーストラリア インド イラン イラク イスラエル キューバ トルコ ブラジル フィリピン ベトナム 英米";
 const RICE_NOUNS: &str = "相場 価 価格 騒動 作り 作付 不足 農家 生産 消費 粒 びつ 俵 蔵 飯 油 酢 ぬか 糠 麹 こうじ 袋 代 穀 麦 料理 酒 菓子 離れ 余り 問屋 商 高騰 流通 在庫 味噌 屋 券 中心 大好き 産地 栽培 生産量 食 取引 どころ 収穫 輸入 輸出 作 自給";
 const DEEPLY: &str = "注意 欲 興味 疑い 情け 遠慮 用心 慎み 印象 感慨 意味";
@@ -155,11 +149,115 @@ impl Clue {
             Self::MetalThings => &["延べ", "指輪", "メダル", "像", "塊"],
             Self::Brow => &["傷", "汗", "前髪", "熱", "こぶ", "しわ", "皺", "さす", "撫", "なで"],
             Self::Buys => &["買", "仕入れ"],
-            Self::America => &["政府", "大統領", "政権", "議会", "首脳", "高官", "長官", "国防", "国務", "ホワイトハウス", "ワシントン", "トランプ", "バイデン", "中国", "ロシア", "北朝鮮", "イラン", "イスラエル", "ウクライナ", "欧州", "台湾", "関税", "制裁", "協議", "会談", "首相", "外相", "外交", "軍", "合意", "交渉", "声明", "表明", "批判", "反発", "発表", "利上げ", "利下げ", "金利", "株価", "安保", "安全保障", "同盟", "核"],
-            Self::Rice => &["炊", "研", "食べ", "主食", "飯", "稲", "水田", "作付", "作柄", "作っ", "作る", "収穫", "栽培", "精米", "玄米", "白米", "新米", "おいし", "美味", "酒", "餅", "麦", "野菜", "粒", "俵", "味噌", "農", "価格", "値", "高騰", "備蓄", "品薄", "不足", "銘柄", "キロ"],
-            Self::Weather => &["南下", "寒波", "上空", "流れ込", "予報", "気圧", "大陸", "列島", "北極", "冬型", "寒気が強"],
-            Self::Instrument => &["ピアノ", "ギター", "バイオリン", "ヴァイオリン", "オルガン", "楽器", "三味線", "ベース"],
-            Self::Taste => &["食", "料理", "味", "カレー", "唐辛子", "胡椒", "スパイ", "ラーメン", "鍋", "口", "舌", "酒", "塩", "スープ", "わさび", "キムチ", "麻婆", "大根"],
+            Self::America => &[
+                "政府",
+                "大統領",
+                "政権",
+                "議会",
+                "首脳",
+                "高官",
+                "長官",
+                "国防",
+                "国務",
+                "ホワイトハウス",
+                "ワシントン",
+                "トランプ",
+                "バイデン",
+                "中国",
+                "ロシア",
+                "北朝鮮",
+                "イラン",
+                "イスラエル",
+                "ウクライナ",
+                "欧州",
+                "台湾",
+                "関税",
+                "制裁",
+                "協議",
+                "会談",
+                "首相",
+                "外相",
+                "外交",
+                "軍",
+                "合意",
+                "交渉",
+                "声明",
+                "表明",
+                "批判",
+                "反発",
+                "発表",
+                "利上げ",
+                "利下げ",
+                "金利",
+                "株価",
+                "安保",
+                "安全保障",
+                "同盟",
+                "核",
+            ],
+            Self::Rice => &[
+                "炊",
+                "研",
+                "食べ",
+                "主食",
+                "飯",
+                "稲",
+                "水田",
+                "作付",
+                "作柄",
+                "作っ",
+                "作る",
+                "収穫",
+                "栽培",
+                "精米",
+                "玄米",
+                "白米",
+                "新米",
+                "おいし",
+                "美味",
+                "酒",
+                "餅",
+                "麦",
+                "野菜",
+                "粒",
+                "俵",
+                "味噌",
+                "農",
+                "価格",
+                "値",
+                "高騰",
+                "備蓄",
+                "品薄",
+                "不足",
+                "銘柄",
+                "キロ",
+            ],
+            Self::Weather => {
+                &["南下", "寒波", "上空", "流れ込", "予報", "気圧", "大陸", "列島", "北極", "冬型", "寒気が強"]
+            }
+            Self::Instrument => {
+                &["ピアノ", "ギター", "バイオリン", "ヴァイオリン", "オルガン", "楽器", "三味線", "ベース"]
+            }
+            Self::Taste => &[
+                "食",
+                "料理",
+                "味",
+                "カレー",
+                "唐辛子",
+                "胡椒",
+                "スパイ",
+                "ラーメン",
+                "鍋",
+                "口",
+                "舌",
+                "酒",
+                "塩",
+                "スープ",
+                "わさび",
+                "キムチ",
+                "麻婆",
+                "大根",
+            ],
             Self::Passed => &["試験", "審査", "予選", "法案", "選考", "合格", "検査", "企画", "前を", "道を", "中を"],
         }
     }
@@ -186,12 +284,15 @@ impl Clue {
 // How many UTF-16 units each side of a word a clue may stand.
 const NEAR: usize = 100;
 
+/// Where a clue stands, and how many of those places have been passed.
+type Places = (Vec<(usize, usize)>, usize);
+
 /// Each clue is looked for once in the whole text, and each place in it passed over once. Places are in UTF-16 units.
 struct Clues<'a> {
     input: &'a str,
     /// The byte offset of each UTF-16 unit, made at the first clue asked for.
     offsets: Vec<usize>,
-    found: [Option<(Vec<(usize, usize)>, usize)>; 11],
+    found: [Option<Places>; 11],
 }
 
 impl<'a> Clues<'a> {
@@ -292,7 +393,8 @@ fn timely(text: &str) -> bool {
 }
 
 fn compounding(text: &str) -> bool {
-    !text.is_empty() && text.chars().all(|c| is_han(c) || is_katakana(c) || c.is_ascii_alphabetic() || c == '々' || c == 'ー')
+    !text.is_empty()
+        && text.chars().all(|c| is_han(c) || is_katakana(c) || c.is_ascii_alphabetic() || c == '々' || c == 'ー')
 }
 
 /// The surface of the word at a place, or nothing.
@@ -343,7 +445,8 @@ fn is_america(words: &[Word], i: usize, clues: &mut Clues, rice_near: bool) -> O
         if after.pos == "名詞-数詞" {
             return Some(begins("紙 社 州 大 機関 都市 軍", then));
         }
-        if begins_any(after.pos, &["名詞", "接頭辞"]) || listed("中 側 系 産 製 船 軍 艦 機 兵 紙 誌 社 国 「 『", next) {
+        if begins_any(after.pos, &["名詞", "接頭辞"]) || listed("中 側 系 産 製 船 軍 艦 機 兵 紙 誌 社 国 「 『", next)
+        {
             return Some(true);
         }
     }
@@ -593,7 +696,8 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
     if surface == "印" && reading == "シルシ" && listed("と や ・", last) && named(far) {
         say(&mut words[i], "イン");
     }
-    if surface == "米印" && begins("両 関係 首脳 政府 間 外相 協定 原子力 貿易 合同 防衛", next) {
+    if surface == "米印" && begins("両 関係 首脳 政府 間 外相 協定 原子力 貿易 合同 防衛", next)
+    {
         say(&mut words[i], "ベイイン");
     }
     if surface == "台" && reading == "ダイ" && last == "米" {
@@ -609,7 +713,8 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
         }
     }
     // 米子 is the city, unless somebody is called it.
-    if surface == "米子" && reading == "ヨネコ" && !listed("さん ちゃん 氏 君 くん 様 さま 先生", next) {
+    if surface == "米子" && reading == "ヨネコ" && !listed("さん ちゃん 氏 君 くん 様 さま 先生", next)
+    {
         say(&mut words[i], "ヨナゴ");
     }
 
@@ -666,7 +771,8 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
         }
     }
     // 何 at the end of what is said asks "what?": なに.
-    if surface == "何" && reading == "ナン" && (after.is_none() || after_pos.is_some_and(|p| p.starts_with("補助記号"))) {
+    if surface == "何" && reading == "ナン" && (after.is_none() || after_pos.is_some_and(|p| p.starts_with("補助記号")))
+    {
         say(&mut words[i], "ナニ");
     }
 
@@ -713,7 +819,8 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
     if surface == "今" && reading == "コン" && !begins("度 回 期 般 後 年度", next) {
         say(&mut words[i], "イマ");
     }
-    if surface == "家" && reading == "カ" && (before.is_none() || last == "中" || before_is(&["助詞", "補助記号"])) {
+    if surface == "家" && reading == "カ" && (before.is_none() || last == "中" || before_is(&["助詞", "補助記号"]))
+    {
         say(&mut words[i], "イエ");
     }
     if surface == "群" && reading == "グン" && last == "の" {
@@ -783,7 +890,8 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
     let second_base = second.map(|n| words[n].base.clone());
     let second_base = second_base.as_deref();
     // Cold air over a country is かんき.
-    if surface == "寒気" && reading == "サムケ" && second_base != Some("する") && clues.around(Clue::Weather, start) {
+    if surface == "寒気" && reading == "サムケ" && second_base != Some("する") && clues.around(Clue::Weather, start)
+    {
         say(&mut words[i], "カンキ");
     }
 
@@ -817,7 +925,10 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
         say(&mut words[i], "カラダ");
     }
     // The body one washes is からだ; 身体検査 keeps しんたい.
-    if surface == "身体" && reading == "シンタイ" && (after.is_none() || after_pos.is_some_and(|p| p.starts_with("助詞"))) {
+    if surface == "身体"
+        && reading == "シンタイ"
+        && (after.is_none() || after_pos.is_some_and(|p| p.starts_with("助詞")))
+    {
         say(&mut words[i], "カラダ");
     }
     // An animal's 角 is its horn.
