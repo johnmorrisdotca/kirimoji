@@ -53,7 +53,7 @@ const unknown = readFileSync(`${source}/unk.def`, "utf8")
 const [givenWanted, surnamesWanted] = (process.env.NAMES ?? "12000,8000").split(",").map(Number);
 const nameCost = Number(process.env.NAMECOST ?? 8000);
 // A listed name spelled as a word or a place costs more than it, so that 百花 alone is no one's name.
-const nameAbove = Number(process.env.NAMEABOVE ?? 1500);
+const nameAbove = Number(process.env.NAMEABOVE ?? 3000);
 const taken = new Map();
 for (const e of entries) {
   if (e.role || !/^名詞-(普通|固有)名詞$/.test(e.pos)) continue;
@@ -339,7 +339,7 @@ const unguessable = (e) =>
   /^\p{sc=Han}{2,}$/u.test(e.surface) &&
   [...e.surface].map((c) => single.get(c)?.reading ?? "").join("") !== e.reading;
 // Kept whatever the rank: a word no rule above reaches, which the counts never saw.
-const wanted = new Set(["采女"]);
+const wanted = new Set(["采女", "繚乱"]);
 const rank = (lambda, words) =>
   entries
     .map((entry) => {
