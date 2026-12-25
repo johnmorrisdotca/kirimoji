@@ -344,10 +344,9 @@ pub(crate) fn is_counter(surface: &str) -> bool {
     matches!(surface, "日" | "日間" | "つ" | "切れ") || counter_of(surface).is_some()
 }
 
-fn extend(word: &mut Word, next: &Word, input: &str) {
+// Only the place is moved: copying the surface at every step would take the square of a long number's length.
+fn extend(word: &mut Word, next: &Word) {
     word.end = next.end;
-    word.surface = input[word.start..word.end].into();
-    word.base.clone_from(&word.surface);
     word.known = word.known && next.known;
 }
 
@@ -421,7 +420,7 @@ pub(crate) fn read_numbers<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m
         if digits {
             if let Some(last) = out.len().checked_sub(1).filter(|&l| out[l].end == word.start) {
                 if last == figure {
-                    extend(&mut out[last], &word, input);
+                    extend(&mut out[last], &word);
                     continue;
                 }
                 if matches!(out[last].surface.as_str(), "," | "." | "，" | "．")
@@ -430,7 +429,7 @@ pub(crate) fn read_numbers<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m
                     && out[last - 1].end == out[last].start
                 {
                     out.pop();
-                    extend(&mut out[last - 1], &word, input);
+                    extend(&mut out[last - 1], &word);
                     continue;
                 }
             }
@@ -441,27 +440,38 @@ pub(crate) fn read_numbers<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m
         }
     }
 
-    // From the end, so that a word cut in several does not move those still to be looked at.
+    for word in &mut out {
+        if word.end - word.start != word.surface.len() {
+            word.surface = input[word.start..word.end].into();
+            word.base.clone_from(&word.surface);
+        }
+    }
+
+    // From the end, so that each word is looked at with what follows it already cut. The list is made anew rather than
+    // cut in place, which would move all the words after each cut.
     if out
         .iter()
         .any(|w| either_of(&w.surface).is_some() || (w.pos == "名詞-固有名詞" && counted_name(&w.surface).is_some()))
     {
-        for i in (0..out.len()).rev() {
-            let word = out[i].clone();
+        let mut turned: Vec<Word<'m>> = Vec::with_capacity(out.len());
+        while let Some(word) = out.pop() {
+            let follows = turned.last().map_or("", |w| w.surface.as_str());
             if let Some((a, b)) = either_of(&word.surface) {
-                out.splice(i..=i, cut(&word, &[a, "、", b]));
-            }
-            if word.pos == "名詞-固有名詞" && !addressed(out.get(i + 1).map_or("", |w| w.surface.as_str())) {
-                if let Some((number, counter)) = counted_name(&word.surface) {
-                    let mut pieces = cut(&word, &[number, counter]);
-                    pieces[0].pos = "名詞-数詞";
-                    pieces[1].pos = "接尾辞-名詞的";
-                    out.splice(i..=i, pieces);
-                }
+                turned.extend(cut(&word, &[a, "、", b]).into_iter().rev());
+            } else if let Some((number, counter)) =
+                counted_name(&word.surface).filter(|_| word.pos == "名詞-固有名詞" && !addressed(follows))
+            {
+                let mut pieces = cut(&word, &[number, counter]);
+                pieces[0].pos = "名詞-数詞";
+                pieces[1].pos = "接尾辞-名詞的";
+                turned.extend(pieces.into_iter().rev());
+            } else {
+                turned.push(word);
             }
         }
+        turned.reverse();
+        out = turned;
     }
-    let mut circles = Vec::new();
     for i in 1..out.len() {
         if matches!(out[i].surface.as_str(), "○" | "◯")
             && out[i - 1].end == out[i].start
@@ -470,24 +480,66 @@ pub(crate) fn read_numbers<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m
             // Read as 〇; the surface goes back to what was typed below.
             out[i].surface = "〇".into();
             out[i].base = "〇".into();
-            circles.push(i);
         }
     }
+    let mut out = join_positional(input, out);
 
     let mut i = 0;
     while i < out.len() {
-        read_at(input, &mut out, &mut circles, &mut i);
+        read_at(&mut out, &mut i);
         i += 1;
     }
-    for at in circles {
-        let word = &mut out[at];
-        word.surface = input[word.start..word.end].into();
+    for word in &mut out {
+        let typed = &input[word.start..word.end];
+        if word.surface != typed {
+            word.surface = typed.into();
+        }
+    }
+    out
+}
+
+/// The end of the run of kanji numbers, side by side, that starts at `start`, and what the run says.
+fn kanji_run(words: &[Word], start: usize) -> (usize, String) {
+    let mut end = start + 1;
+    let mut written = words[start].surface.clone();
+    while end < words.len() && words[end].start == words[end - 1].end && is_kanji_number(&words[end].surface) {
+        written.push_str(&words[end].surface);
+        end += 1;
+    }
+    (end, written)
+}
+
+/// 二〇二六 and 一九九五 are written figure by figure, like digits: each such run becomes one word. The list is made anew,
+/// so that a text of many numbers is gone through once.
+fn join_positional<'m>(input: &str, words: Vec<Word<'m>>) -> Vec<Word<'m>> {
+    let mut out: Vec<Word<'m>> = Vec::with_capacity(words.len());
+    let mut i = 0;
+    while i < words.len() {
+        if !is_kanji_number(&words[i].surface) {
+            out.push(words[i].clone());
+            i += 1;
+            continue;
+        }
+        let (end, written) = kanji_run(&words, i);
+        if end - i > 1 && positional(&written, words.get(end).map(|w| w.surface.as_str())) {
+            let mut one = words[i].clone();
+            for next in &words[i + 1..end] {
+                extend(&mut one, next);
+            }
+            // The surface keeps 〇 where ○ was typed until the number has been read.
+            one.base = input[one.start..one.end].into();
+            one.surface = written;
+            out.push(one);
+        } else {
+            out.extend_from_slice(&words[i..end]);
+        }
+        i = end;
     }
     out
 }
 
 /// Reads the number that starts at word `*i`, if one does, and leaves `*i` at its last word.
-fn read_at(input: &str, out: &mut Vec<Word>, circles: &mut [usize], i: &mut usize) {
+fn read_at(out: &mut [Word], i: &mut usize) {
     let start = *i;
     // 日 after a day of the week is ビ: 木曜日.
     if out[start].surface == "日" && start > 0 && out[start - 1].surface.ends_with('曜') {
@@ -511,34 +563,11 @@ fn read_at(input: &str, out: &mut Vec<Word>, circles: &mut [usize], i: &mut usiz
     if !in_digits && !is_kanji_number(&out[start].surface) {
         return;
     }
-    let mut end = start + 1;
-    let mut written = out[start].surface.clone();
-    while !in_digits && end < out.len() {
-        if out[end].start != out[end - 1].end || !is_kanji_number(&out[end].surface) {
-            break;
-        }
-        written.push_str(&out[end].surface);
-        end += 1;
-    }
-    // 二〇二六 and 一九九五 are written figure by figure, like digits, and are read as the same digits would be.
+    let (end, mut written) = if in_digits { (start + 1, out[start].surface.clone()) } else { kanji_run(out, start) };
+    // A run written figure by figure is one word by now, and is read as the same digits would be.
     if !in_digits && positional(&written, out.get(end).map(|w| w.surface.as_str())) {
-        for n in start + 1..end {
-            let (head, tail) = out.split_at_mut(n);
-            extend(&mut head[start], &tail[0], input);
-        }
-        let gone = end - start - 1;
-        out.drain(start + 1..end);
-        // The places of the circles move with the words; one taken into the number keeps what `extend` gave it.
-        for at in circles.iter_mut() {
-            if *at >= end {
-                *at -= gone;
-            } else if *at > start {
-                *at = start;
-            }
-        }
         written = written.chars().filter_map(digit_of).map(|d| char::from(b'0' + d as u8)).collect();
         in_digits = true;
-        end = start + 1;
     }
     let surface_at = |at: usize| out.get(at).map_or("", |w| w.surface.as_str());
     let after = format!("{}{}", surface_at(end), surface_at(end + 1));

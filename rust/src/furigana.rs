@@ -10,6 +10,7 @@ use crate::word::Word;
 
 /// A stretch of the text, with the kana to set over it when it needs any. `&text[part.start..part.end] == part.text`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Part {
     /// The stretch of the text.
     pub text: String,
@@ -38,8 +39,8 @@ impl Parts<'_> {
         }
         if let Some(last) = self.parts.last_mut() {
             if last.reading.is_none() && last.end == start {
+                last.text.push_str(&self.input[last.end..end]);
                 last.end = end;
-                last.text = self.input[last.start..end].into();
                 return;
             }
         }
