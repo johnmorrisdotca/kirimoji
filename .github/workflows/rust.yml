@@ -2,9 +2,9 @@ name: Rust
 on:
   push:
     branches: [main]
-    paths: [rust/**, rust/**, src/**, scripts/**, .github/workflows/rust.yml]
+    paths: [rust/**, src/**, scripts/**, .github/workflows/rust.yml]
   pull_request:
-    paths: [rust/**, rust/**, src/**, scripts/**, .github/workflows/rust.yml]
+    paths: [rust/**, src/**, scripts/**, .github/workflows/rust.yml]
   workflow_dispatch:
   # A release runs all of it first.
   workflow_call:
