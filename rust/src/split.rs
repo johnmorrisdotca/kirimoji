@@ -13,6 +13,7 @@ use crate::word::Word;
 
 /// How long a word is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Units {
     /// The dictionary's units: 図書 and 館.
     #[default]

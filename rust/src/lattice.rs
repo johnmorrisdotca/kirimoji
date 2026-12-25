@@ -5,6 +5,7 @@ use crate::unicode::is_mark;
 
 /// A word of the dictionary as one place in a text could start it.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Candidate {
     /// The word as it is written in the text.
     pub surface: String,

@@ -11,6 +11,7 @@ use crate::word::Word;
 
 /// How a reading is written.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Script {
     /// ひらがな.
     #[default]
@@ -23,6 +24,7 @@ pub enum Script {
 
 /// A stretch of the reading and where it came from: `&text[piece.start..piece.end]` is what `piece.text` reads.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Piece {
     /// In bytes of the text.
     pub start: usize,
