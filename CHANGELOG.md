@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- The README has a table in the place of its picture. / READMEの画像を表に替えました。
+- The README starts with a table of size, memory and accuracy in the place of a picture. / READMEの最初の画像を、サイズ、メモリ、正確さの表に替えました。
 - Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
 
 ## [0.1.0] - 2026-12-25
