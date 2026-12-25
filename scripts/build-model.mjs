@@ -340,8 +340,14 @@ const unguessable = (e) =>
   [...e.surface].map((c) => single.get(c)?.reading ?? "").join("") !== e.reading;
 // Of one word's two ways of being said, the one its characters give is no reason to keep the other: 角行.
 const guessed = new Set(entries.filter((e) => !unguessable(e)).map((e) => `${e.surface}\t${e.id}`));
-// Kept whatever the rank: a word no rule above reaches, which the counts never saw.
-const wanted = new Set(["采女", "繚乱"]);
+// A verb of one kanji and kana that free text has at all: without it the kanji is read as a noun, 研ぐ as ケン グ.
+const plainVerb = (entry) =>
+  entry.form &&
+  entry.surface === entry.base &&
+  /^\p{sc=Han}[ぁ-ゖ]{1,2}$/u.test(entry.surface) &&
+  (baseCount.get(`${entry.base.normalize("NFKC")}\t${entry.pos}`) ?? 0) > 0;
+// Kept whatever the rank, by name: words no rule above reaches.
+const wanted = new Set(["采女", "繚乱", "倍達", "行革"]);
 const rank = (lambda, words) =>
   entries
     .map((entry) => {
@@ -352,7 +358,10 @@ const rank = (lambda, words) =>
       const kana = length >= 3 && entry.pos.startsWith("名詞-普通名詞") && /^\p{sc=Hiragana}+$/u.test(entry.surface) ? kanaBoost : 0;
       const verb = commonVerb(entry) ? formBoost : 0;
       const read = words >= keepFrom && !guessed.has(`${entry.surface}\t${entry.id}`) ? readingBoost : 0;
-      const kept = closed || ((entry.kept || wanted.has(entry.surface)) && words >= keepFrom);
+      const kept =
+        closed ||
+        ((entry.kept || wanted.has(entry.surface)) && words >= keepFrom) ||
+        (plainVerb(entry) && words >= 200000);
       return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - verb - read - (kept ? 20000 : 0) };
     })
     .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));

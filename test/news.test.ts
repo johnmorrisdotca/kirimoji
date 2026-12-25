@@ -127,6 +127,13 @@ const countries = `英政府:えいせいふ 仏政府:ふつせいふ 独首相
 const usual = `百花:ひゃっか 百花繚乱:ひゃっかりょうらん 行革:ぎょうかく 采女:うねめ 浅草寺:せんそうじ 嵯峨嵐山:さがあらしやま 上京区:かみぎょうく
 中京区:なかぎょうく 下京区:しもぎょうく 上京する:じょうきょうする 浅草の寺:あさくさのてら 嵐と山:あらしとやま`;
 
+// Words any reader tries first: counted things that are also names, 仏, 神様, 米子, and compounds said one way.
+const first = `三本:さんぼん 二本:にほん 五本:ごほん 八本:はっぽん 三枚:さんまい 二宮:にのみや 五十嵐:いがらし
+仏様:ほとけさま 神様仏様:かみさまほとけさま 神様:かみさま 仏の顔:ほとけのかお 仏大統領:ふつだいとうりょう 仏料理:ふつりょうり
+米を研ぐ:こめをとぐ 米子:よなご 米子市:よなごし 米子城:よなごじょう 米子駅:よなごえき 米油:こめあぶら 大山倍達:おおやまますたつ
+保険金:ほけんきん お金:おかね 保険会社:ほけんがいしゃ 東京の会社:とうきょうのかいしゃ 有力者:ゆうりょくしゃ 建造物:けんぞうぶつ
+出版物:しゅっぱんぶつ 土産物:みやげもの 被告人:ひこくにん 第一人者:だいいちにんしゃ 一人:ひとり 今年度:こんねんど 数日:すうじつ 町議会:ちょうぎかい`;
+
 // The same in sentences: what each sentence's reading has in it.
 const countedInText = `コースを一周した。=いっしゅう
 開業一周年を迎えた。=いっしゅうねん
@@ -229,6 +236,8 @@ describe.skipIf(!existsSync(file))("readings in news", () => {
   it("reads the short names of countries", () => check(countries));
 
   it("gives words their usual reading", () => check(usual));
+
+  it("reads the words tried first", () => check(first));
 
   it("changes the sound of a number before its counter", () => check(counted));
 

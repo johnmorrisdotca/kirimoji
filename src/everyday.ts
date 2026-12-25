@@ -72,6 +72,18 @@ const together: [string, string, string, string][] = [
   ["中京", "区", "ナカギョウ", "ク"],
   ["下京", "区", "シモギョウ", "ク"],
   ["古", "米", "コ", "マイ"],
+  ["米", "油", "コメ", "アブラ"],
+  ["神", "様", "カミ", "サマ"],
+  ["神", "さま", "カミ", "サマ"],
+  ["今", "年度", "コン", "ネンド"],
+  ["数", "日", "スウ", "ジツ"],
+  ["上", "半期", "カミ", "ハンキ"],
+  ["町", "議会", "チョウ", "ギカイ"],
+  ["村", "議会", "ソン", "ギカイ"],
+  ["町", "村", "チョウ", "ソン"],
+  ["単行", "本", "タンコウ", "ボン"],
+  ["米", "子", "ヨナ", "ゴ"],
+  ["子", "城", "ゴ", "ジョウ"],
   // Islands the dictionary has in two words: 島 is しま, じま or とう by the name.
   ...islands("シマ", "淡路 アワジ 屋久 ヤク 佐渡 サド 直 ナオ"),
   ...islands("ジマ", "桜 サクラ 宮 ミヤ 石垣 イシガキ 宮古 ミヤコ 久米 クメ 西表 イリオモテ 与那国 ヨナグニ 波照間 ハテルマ"),
@@ -90,7 +102,7 @@ const afterName: Record<string, [RegExp, string]> = {
 const throughout = new Set("世界 今日 一晩 一生 体 身体 部屋 家 町 街 村 国 日本 学校 世間".split(" "));
 // Those who do something are にん; people of a place or a kind are じん.
 const doers = new Set(
-  "管理 料理 世話 商売 通行 代理 弁護 保証 使用 差出 受取 立会 案内 相続 支配 発起 当事 請負 奉公 苦労 病 悪 証".split(" "),
+  "管理 料理 世話 商売 通行 代理 弁護 保証 使用 差出 受取 立会 案内 相続 支配 発起 当事 請負 奉公 苦労 病 悪 証 被告".split(" "),
 );
 const popular = new Set(["人気", "働き", "怠け"]);
 const family: Record<string, string> = { 母: "カア", 父: "トウ", 兄: "ニイ", 姉: "ネエ" };
@@ -181,6 +193,12 @@ const gaRow: Record<string, [string, string]> = { 担い: ["ニナイ", "カツ�
 // Adjectives that are one kanji before すぎる and そう.
 const adjectives: Record<string, [string, string]> = { 熱: ["ネツ", "アツ"], 苦: ["ク", "ニガ"], 美味: ["ビミ", "ウマ"] };
 
+// Before 金, 会社, 者 and 物: a noun of kanji makes one word with them, and a word of time does not.
+const kanjiNoun = /^[\p{sc=Han}々]{2,}$/u;
+const timely = /^(毎.|今.|昨.|明日|先.|来.|午前|午後|最近|現在|当時|一方|結局)$/u;
+const made = /(産|造|合|添加|出版|記念)$/;
+const compounding = /^[\p{sc=Han}\p{sc=Katakana}A-Za-z々ー]+$/u;
+
 const nan =
   /^(だ|で|の|と|です|でし|だろ|でしょ|じゃ|な|なん|なら|て|って|十|百|千|万|億|度|曜|番|名|倍|社|校|件|種|秒|週|通|組|丁目|キロ|メートル|センチ|グラム|パーセント|ページ|ドル|カ|ヵ|ヶ)/u;
 
@@ -199,7 +217,7 @@ const cared = new Set(
     ...Object.keys(adjectives),
     ...Object.keys(family),
     ...Object.keys(afterName),
-    ..."韓仏印台米辛金深通不沿強物大山下恋家込何中人者入行今群額方市身体角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
+    ..."会韓仏印台米辛金深通不沿強物大山下恋家込何中人者入行今群額方市身体角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
   ].map((word) => word[0]),
 );
 
@@ -316,6 +334,16 @@ export function everyday(input: string, words: Token[]): Token[] {
       say(word, metal ? "キン" : "カネ");
     }
 
+    // 保険金 is きん, 子会社 がいしゃ, 有力者 しゃ and 水産物 ぶつ.
+    if (before && /^(名詞|形状詞)/.test(before.pos) && !timely.test(last)) {
+      if (kanjiNoun.test(last)) {
+        if (surface === "金" && word.reading === "カネ") say(word, "キン");
+        if (surface === "者" && reading === "モノ" && /^(有力|健常|優秀|適任)$/.test(last)) say(word, "シャ");
+        if (surface === "物" && reading === "モノ" && made.test(last) && last !== "土産") say(word, "ブツ");
+      }
+      if (surface === "会社" && reading === "カイシャ" && !before.pos.endsWith("数詞") && compounding.test(last)) say(word, "ガイシャ");
+    }
+
     // The short names of countries: 韓 is かん and 仏 ふつ, and 日ロ begins にち.
     if (surface === "韓" && reading === "ハン" && !/^(さん|氏|君|くん|ちゃん)$/.test(next)) say(word, "カン");
     if (surface === "仏" && reading === "ブツ" && before && named(last)) say(word, "フツ");
@@ -324,6 +352,18 @@ export function everyday(input: string, words: Token[]): Token[] {
     if (surface === "米印" && talks.test(next)) say(word, "ベイイン");
     if (surface === "台" && reading === "ダイ" && last === "米") say(word, "タイ");
 
+    // 仏 alone is a Buddha, ほとけ; it is France by what says 米 is America.
+    if (surface === "仏" && reading === "フツ") {
+      const french =
+        !/^(様|さま|さん)$/.test(next) &&
+        (/^(料理|菓子|酒|輸出|輸入)$/.test(next) || isAmerica(words, i, () => [around(america, word.start), false]) === true);
+      if (!french) say(word, "ホトケ");
+    }
+    // 米子 is the city, unless somebody is called it.
+    if (surface === "米子" && reading === "ヨネコ" && !/^(さん|ちゃん|氏|君|くん|様|さま|先生)$/.test(next)) {
+      say(word, "ヨナゴ");
+    }
+
     if (surface === "米" && (/^(ベイ|コメ|マイ)$/.test(reading) || (reading === "ヨネ" && named(last)))) {
       const is = isAmerica(words, i, () => [around(america, word.start), around(rice, word.start)]);
       if (is !== undefined) say(word, is ? "ベイ" : "コメ");
@@ -331,7 +371,7 @@ export function everyday(input: string, words: Token[]): Token[] {
 
     const bare = alone[surface];
     const attached = before && /^(名詞|動詞|形状詞|接頭辞|形容詞)/.test(before.pos);
-    if (bare && reading === bare[0] && !attached) say(word, bare[1]);
+    if (bare && reading === bare[0] && !attached && !(surface === "城" && last === "子")) say(word, bare[1]);
     for (const [first, then, plain, sounded] of voiced) {
       if (before && first.test(last) && then.test(surface) && reading.startsWith(plain)) {
         say(word, `${sounded}${reading.slice(plain.length)}`);
@@ -378,7 +418,7 @@ export function everyday(input: string, words: Token[]): Token[] {
     if (surface.startsWith("行っ") && reading === "オコナッ" && last !== "を" && last !== "が") say(word, "イッ");
     if (surface.startsWith("通っ") && reading === "カヨッ" && found(passed, word.start - near, word.start)) say(word, "トオッ");
     // 今 before a noun is こん only in the words the dictionary has whole.
-    if (surface === "今" && reading === "コン" && !/^(度|回|期|般|後)/.test(next)) say(word, "イマ");
+    if (surface === "今" && reading === "コン" && !/^(度|回|期|般|後|年度)/.test(next)) say(word, "イマ");
     if (surface === "家" && reading === "カ" && (!before || last === "中" || /^(助詞|補助記号)/.test(before.pos))) {
       say(word, "イエ");
     }

@@ -8,6 +8,9 @@ const digits = /^[0-9０-９]+(?:[,.，．][0-9０-９]+)*$/u;
 const kanjiNumber = /^[〇一二三四五六七八九十百千万億兆]+$/u;
 // A circle typed for 〇 between or after kanji digits, and two counts side by side, such as 一、二 (one or two).
 const circle = /^[○◯]$/u;
+// A number and what it counts that is also someone's name: 三本 is さんぼん until the words say it is a person.
+const countedName = /^([一二三四五六七八九十]+)(本|枚|冊|匹|杯|個|台|回|件)$/u;
+const addressed = /^(さん|氏|君|くん|ちゃん|様|さま|先生|家|町|村|市|郡|区|駅)$/;
 const eitherOf = /^([一二三四五六七八九十0-9０-９]+)、([一二三四五六七八九十0-9０-９]+)$/u;
 const one = ["ゼロ", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュウ"];
 const kanjiDigit = "〇一二三四五六七八九";
@@ -266,6 +269,13 @@ export function readNumbers(input: string, words: Token[]): Token[] {
     const word = out[i] as Token;
     const either = eitherOf.exec(word.surface);
     if (either) out.splice(i, 1, ...cut(word, [either[1] as string, "、", either[2] as string]));
+    const counted = word.pos === "名詞-固有名詞" && !addressed.test(out[i + 1]?.surface ?? "") && countedName.exec(word.surface);
+    if (counted) {
+      const [number, counter] = cut(word, [counted[1] as string, counted[2] as string]) as [Token, Token];
+      number.pos = "名詞-数詞";
+      counter.pos = "接尾辞-名詞的";
+      out.splice(i, 1, number, counter);
+    }
   }
   const circles: Token[] = [];
   for (let i = 1; i < out.length; i++) {
@@ -346,7 +356,7 @@ export function readNumbers(input: string, words: Token[]): Token[] {
         if (value % 10 === 9) readings[tail] = (readings[tail] as string).replace(/キュウ$/, "ク");
         counter.reading = `${fourth ? "カ" : "ニチ"}${counter.surface === "日間" ? "カン" : ""}`;
       }
-    } else if (counter?.surface === "人" && (value === 1 || value === 2)) {
+    } else if (counter?.surface === "人" && (value === 1 || value === 2) && out[end + 1]?.surface !== "者") {
       readings = [value === 1 ? "ヒト" : "フタ"];
       counter.reading = "リ";
     } else if ((counter?.surface === "つ" && value <= 9 && value >= 1) || (counter?.surface === "切れ" && value <= 2)) {
