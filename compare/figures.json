@@ -186,7 +186,7 @@
    "gsd-test": {
     "words": 59.9,
     "joined": 59.9,
-    "reading": 25,
+    "reading": 25.1,
     "base": 56.8,
     "names": 49.2,
     "unknown": 73.5
@@ -202,7 +202,7 @@
    "knbc": {
     "words": 51.1,
     "joined": 51.1,
-    "reading": 24,
+    "reading": 24.1,
     "base": 13.6,
     "names": null,
     "unknown": 3.9
@@ -212,7 +212,7 @@
    "gsd-test": {
     "words": 90.1,
     "joined": 90.1,
-    "reading": 82.2,
+    "reading": 82.3,
     "base": 89.8,
     "names": 68.4,
     "unknown": 73.5
@@ -228,7 +228,7 @@
    "knbc": {
     "words": 72.7,
     "joined": 72.7,
-    "reading": 68.3,
+    "reading": 68.4,
     "base": 38.7,
     "names": null,
     "unknown": 3.2
@@ -238,7 +238,7 @@
    "gsd-test": {
     "words": 97.2,
     "joined": 97.2,
-    "reading": 94.6,
+    "reading": 94.7,
     "base": 95.7,
     "names": 90.1,
     "unknown": 75
@@ -246,7 +246,7 @@
    "pud": {
     "words": 98.4,
     "joined": 98.4,
-    "reading": 97.3,
+    "reading": 97.4,
     "base": 97.4,
     "names": 96.7,
     "unknown": 86.2
@@ -264,7 +264,7 @@
    "gsd-test": {
     "words": 98.4,
     "joined": 98.4,
-    "reading": 96.3,
+    "reading": 96.5,
     "base": 97.5,
     "names": 93.9,
     "unknown": 75
@@ -272,7 +272,7 @@
    "pud": {
     "words": 99,
     "joined": 99,
-    "reading": 98.1,
+    "reading": 98.2,
     "base": 98.6,
     "names": 96.9,
     "unknown": 85.8
@@ -280,7 +280,7 @@
    "knbc": {
     "words": 78.5,
     "joined": 78.5,
-    "reading": 77.2,
+    "reading": 77.3,
     "base": 46.1,
     "names": null,
     "unknown": 3.2
@@ -320,10 +320,10 @@
   "lindera (IPADIC)": 11389523,
   "lindera (UniDic)": 47229604,
   "sudachi (mode C)": 69575936,
-  "kirimoji xs": 102423,
-  "kirimoji s": 244105,
-  "kirimoji m1": 1138923,
-  "kirimoji m": 1511223,
+  "kirimoji xs": 103455,
+  "kirimoji s": 245137,
+  "kirimoji m1": 1139960,
+  "kirimoji m": 1513615,
   "@sglkc/kuromoji": 17859288
  },
  "memory": {
@@ -485,9 +485,9 @@
     "plain": 6408
    },
    "kirimoji m": {
-    "all": 6438,
+    "all": 6442,
     "of": 6757,
-    "without": 6125,
+    "without": 6127,
     "plain": 6408
    },
    "lindera (IPADIC)": {
@@ -517,9 +517,9 @@
     "plain": 6466
    },
    "kirimoji m": {
-    "all": 6466,
+    "all": 6469,
     "of": 6779,
-    "without": 6186,
+    "without": 6189,
     "plain": 6466
    }
   }
@@ -553,11 +553,11 @@
    "all": 22677
   },
   "everyday short": {
-   "same": 9362,
+   "same": 9361,
    "all": 9921
   },
   "everyday long": {
-   "same": 9233,
+   "same": 9231,
    "all": 9921
   }
  },
