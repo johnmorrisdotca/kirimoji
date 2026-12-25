@@ -9,13 +9,13 @@ Better readings in news text. / ニュースの文章の読みがよくなりま
 - The README starts with a table of size, memory and accuracy in the place of a picture. / READMEの最初の画像を、サイズ、メモリ、正確さの表に替えました。
 - Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
 - 米 is read べい where it means America (米政府, 米・カナダ) and こめ where it means rice, by the words beside it and near it. / アメリカを表す米は「べい」（米政府、米・カナダ）、お米を表す米は「こめ」と、前後の言葉を見て読み分けます。
-- A number before more counters changes its sound as said: 一周 いっしゅう, 十周年 じゅっしゅうねん, 一社 いっしゃ, 一票 いっぴょう. / 数字の後の数え方が増え、音の変化どおりに読みます（一周「いっしゅう」、十周年「じゅっしゅうねん」、一社「いっしゃ」、一票「いっぴょう」）。
-- Short names of countries: 韓 かん, 英仏 えいふつ, 日ロ にちろ, 米印両政府 べいいん. / 国を表す一字の読みを直しました（韓「かん」、英仏「えいふつ」、日ロ「にちろ」、米印両政府「べいいん」）。
-- Usual readings: 百花 ひゃっか, 行革 ぎょうかく, 采女 うねめ, 浅草寺 せんそうじ, 嵯峨嵐山 さがあらしやま, 上京区 かみぎょうく. / いつもの読みに直しました（百花「ひゃっか」、行革「ぎょうかく」、采女「うねめ」、浅草寺「せんそうじ」、嵯峨嵐山「さがあらしやま」、上京区「かみぎょうく」）。
-- The models are made anew: a name costs more than a word or place spelled the same, and a noun whose kanji would not give its reading is kept more readily. / モデルを作り直しました。同じ書き方の言葉や地名があるときは、名前より優先します。漢字一字ずつでは正しく読めない名詞は、モデルに残りやすくしました。
-- A number and its counter are no longer read as a name spelled the same: 三本 さんぼん, 三枚 さんまい. 三本さん is still the name. / 名前と同じ書き方でも、数と数え方は数として読みます（三本「さんぼん」、三枚「さんまい」）。「三本さん」は名前のままです。
+- A number before more counters changes its sound as said: 一周 いっしゅう, 十周年 じゅっしゅうねん, 一社 いっしゃ, 一票 いっぴょう. / 音の変化どおりに読める助数詞が増えました（一周「いっしゅう」、十周年「じゅっしゅうねん」、一社「いっしゃ」、一票「いっぴょう」）。
+- Short names of countries: 韓 かん, 英仏 えいふつ, 日ロ にちろ, 米印両政府 べいいんりょうせいふ. / 国名の略称の読みを直しました（韓「かん」、英仏「えいふつ」、日ロ「にちろ」、米印両政府「べいいんりょうせいふ」）。
+- Usual readings: 百花 ひゃっか, 行革 ぎょうかく, 采女 うねめ, 浅草寺 せんそうじ, 嵯峨嵐山 さがあらしやま, 上京区 かみぎょうく. / ふつうの読みに直しました（百花「ひゃっか」、行革「ぎょうかく」、采女「うねめ」、浅草寺「せんそうじ」、嵯峨嵐山「さがあらしやま」、上京区「かみぎょうく」）。
+- The models are made anew: a name costs more than a word or place spelled the same, and a noun whose kanji would not give its reading is kept more readily. / モデルを作り直しました。名前よりも、同じ書き方の言葉や地名を優先します。漢字一字ずつでは正しく読めない名詞は、モデルに残りやすくしました。
+- A number and its counter are no longer read as a name spelled the same: 三本 さんぼん, 三枚 さんまい. 三本さん is still the name. / 数と助数詞の組み合わせは、同じ書き方の名前があっても、数として読みます（三本「さんぼん」、三枚「さんまい」）。「三本さん」は名前のままです。
 - 仏 is ほとけ unless it means France, 神様 かみさま, 米子 よなご, 米油 こめあぶら. / 「仏」はフランスの意味でなければ「ほとけ」、「神様」は「かみさま」、「米子」は「よなご」、「米油」は「こめあぶら」と読みます。
-- Compound words are read as said: 保険金 ほけんきん, 保険会社 ほけんがいしゃ, 水産物 すいさんぶつ, 今年度 こんねんど, 上半期 かみはんき, 市町村 しちょうそん, 第一人者 だいいちにんしゃ. / 複合語をいつもの読みにしました（保険金「ほけんきん」、保険会社「ほけんがいしゃ」、水産物「すいさんぶつ」、今年度「こんねんど」、上半期「かみはんき」、市町村「しちょうそん」、第一人者「だいいちにんしゃ」）。
+- Compound words are read as said: 保険金 ほけんきん, 保険会社 ほけんがいしゃ, 水産物 すいさんぶつ, 今年度 こんねんど, 上半期 かみはんき, 市町村 しちょうそん, 第一人者 だいいちにんしゃ. / 複合語を、ふだん口にするとおりに読みます（保険金「ほけんきん」、保険会社「ほけんがいしゃ」、水産物「すいさんぶつ」、今年度「こんねんど」、上半期「かみはんき」、市町村「しちょうそん」、第一人者「だいいちにんしゃ」）。
 - The largest model keeps verbs written with one kanji, so 米を研ぐ is read こめをとぐ. / 一番大きいモデルに、漢字一字で書く動詞を残すようにしました（米を研ぐ「こめをとぐ」）。
 - Ludishtein Match is linked by its new name, Ludishtein. / Ludishtein Matchへのリンクを、新しい名前の「ルーディシュタイン（Ludishtein）」にしました。
 - kuromoji, kuroshiro and japanese-tokenizer are added to the package's keywords. / パッケージのキーワードに、kuromoji、kuroshiro、japanese-tokenizerを加えました。
