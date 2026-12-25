@@ -543,6 +543,29 @@ const japanese = {
 };
 const inJapanese = (one) => (Object.hasOwn(japanese, one.words) ? cell(japanese[one.words], one.value) : one);
 
+// The columns where a smaller figure is better.
+const LOWER = { summary: [7, 8, 9], borders: [2], speed: [4], memory: [2, 3, 4] };
+
+/** The graphs of the documentation: one column of one table each, the best first. */
+export const pictures = {
+  size: {
+    table: "borders",
+    column: 2,
+    title: ["Download: smaller is better", "ダウンロード：小さいほど良い"],
+  },
+  borders: {
+    table: "borders",
+    column: 4,
+    title: ["Word segmentation F1, GSD, numbers joined (%)", "単語の区切り：GSD、数字まとめ（％）"],
+  },
+  sentences: {
+    table: "sentences",
+    column: 2,
+    title: ["Whole test sentences read correctly, without digits (%)", "文全体を正しく読めた割合：テスト用、数字なし（％）"],
+  },
+  speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（文字/秒）"] },
+};
+
 /** A table in one language: heads, and rows of cells. */
 export function inLanguage(table, language) {
   const at = language === "ja" ? 1 : 0;
@@ -552,6 +575,10 @@ export function inLanguage(table, language) {
     title: table.title[at],
     note: table.note[at],
     heads: table.heads.map((head) => head[at]),
+    graph:
+      table.heads[0][0] === "Package"
+        ? table.heads.slice(2).map((_, i) => ({ column: i + 2, lower: Boolean(LOWER[table.id]?.includes(i + 2)) }))
+        : undefined,
     rows: table.rows.map(({ cells, ours, ja }) => ({
       ours: Boolean(ours),
       cells: at ? (ja ? [cell(ja), ...cells.slice(1)] : cells).map(inJapanese) : cells,

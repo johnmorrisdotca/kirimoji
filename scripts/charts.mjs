@@ -4,7 +4,7 @@
 //   node scripts/charts.mjs --check    change nothing, and fail when one is not what the figures give
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { inLanguage, tables } from "./data.mjs";
+import { inLanguage, pictures, tables } from "./data.mjs";
 
 const IMAGES = fileURLToPath(new URL("../docs/images/", import.meta.url));
 const WIDTH = 480;
@@ -14,37 +14,17 @@ const STYLE =
 
 const safe = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// Each graph: one column of one table, longest or shortest first.
-const graphs = {
-  size: {
-    table: "borders",
-    column: 2,
-    lower: true,
-    title: ["Download: smaller is better", "ダウンロード：小さいほど良い"],
-  },
-  borders: {
-    table: "borders",
-    column: 4,
-    title: ["Word segmentation F1, GSD, numbers joined (%)", "単語の区切り：GSD、数字まとめ（％）"],
-  },
-  sentences: {
-    table: "sentences",
-    column: 2,
-    title: ["Whole test sentences read correctly, without digits (%)", "文全体を正しく読めた割合：テスト用、数字なし（％）"],
-  },
-  speed: { table: "speed", column: 2, title: ["Splitting long text, characters a second", "長い文章の分割（文字/秒）"] },
-};
-
 function draw(graph, language) {
   const table = inLanguage(
     tables.find((one) => one.id === graph.table),
     language,
   );
   const title = graph.title[language === "ja" ? 1 : 0];
+  const { lower } = table.graph.find(({ column }) => column === graph.column);
   const rows = table.rows
     .map(({ cells, ours }) => ({ name: cells[0].words, ours, ...cells[graph.column] }))
     .filter((one) => one.value !== null)
-    .sort((a, b) => (graph.lower ? a.value - b.value : b.value - a.value));
+    .sort((a, b) => (lower ? a.value - b.value : b.value - a.value));
   const most = Math.max(...rows.map((one) => one.value));
   const step = 40;
   const top = 56;
@@ -64,7 +44,7 @@ function draw(graph, language) {
 const check = process.argv.includes("--check");
 mkdirSync(IMAGES, { recursive: true });
 const old = [];
-for (const [name, graph] of Object.entries(graphs)) {
+for (const [name, graph] of Object.entries(pictures)) {
   for (const language of ["en", "ja"]) {
     const file = `${name}${language === "ja" ? ".ja" : ""}.svg`;
     const svg = draw(graph, language);

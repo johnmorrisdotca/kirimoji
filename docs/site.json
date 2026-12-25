@@ -3,6 +3,7 @@
   "kana": "切り文字",
   "job": "Japanese words",
   "home": "overview",
+  "script": "graphs.js",
   "pitch": {
     "en": "Splits Japanese text into words, with their readings and dictionary forms.",
     "ja": "日本語の文章を単語に分け、読みと辞書形を調べます。"

@@ -2,17 +2,21 @@
 // and its model are built (pnpm run build, pnpm run model).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
-import { inLanguage, tables } from "./data.mjs";
+import { inLanguage, pictures, tables } from "./data.mjs";
 
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site");
 cpSync("demo/index.html", "site/index.html");
 cpSync("demo/demo.css", "site/demo.css");
+cpSync("demo/graph.css", "site/graph.css");
 writeFileSync(
   "site/tables.json",
   JSON.stringify({
     en: tables.map((table) => inLanguage(table, "en")),
     ja: tables.map((table) => inLanguage(table, "ja")),
+    pictures: Object.fromEntries(
+      Object.entries(pictures).map(([name, { table, column }]) => [name, { table, column }]),
+    ),
   }),
 );
 const kazoku = readFileSync("node_modules/@johnmorrisdotca/kazoku-ui/LICENSE", "utf8").trim();
@@ -22,7 +26,10 @@ writeFileSync(
 );
 writeFileSync("site/.nojekyll", "");
 await build({
-  entryPoints: ["demo/demo.ts"],
+  entryPoints: [
+    { in: "demo/demo.ts", out: "demo" },
+    { in: "demo/docs.ts", out: "graphs" },
+  ],
   bundle: true,
   splitting: true,
   format: "esm",

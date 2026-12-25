@@ -4,23 +4,10 @@ import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import figures from "../compare/figures.json" with { type: "json" };
 import { furigana, type Model, openModel, posName, read, split, type Word, wordsAt } from "../src/index.js";
+import { type Cell, graph, type Tables } from "./graph.js";
 import { EXAMPLE_NAMES, EXAMPLES, WORDS } from "./words.js";
 
 type Key = keyof typeof WORDS.en;
-interface Cell {
-  words: string;
-  value: string | number | null;
-}
-interface Table {
-  id: string;
-  title: string;
-  note: string;
-  heads: string[];
-  /** The column the rows come sorted by. */
-  sortedBy?: number;
-  rows: { ours: boolean; cells: Cell[] }[];
-}
-
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const language = (): "en" | "ja" => (document.documentElement.lang.startsWith("ja") ? "ja" : "en");
 const megabytes = (bytes: number, digits: number) => `${(bytes / 1e6).toFixed(digits)} MB`;
@@ -40,7 +27,7 @@ const pressed = (group: HTMLElement, chosen: Element) => {
 let model: Model | undefined;
 let view = "furigana";
 let units: "short" | "long" = "short";
-let tables: Record<"en" | "ja", Table[]> | undefined;
+let tables: Tables | undefined;
 let chosenTable = "summary";
 const text = $("text") as HTMLTextAreaElement;
 
@@ -276,7 +263,7 @@ function drawLattice(): void {
 function drawTable(): void {
   const list = tables?.[language()];
   if (!list) return;
-  const table = list.find((one) => one.id === chosenTable) ?? (list[0] as Table);
+  const table = list.find((one) => one.id === chosenTable) ?? (list[0] as (typeof list)[number]);
   $("tables").replaceChildren(
     ...list.map((one) => {
       const button = element("button", one.title);
@@ -294,6 +281,7 @@ function drawTable(): void {
   which.replaceChildren(...list.map((one) => new Option(one.title, one.id, false, one.id === table.id)));
   $("table-title").textContent = table.title;
   $("table-note").textContent = table.note;
+  $("graph").replaceChildren(...(table.graph ? [graph(table, language())] : []));
   $("table").replaceChildren(
     sortable(
       table.heads.map((head) => ({ head })),
