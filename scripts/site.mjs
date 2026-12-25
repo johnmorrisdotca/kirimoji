@@ -1,12 +1,25 @@
 // Builds the demo into ./site: the page, its script, the comparison tables and the licence texts. Run after the library
 // and its model are built (pnpm run build, pnpm run model).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { FAMILY_WORDS, familyFooter } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { build } from "esbuild";
 import { inLanguage, pictures, tables } from "./data.mjs";
 
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site");
-cpSync("demo/index.html", "site/index.html");
+// The family's footer, with its words in both languages for the page to choose from.
+const footer = familyFooter({ id: "kirimoji" })
+  .replace('<span data-say="foot"></span>', "")
+  .replace(/data-say="(\w+)">[^<]*/g, (_, key) => {
+    const [english, japanese] = [FAMILY_WORDS.en[key], FAMILY_WORDS.ja[key]].map((text) =>
+      text.replaceAll("&", "&amp;"),
+    );
+    return `data-en="${english}" data-ja="${japanese}">${english}`;
+  });
+writeFileSync(
+  "site/index.html",
+  readFileSync("demo/index.html", "utf8").replace("<!--family:footer-->", () => footer),
+);
 cpSync("demo/demo.css", "site/demo.css");
 cpSync("demo/graph.css", "site/graph.css");
 writeFileSync(

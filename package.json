@@ -93,7 +93,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@johnmorrisdotca/kazoku-ui": "^1.19.0",
+    "@johnmorrisdotca/kazoku-ui": "^1.21.0",
     "@johnmorrisdotca/nanori": "0.4.0",
     "@playwright/test": "1.64.0",
     "esbuild": "^0.28.2",
