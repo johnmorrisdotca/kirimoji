@@ -62,9 +62,13 @@ impl<'a> Points<'a> {
     }
 }
 
+fn quoted(py: Python<'_>, text: &str) -> PyResult<String> {
+    Ok(PyString::new(py, text).repr()?.to_string())
+}
+
 /// One word of a text: `text[word.start:word.end] == word.surface`.
-#[pyclass(frozen, get_all, eq, module = "kirimoji")]
-#[derive(Clone, PartialEq)]
+#[pyclass(frozen, get_all, eq, hash, module = "kirimoji")]
+#[derive(Clone, PartialEq, Eq, Hash)]
 struct Word {
     surface: String,
     start: usize,
@@ -78,23 +82,22 @@ struct Word {
 #[pymethods]
 impl Word {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        let quoted = |s: &str| PyString::new(py, s).repr().map(|r| r.to_string());
         Ok(format!(
             "Word(surface={}, start={}, end={}, reading={}, base={}, pos={}, known={})",
-            quoted(&self.surface)?,
+            quoted(py, &self.surface)?,
             self.start,
             self.end,
-            quoted(&self.reading)?,
-            quoted(&self.base)?,
-            quoted(&self.pos)?,
+            quoted(py, &self.reading)?,
+            quoted(py, &self.base)?,
+            quoted(py, &self.pos)?,
             if self.known { "True" } else { "False" }
         ))
     }
 }
 
 /// A stretch of the reading: `text[piece.start:piece.end]` is what `piece.text` reads.
-#[pyclass(frozen, get_all, eq, module = "kirimoji")]
-#[derive(Clone, PartialEq)]
+#[pyclass(frozen, get_all, eq, hash, module = "kirimoji")]
+#[derive(Clone, PartialEq, Eq, Hash)]
 struct Piece {
     start: usize,
     end: usize,
@@ -102,9 +105,22 @@ struct Piece {
     space: String,
 }
 
+#[pymethods]
+impl Piece {
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
+        Ok(format!(
+            "Piece(start={}, end={}, text={}, space={})",
+            self.start,
+            self.end,
+            quoted(py, &self.text)?,
+            quoted(py, &self.space)?
+        ))
+    }
+}
+
 /// A stretch of the text, with the kana to set over it when it needs any.
-#[pyclass(frozen, get_all, eq, module = "kirimoji")]
-#[derive(Clone, PartialEq)]
+#[pyclass(frozen, get_all, eq, hash, module = "kirimoji")]
+#[derive(Clone, PartialEq, Eq, Hash)]
 struct Part {
     text: String,
     start: usize,
@@ -112,13 +128,38 @@ struct Part {
     reading: Option<String>,
 }
 
+#[pymethods]
+impl Part {
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
+        Ok(format!(
+            "Part(text={}, start={}, end={}, reading={})",
+            quoted(py, &self.text)?,
+            self.start,
+            self.end,
+            self.reading.as_deref().map_or(Ok("None".into()), |r| quoted(py, r))?
+        ))
+    }
+}
+
 /// A word of the dictionary as one place in a text could start it.
-#[pyclass(frozen, get_all, eq, module = "kirimoji")]
-#[derive(Clone, PartialEq)]
+#[pyclass(frozen, get_all, eq, hash, module = "kirimoji")]
+#[derive(Clone, PartialEq, Eq, Hash)]
 struct Candidate {
     surface: String,
     reading: String,
     cost: i32,
+}
+
+#[pymethods]
+impl Candidate {
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
+        Ok(format!(
+            "Candidate(surface={}, reading={}, cost={})",
+            quoted(py, &self.surface)?,
+            quoted(py, &self.reading)?,
+            self.cost
+        ))
+    }
 }
 
 #[derive(Clone)]
@@ -148,7 +189,8 @@ impl Model {
     #[new]
     fn new(py: Python<'_>, source: &Bound<'_, PyAny>) -> PyResult<Self> {
         let read = if let Ok(bytes) = source.cast::<PyBytes>() {
-            kirimoji::Model::from_bytes(bytes.as_bytes())
+            let data = bytes.as_bytes();
+            py.detach(|| kirimoji::Model::from_bytes(data))
         } else if let Ok(path) = source.extract::<PathBuf>() {
             py.detach(|| kirimoji::Model::open(path))
         } else {

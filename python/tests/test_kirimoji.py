@@ -5,6 +5,7 @@ The last test holds this version to the TypeScript one. It runs where ``KIRIMOJI
 """
 
 import os
+import pickle
 import tempfile
 import threading
 import unittest
@@ -42,6 +43,27 @@ class Splitting(unittest.TestCase):
         self.assertEqual(kirimoji.ruby_html("<b>"), "&lt;b&gt;")
         self.assertEqual(kirimoji.words_at("😀本を読む", 1)[0].surface, "本")
         self.assertEqual(kirimoji.words_at("本", 5), [])
+
+    def test_values(self):
+        for make in (
+            lambda: kirimoji.split("本")[0],
+            lambda: kirimoji.readings("本")[0],
+            lambda: kirimoji.furigana("本")[0],
+            lambda: kirimoji.words_at("本", 0)[0],
+        ):
+            one, again = make(), make()
+            self.assertEqual(one, again)
+            self.assertEqual(len({one, again}), 1)
+            self.assertIn("本" if hasattr(one, "surface") else "start=0", repr(one))
+            self.assertTrue(repr(one).startswith(type(one).__name__ + "("), repr(one))
+        self.assertIn("reading=None", repr(kirimoji.furigana("の")[0]))
+
+    def test_an_error_can_be_copied(self):
+        # As it is when it comes back from another process.
+        with self.assertRaises(kirimoji.KirimojiError) as caught:
+            kirimoji.Model(b"")
+        again = pickle.loads(pickle.dumps(caught.exception))
+        self.assertEqual((again.code, str(again)), ("not-a-model", str(caught.exception)))
 
     def test_empty(self):
         self.assertEqual(kirimoji.split(""), [])
