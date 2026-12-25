@@ -7,7 +7,7 @@ description: "A script tag from a CDN, a bundler, a worker for long text, and Ty
 
 ## With a script tag
 
-No build step: the browser loads the package from a CDN. The addresses will work once the package is on npm; replace 0.1.0 with the version you use.
+No build step: the browser loads the package from a CDN. Replace 0.1.0 with the version you use.
 
 ```html
 <p id="out"></p>

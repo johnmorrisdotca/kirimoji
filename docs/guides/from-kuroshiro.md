@@ -124,8 +124,8 @@ This package needs an import map, or a bundler and nothing else:
 </script>
 ```
 
-Both pages show `とうきょうへいく` (checked by `test/browser-guides.mjs`). The package is not on npm yet, so these
-addresses are those of a local copy.
+Both pages show `とうきょうへいく` (checked by `test/browser-guides.mjs`). The addresses are
+those of a copy of the package on your own server.
 
 ## Options
 

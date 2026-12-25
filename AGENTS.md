@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Package | `@johnmorrisdotca/kirimoji` (private, not published) |
-| Repo | none yet |
+| Package | `@johnmorrisdotca/kirimoji` |
+| Repo | `johnmorrisdotca/kirimoji` (public) |
 | Board | `modules` |
 | Title prefix and `--area` | `kirimoji` |
 | Ports | 9425 to 9449 |

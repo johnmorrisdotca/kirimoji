@@ -7,8 +7,6 @@ description: "インストールして、モデルを開き、文を分けて読
 
 ## インストール
 
-このパッケージは、まだnpmにありません。公開したら、次のコマンドでインストールできます。
-
 ```sh
 npm install @johnmorrisdotca/kirimoji
 ```

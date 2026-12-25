@@ -3,10 +3,9 @@
 [Demo](https://johnmorrisdotca.github.io/kirimoji/) · [Documentation / ドキュメント](https://johnmorrisdotca.github.io/kirimoji/docs/)
 
 Split Japanese text into words (word segmentation) and get each word's reading, dictionary form (lemma) and part of
-speech, plus furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f--> download, no other packages, and nothing is sent anywhere. It is not
-published yet.
+speech, plus furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f--> download, no other packages, and nothing is sent anywhere.
 
-日本語の文章を単語に分け（分かち書き）、単語ごとの読み、辞書形（活用する前の形）、品詞を調べます。このような処理は形態素解析と呼ばれます。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->です。ほかのパッケージは要りません。文章はどこにも送りません。まだ公開していません。
+日本語の文章を単語に分け（分かち書き）、単語ごとの読み、辞書形（活用する前の形）、品詞を調べます。このような処理は形態素解析と呼ばれます。ふりがなとローマ字も出せます。ダウンロードは<!--f:download.m.short-->1.5 MB<!--/f-->です。ほかのパッケージは要りません。文章はどこにも送りません。
 
 ![Graph: how large a download each package needs.](docs/images/size.svg)
 

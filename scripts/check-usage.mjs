@@ -14,7 +14,8 @@ const home = join(usage, "node_modules", name);
 const at = (...parts) => join(usage, "examples", ...parts);
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 const site = "https://app.test";
-const cdn = `https://cdn.jsdelivr.net/npm/${name}@0.1.0/`;
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const cdn = `https://cdn.jsdelivr.net/npm/${name}@${version}/`;
 const failures = [];
 
 async function step(what, run) {

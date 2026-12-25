@@ -7,8 +7,6 @@ description: "Install it, open a model, split a sentence and read it."
 
 ## Install
 
-The package is not on npm yet. When it is:
-
 ```sh
 npm install @johnmorrisdotca/kirimoji
 ```

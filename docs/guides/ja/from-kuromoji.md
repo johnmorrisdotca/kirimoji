@@ -165,7 +165,7 @@ console.log(rubyHtml(model, shop));
 </script>
 ```
 
-どちらのページも `東京 | へ | 行く` と表示します（`test/browser-guides.mjs` で確認しています）。このパッケージはまだnpmにないので、アドレスは手元のコピーのものです。
+どちらのページも `東京 | へ | 行く` と表示します（`test/browser-guides.mjs` で確認しています）。アドレスは、自分のサーバーに置いたコピーのものです。
 
 ## 項目の対応
 
