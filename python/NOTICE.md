@@ -4,6 +4,9 @@ The code is MIT (see `LICENSE`). A model file made by `scripts/build-model.mjs` 
 UniDic-mecab 2.1.2, taken here under its BSD licence, and must travel with this notice. Which words a small model
 keeps, and how its classes of words are drawn, are decided partly by counting words in free text:
 
+The files and folders named here are in the source repository, https://github.com/johnmorrisdotca/kirimoji; not every
+package carries them.
+
 - Tatoeba's Japanese sentences (https://tatoeba.org), CC BY 2.0 FR.
 - The first 41,943,040 bytes of the first part of the Japanese Wikipedia dump of 1 December 2026
   (https://dumps.wikimedia.org/jawiki/20261201/), by Wikipedia's contributors, CC BY-SA 4.0 and GFDL

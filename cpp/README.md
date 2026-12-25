@@ -29,6 +29,10 @@ find_package(kirimoji REQUIRED)
 target_link_libraries(your_program PRIVATE kirimoji::kirimoji)
 ```
 
+Configure your program with `-DCMAKE_PREFIX_PATH` set to the full path of the `installed` folder, so that CMake finds the package.
+
+自分のプログラムを設定するときは、`-DCMAKE_PREFIX_PATH`に`installed`フォルダーの絶対パスを指定します。指定しないと、CMakeはパッケージを見つけられません。
+
 ## Quick start / すぐに試す
 
 ```cpp
