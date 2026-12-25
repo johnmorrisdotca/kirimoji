@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small download, no dependencies."
 readme = "README.md"
 license = "MIT AND BSD-3-Clause"
-license-files = ["LICENSE", "NOTICE.md"]
+license-files = ["LICENSE", "NOTICE.md", "LICENSES-RUST.txt"]
 authors = [{ name = "John Morris" }]
 requires-python = ">=3.10"
 keywords = [
