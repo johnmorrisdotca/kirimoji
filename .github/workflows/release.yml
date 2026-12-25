@@ -17,5 +17,7 @@ jobs:
   release:
     uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@v1.10.2
     with:
+      # The models are not in the repository: they are made here, and scripts/model.sha256 says what they must be.
+      install-command: pnpm install --frozen-lockfile && sh scripts/fetch-data.sh model && pnpm run model
       require-ci-workflow: ci.yml
       github-release: true
