@@ -65,6 +65,7 @@ const together: [string, string, string, string][] = [
   ["綿", "菓子", "ワタ", "ガシ"],
   ["数", "多", "アマ", "タ"],
   ["清水", "寺", "キヨミズ", "デラ"],
+  ["古", "米", "コ", "マイ"],
   // Islands the dictionary has in two words: 島 is しま, じま or とう by the name.
   ...islands("シマ", "淡路 アワジ 屋久 ヤク 佐渡 サド 直 ナオ"),
   ...islands("ジマ", "桜 サクラ 宮 ミヤ 石垣 イシガキ 宮古 ミヤコ 久米 クメ 西表 イリオモテ 与那国 ヨナグニ 波照間 ハテルマ"),
@@ -110,7 +111,12 @@ const alone: Record<string, [string, string]> = {
 // what stands beside it and near it decides; with nothing to go by it is rice, as in everyday talk.
 const nation = /^(米|英|仏|独|露|韓|中|伊|豪|加|印|蘭|日|朝|欧|ロ|台)$/;
 const country =
-  /^(米国|中国|韓国|北朝鮮|台湾|ロシア|ウクライナ|欧州|英国|フランス|ドイツ|イタリア|カナダ|メキシコ|オーストラリア|インド|イラン|イラク|イスラエル|キューバ|トルコ|ブラジル|フィリピン|ベトナム|日米|米英|英米|英仏)$/;
+  /^(米国|中国|韓国|北朝鮮|台湾|ロシア|ウクライナ|欧州|英国|フランス|ドイツ|イタリア|カナダ|メキシコ|オーストラリア|インド|イラン|イラク|イスラエル|キューバ|トルコ|ブラジル|フィリピン|ベトナム|英米)$/;
+// Two short names the dictionary has as one word, such as 日韓.
+const pair = /^(日|米|中)[米中韓英仏独露豪印台朝加伊欧]$/;
+const named = (surface: string): boolean => nation.test(surface) || pair.test(surface) || country.test(surface);
+// What follows 米印 where it is America and India, and not the mark ※.
+const talks = /^(両|関係|首脳|政府|間|外相|協定|原子力|貿易|合同|防衛)/;
 // Nouns that make a word about rice: 米相場, 米農家. Before any other noun, 米 is the country: 米政府, 米大統領.
 const riceNoun = /^(相場|価|価格|騒動|作り|作付|不足|農家|生産|消費|粒|びつ|俵|蔵|飯|油|酢|ぬか|糠|麹|こうじ|袋|代|穀|麦|料理|酒|菓子|離れ|余り|問屋|商|高騰|流通|在庫|味噌|屋|券|中心|大好き|産地|栽培|生産量|食|取引|どころ|収穫|輸入|輸出|作|自給)$/;
 const america = /政府|大統領|政権|議会|首脳|高官|長官|国防|国務|ホワイトハウス|ワシントン|トランプ|バイデン|中国|ロシア|北朝鮮|イラン|イスラエル|ウクライナ|欧州|台湾|関税|制裁|協議|会談|首相|外相|外交|軍|合意|交渉|声明|表明|批判|反発|発表|利上げ|利下げ|金利|株価|安保|安全保障|同盟|核/u;
@@ -125,8 +131,8 @@ function isAmerica(words: Token[], i: number, near: () => [boolean, boolean]): b
   const next = after?.surface ?? "";
   const far = words[i - 2]?.surface ?? "";
   const then = words[i + 2]?.surface ?? "";
-  const named = (surface: string): boolean => nation.test(surface) || country.test(surface);
   if (last === "お") return false;
+  if (last === "古") return undefined;
   if (named(last) || /^(対|訪|反|親|在|駐)$/.test(last)) return true;
   if ((last === "・" || last === "と") && named(far) && next !== "を") return true;
   if ((next === "・" || next === "と") && named(then)) return true;
@@ -187,7 +193,7 @@ const cared = new Set(
     ...Object.keys(adjectives),
     ...Object.keys(family),
     ...Object.keys(afterName),
-    ..."米辛金深通不沿強物大山下恋家込何中人者入行今群額方市身体角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
+    ..."韓仏印台米辛金深通不沿強物大山下恋家込何中人者入行今群額方市身体角最弾お腹小寒明開止声顔風朝間喧化時頃電好空日汁既未再",
   ].map((word) => word[0]),
 );
 
@@ -304,7 +310,15 @@ export function everyday(input: string, words: Token[]): Token[] {
       say(word, metal ? "キン" : "カネ");
     }
 
-    if (surface === "米" && /^(ベイ|コメ|マイ)$/.test(reading)) {
+    // The short names of countries: 韓 is かん and 仏 ふつ, and 日ロ begins にち.
+    if (surface === "韓" && reading === "ハン" && !/^(さん|氏|君|くん|ちゃん)$/.test(next)) say(word, "カン");
+    if (surface === "仏" && reading === "ブツ" && before && named(last)) say(word, "フツ");
+    if (surface === "日" && (next === "ロ" || (next === "・" && second?.surface === "ロ"))) say(word, "ニチ");
+    if (surface === "印" && reading === "シルシ" && /^(と|や|・)$/.test(last) && named(words[i - 2]?.surface ?? "")) say(word, "イン");
+    if (surface === "米印" && talks.test(next)) say(word, "ベイイン");
+    if (surface === "台" && reading === "ダイ" && last === "米") say(word, "タイ");
+
+    if (surface === "米" && (/^(ベイ|コメ|マイ)$/.test(reading) || (reading === "ヨネ" && named(last)))) {
       const is = isAmerica(words, i, () => [around(america, word.start), around(rice, word.start)]);
       if (is !== undefined) say(word, is ? "ベイ" : "コメ");
     }

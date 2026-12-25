@@ -90,7 +90,37 @@ interface Counter {
 // Last sounds, by name: 1, 6, 8, 10 and 100.
 const hk = "1 6 8 10 100";
 const s = "1 8 10";
+// Counters of the Chinese kind whose sound does not change, only the number's: 一周 is いっしゅう, 六曲 ろっきょく.
+const plain = (stop: string, list: string): Record<string, Counter> =>
+  Object.fromEntries(list.split(" ").map((pair) => [pair.split(":")[0], { reading: pair.split(":")[1] as string, stop }]));
+
 const counters: Record<string, Counter> = {
+  ...plain(
+    hk,
+    "期:キ 機:キ 基:キ 曲:キョク 局:キョク 巻:カン 館:カン 艦:カン 貫:カン 校:コウ 港:コウ 項:コウ 戸:コ 県:ケン 区:ク " +
+      "級:キュウ 球:キュウ 句:ク 画:カク 脚:キャク 拠点:キョテン カ国:カコク か国:カコク ヶ国:カコク ヵ国:カコク " +
+      "カ所:カショ か所:カショ ヶ所:カショ ヵ所:カショ 箇所:カショ カ年:カネン か年:カネン ヶ年:カネン カ条:カジョウ か条:カジョウ ヶ条:カジョウ " +
+      "項目:コウモク 科目:カモク 区画:クカク 区間:クカン 局面:キョクメン 系統:ケイトウ 機種:キシュ 回忌:カイキ",
+  ),
+  ...plain(
+    s,
+    "周:シュウ 周年:シュウネン 周忌:シュウキ 社:シャ 首:シュ 種:シュ 種類:シュルイ 州:シュウ 章:ショウ 勝:ショウ " +
+      "床:ショウ 症:ショウ 食:ショク 親等:シントウ 審:シン 戦:セン 線:セン 選:セン 席:セキ 隻:セキ 節:セツ 世紀:セイキ " +
+      "世帯:セタイ 作:サク 層:ソウ 艘:ソウ 双:ソウ セット:セット サイクル:サイクル 丁目:チョウメ 着:チャク " +
+      "店:テン 等:トウ 棟:トウ 通:ツウ 滴:テキ 車線:シャセン 種目:シュモク 周目:シュウメ",
+  ),
+  敗: { reading: "ハイ", stop: hk, half: ["パイ", "1 3 6 8 10 100"] },
+  波: { reading: "ハ", stop: hk, half: ["パ", "1 3 6 8 10 100"] },
+  班: { reading: "ハン", stop: hk, half: ["パン", "1 3 6 8 10 100"] },
+  版: { reading: "ハン", stop: hk, half: ["パン", "1 3 6 8 10 100"] },
+  編: { reading: "ヘン", stop: hk, half: ["ペン", "1 3 6 8 10 100"] },
+  篇: { reading: "ヘン", stop: hk, half: ["ペン", "1 3 6 8 10 100"] },
+  遍: { reading: "ヘン", stop: hk, half: ["ペン", "1 6 8 10 100"], voiced: ["ベン", "3"] },
+  票: { reading: "ヒョウ", stop: hk, half: ["ピョウ", "1 6 8 10 100"], voiced: ["ビョウ", "3 1000 10000"] },
+  俵: { reading: "ヒョウ", stop: hk, half: ["ピョウ", "1 6 8 10 100"], voiced: ["ビョウ", "3 1000 10000"] },
+  品: { reading: "ヒン", stop: hk, half: ["ピン", "1 3 6 8 10 100"] },
+  筆: { reading: "ヒツ", stop: hk, half: ["ピツ", "1 6 8 10 100"] },
+  拍: { reading: "ハク", stop: hk, half: ["パク", "1 3 4 6 8 10 100"] },
   本: { reading: "ホン", stop: hk, half: ["ポン", "1 6 8 10 100"], voiced: ["ボン", "3 1000 10000"] },
   匹: { reading: "ヒキ", stop: hk, half: ["ピキ", "1 6 8 10 100"], voiced: ["ビキ", "3 1000 10000"] },
   杯: { reading: "ハイ", stop: hk, half: ["パイ", "1 6 8 10 100"], voiced: ["バイ", "3 1000 10000"] },

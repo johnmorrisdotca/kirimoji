@@ -5,6 +5,8 @@
 - The README has a table in the place of its picture. / READMEの画像を表に替えました。
 - Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
 - 米 is read べい where it means America (米政府, 米・カナダ) and こめ where it means rice, by the words beside it and near it. / アメリカを表す米は「べい」（米政府、米・カナダ）、お米を表す米は「こめ」と、前後の言葉を見て読み分けます。
+- A number before more counters changes its sound as said: 一周 いっしゅう, 十周年 じゅっしゅうねん, 一社 いっしゃ, 一票 いっぴょう. / 数字の後の数え方が増え、音の変化どおりに読みます（一周「いっしゅう」、十周年「じゅっしゅうねん」、一社「いっしゃ」、一票「いっぴょう」）。
+- Short names of countries: 韓 かん, 英仏 えいふつ, 日ロ にちろ, 米印両政府 べいいん. / 国を表す一字の読みを直しました（韓「かん」、英仏「えいふつ」、日ロ「にちろ」、米印両政府「べいいん」）。
 
 ## [0.1.0] - 2026-12-25
 

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
-import { readModel, split } from "../src/index.js";
+import { readModel, read, split } from "../src/index.js";
 
 // Readings that news text asks for, with the model people are given. Skipped without it.
 const file = new URL("../models/m.bin.gz", import.meta.url);
@@ -100,6 +100,29 @@ const rice = `お米を買いました。
 米料理の店に入った。
 米粒が服についた。`;
 
+// A number before a counter whose sound changes it, and the reading of the two.
+const counted = `一周:いっしゅう 一周年:いっしゅうねん 一周忌:いっしゅうき 一周目:いっしゅうめ 六周年:ろくしゅうねん
+八周年:はっしゅうねん 十周年:じゅっしゅうねん 一社:いっしゃ 八社:はっしゃ 十社:じゅっしゃ 一戦:いっせん 一勝:いっしょう
+一敗:いっぱい 三敗:さんぱい 六敗:ろっぱい 十敗:じゅっぱい 一県:いっけん 六県:ろっけん 一区:いっく 一校:いっこう
+六校:ろっこう 一隻:いっせき 八隻:はっせき 一世紀:いっせいき 一カ国:いっかこく 六カ国:ろっかこく 十カ国:じゅっかこく
+一カ所:いっかしょ 八カ所:はっかしょ 一丁目:いっちょうめ 八丁目:はっちょうめ 一着:いっちゃく 一曲:いっきょく
+六局:ろっきょく 一期:いっき 一首:いっしゅ 一世帯:いっせたい 十世帯:じゅっせたい 一票:いっぴょう 三票:さんびょう
+八票:はっぴょう 一品:いっぴん 一編:いっぺん 三遍:さんべん 第一章:だいいっしょう 一種類:いっしゅるい 十項目:じゅっこうもく
+一車線:いっしゃせん 百敗:ひゃっぱい 8通:はっつう 世界一周:せかいいっしゅう`;
+
+// Numbers whose sound does not change, and words that only look like a number and a counter.
+const unchanged = `二周:にしゅう 三周:さんしゅう 五社:ごしゃ 六社:ろくしゃ 九戦:きゅうせん 二敗:にはい 四県:よんけん
+二区:にく 七校:ななこう 二カ国:にかこく 三カ所:さんかしょ 六丁目:ろくちょうめ 百周:ひゃくしゅう 二票:にひょう
+五項目:ごこうもく 一時:いちじ 一番:いちばん 一対一:いちたいいち 一方:いっぽう 一切:いっさい
+一生:いっしょう 一斉:いっせい 一体:いったい 一月:いちがつ 一年:いちねん 一円:いちえん 一人:ひとり 一度:いちど
+一台:いちだい 一枚:いちまい 一会社:いちかいしゃ 何色:なにいろ 何者:なにもの 何事:なにごと 何度:なんど 三通り:さんどおり`;
+
+// The short names of countries, and words spelled with the same kanji.
+const countries = `英政府:えいせいふ 仏政府:ふつせいふ 独首相:どくしゅしょう 露大統領:ろだいとうりょう 韓政府:かんせいふ
+韓大統領:かんだいとうりょう 伊首相:いしゅしょう 豪政府:ごうせいふ 加政府:かせいふ 印政府:いんせいふ 中政府:ちゅうせいふ
+英仏:えいふつ 英独仏:えいどくふつ 日米韓:にちべいかん 日ロ関係:にちろかんけい 米印両政府:べいいんりょうせいふ 米台関係:べいたいかんけい
+米印を付ける:こめじるしをつける 印を付ける:しるしをつける`;
+
 describe.skipIf(!existsSync(file))("readings in news", () => {
   let model: ReturnType<typeof readModel>;
   beforeAll(() => {
@@ -121,4 +144,18 @@ describe.skipIf(!existsSync(file))("readings in news", () => {
     const wrong = rice.split("\n").filter((text) => !/コメ|マイ|ゴメ/.test(said(text)) || /ベイ/.test(said(text)));
     expect(wrong).toEqual([]);
   });
+
+  const check = (rows: string): void => {
+    const got = rows.split(/\s+/).map((row) => {
+      const text = row.split(":")[0] as string;
+      return `${text}:${read(text, split(model, text), { script: "hiragana" })}`;
+    });
+    expect(got.join(" ")).toBe(rows.replace(/\s+/g, " "));
+  };
+
+  it("reads the short names of countries", () => check(countries));
+
+  it("changes the sound of a number before its counter", () => check(counted));
+
+  it("leaves the other numbers and words alone", () => check(unchanged));
 });
