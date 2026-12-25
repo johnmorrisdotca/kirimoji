@@ -29,3 +29,9 @@ description: "このパッケージでできること、ほかとの比較、次
 - [文の分け方](how-it-works.md)
 - [kuromojiからの移行](from-kuromoji.md)、[kuroshiroからの移行](from-kuroshiro.md)
 - [できないこと](notes-and-limits.md)
+
+## テキスト処理のほかのパッケージ
+
+それぞれ役割が違います。
+
+- [Ludishtein Match](https://johnmorrisdotca.github.io/ludishtein-match/)：長いリストから、いちばん近い単語を探します。

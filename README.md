@@ -211,6 +211,16 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 [Every table / すべての表](docs/guides/comparison.md)
 
+## More text processing packages / テキスト処理のほかのパッケージ
+
+Each one does a different job.
+
+それぞれ役割が違います。
+
+| Package / パッケージ | What it does | できること |
+| --- | --- | --- |
+| [Ludishtein Match](https://github.com/johnmorrisdotca/ludishtein-match) | Finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are. | 長いリストから、いちばん近い単語を探します。 |
+
 ## Guides / ガイド
 
 | English | 日本語 |

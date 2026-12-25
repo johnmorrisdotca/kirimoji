@@ -32,3 +32,9 @@ better](comparison.md#where-others-are-better).
 - [How a sentence is split](how-it-works.md)
 - [Moving from kuromoji](from-kuromoji.md) and [from kuroshiro](from-kuroshiro.md)
 - [Limits](notes-and-limits.md)
+
+## More text processing packages
+
+Each one does a different job.
+
+- [Ludishtein Match](https://johnmorrisdotca.github.io/ludishtein-match/): finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are.
