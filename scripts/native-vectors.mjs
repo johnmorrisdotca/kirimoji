@@ -1,6 +1,6 @@
 // What the TypeScript version says of a set of texts, for the Python and C++ tests to hold their versions to.
 // Each line: the text and the result, both as hexadecimal UTF-8, with places counted as the language counts them.
-// Needs `pnpm build` and models/m.bin.gz; no other data. usage: node scripts/native-vectors.mjs <points|bytes> out.txt
+// Needs `pnpm build` and rust/models/m.bin.gz; no other data. usage: node scripts/native-vectors.mjs <points|bytes> out.txt
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { furigana, read, readModel, rubyHtml, split } from "../dist/index.js";
@@ -8,7 +8,7 @@ import { furigana, read, readModel, rubyHtml, split } from "../dist/index.js";
 const [unit, out] = process.argv.slice(2);
 if (unit !== "points" && unit !== "bytes") throw new Error("usage: native-vectors.mjs <points|bytes> out.txt");
 const root = new URL("../", import.meta.url);
-const model = readModel(gunzipSync(readFileSync(new URL("models/m.bin.gz", root))));
+const model = readModel(gunzipSync(readFileSync(new URL("rust/models/m.bin.gz", root))));
 
 const texts = [
   "東京都に住む",
