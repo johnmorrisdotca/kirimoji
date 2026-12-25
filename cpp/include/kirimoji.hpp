@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -113,7 +112,14 @@ class Model {
     static Model open(const std::string &path) {
         std::ifstream file(path, std::ios::binary);
         if (!file) throw Error(ErrorCode::Io, "cannot open " + path);
-        const std::string bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        // Read through the stream, which notes a failure; its buffer alone would throw one that is not an Error.
+        std::string bytes;
+        char block[65536];
+        while (file.read(block, sizeof block) || file.gcount() > 0) {
+            bytes.append(block, static_cast<std::size_t>(file.gcount()));
+            if (bytes.size() > (std::size_t{64} << 20)) throw Error(ErrorCode::NotAModel, "too large to be a model");
+        }
+        if (file.bad()) throw Error(ErrorCode::Io, "cannot read " + path);
         return from_bytes(bytes);
     }
 

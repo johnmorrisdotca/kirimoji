@@ -6,6 +6,7 @@
 
 use std::ptr;
 use std::slice;
+use std::sync::atomic::{AtomicPtr, Ordering};
 
 use kirimoji::{Error, ErrorKind, Model, Script, Units};
 
@@ -155,9 +156,14 @@ unsafe fn free<T>(pointer: *mut T) {
     }
 }
 
+/// The model inside the library once it has been asked for, so that freeing another does not read it.
+static BUNDLED: AtomicPtr<Model> = AtomicPtr::new(ptr::null_mut());
+
 #[no_mangle]
 pub extern "C" fn kirimoji_bundled() -> *const Model {
-    Model::bundled()
+    let model = Model::bundled();
+    BUNDLED.store(ptr::from_ref(model).cast_mut(), Ordering::Release);
+    model
 }
 
 #[no_mangle]
@@ -178,7 +184,7 @@ pub unsafe extern "C" fn kirimoji_model_read(data: *const u8, length: usize, err
 #[no_mangle]
 pub unsafe extern "C" fn kirimoji_model_free(model: *mut Model) {
     // The model inside the library is not the caller's to free.
-    if !ptr::eq(model, Model::bundled()) {
+    if !ptr::eq(model, BUNDLED.load(Ordering::Acquire)) {
         unsafe { free(model) };
     }
 }

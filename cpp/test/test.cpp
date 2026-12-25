@@ -81,6 +81,12 @@ int main(int argc, char **argv) {
     CHECK(refused(kirimoji::ErrorCode::BadArgument, [] { kirimoji::split("\xc0\x80"); }));
     CHECK(refused(kirimoji::ErrorCode::NotAModel, [] { kirimoji::Model::from_bytes("no model"); }));
     CHECK(refused(kirimoji::ErrorCode::Io, [] { kirimoji::Model::open("no/such/file"); }));
+    // A folder: whatever the system makes of reading one, what comes out is an Error.
+    try {
+        kirimoji::Model::open(".");
+        CHECK(!"a folder was taken for a model");
+    } catch (const kirimoji::Error &) {
+    }
 
     CHECK(argc > 1);
     if (argc > 1) {
