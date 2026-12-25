@@ -32,7 +32,7 @@ The first call reads the model, which takes a moment. Later calls use it again.
 
 `start` and `end` are **bytes** of the text given, so `&text[word.start..word.end]` is the word. The JavaScript version counts UTF-16 units and the Python version code points.
 
-`start`と`end`は、渡した文章の**バイト**単位です。`&text[word.start..word.end]`で単語を取り出せます。JavaScript版はUTF-16の単位、Python版はコードポイントで数えます。
+`start`と`end`は、渡した文章の中の位置を**バイト**で数えた値です。`&text[word.start..word.end]`で単語を取り出せます。JavaScript版はUTF-16の単位、Python版はコードポイントで数えます。
 
 ## Models / モデル
 

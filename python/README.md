@@ -29,7 +29,7 @@ kirimoji.ruby_html("本")
 
 The functions above use the model m. `kirimoji.Model.bundled("m1")` and `"s"` are smaller, and `kirimoji.Model(path_or_bytes)` reads a `.bin` or `.bin.gz` model file.
 
-上の関数はモデルmを使います。`kirimoji.Model.bundled("m1")`と`"s"`は小さいモデルです。`kirimoji.Model(path_or_bytes)`は`.bin`か`.bin.gz`のモデルファイルを読み込みます。
+上の関数はモデルmを使います。`kirimoji.Model.bundled("m1")`と`"s"`はより小さいモデルです。`kirimoji.Model(path_or_bytes)`は`.bin`か`.bin.gz`のモデルファイルを読み込みます。
 
 ## Offsets / 位置の単位
 
@@ -41,7 +41,7 @@ The functions above use the model m. `kirimoji.Model.bundled("m1")` and `"s"` ar
 
 A damaged model file or a wrong option raises `kirimoji.KirimojiError`, a `ValueError` with a `code`.
 
-モデルファイルが壊れている場合や、指定が間違っている場合は、`kirimoji.KirimojiError`が発生します。`ValueError`の一種で、`code`があります。
+モデルファイルが壊れている場合や、オプションの指定が間違っている場合は、`kirimoji.KirimojiError`が発生します。`ValueError`の一種で、`code`という属性があります。
 
 ## Same results / 同じ結果
 

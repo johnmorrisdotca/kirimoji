@@ -5,13 +5,13 @@ order: 12
 description: "Rust、Python、C++でKirimojiをインストールする方法、言語ごとにできること、文章中の位置の数え方を説明します。"
 ---
 
-Rust版、Python版、C++版は、JavaScriptパッケージと同じモデルファイルを読み込みます。単語、読み、辞書形、品詞、ふりがな、ローマ字も同じ結果になります。Python版とC++版は、中でRust版を使います。
+Rust版、Python版、C++版は、JavaScriptパッケージと同じモデルファイルを読み込みます。単語、読み、辞書形、品詞、ふりがな、ローマ字も同じ結果になります。Python版とC++版は、内部でRust版を使っています。
 
 ## インストール
 
 | 言語 | インストール | 最初の呼び出し |
 | --- | --- | --- |
-| JavaScript | `npm install @johnmorrisdotca/kirimoji` | [はじめに](getting-started.md)を参照 |
+| JavaScript | `npm install @johnmorrisdotca/kirimoji` | [使い始める](getting-started.md)を参照 |
 | Rust | `cargo add kirimoji` | `kirimoji::split("東京に行った。")` |
 | Python 3.10以降 | `pip install kirimoji` | `kirimoji.split("東京に行った。")` |
 | C++17とC | CMakeとCargoでビルドします（[手順](https://github.com/johnmorrisdotca/kirimoji/tree/main/cpp#readme)） | `kirimoji::split("東京に行った。")` |
@@ -29,7 +29,7 @@ Rust版、Python版、C++版は、JavaScriptパッケージと同じモデルフ
 | モデルm（同梱） | ○ | ○ | ○ | ○ | ○ |
 | モデルm1とs | ○ | ○ | ○ | ファイルから | ファイルから |
 | モデルxs | ○ | ファイルから | ファイルから | ファイルから | ファイルから |
-| Webページで動く | ○ | × | × | × | × |
+| ウェブページで動く | ○ | × | × | × | × |
 
 ## 文章中の位置
 

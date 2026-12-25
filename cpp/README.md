@@ -22,7 +22,7 @@ cmake --install build --config Release --prefix installed
 
 Then, in your `CMakeLists.txt`:
 
-次に、自分の`CMakeLists.txt`に書きます。
+次に、自分の`CMakeLists.txt`に次のように書きます。
 
 ```cmake
 find_package(kirimoji REQUIRED)
@@ -53,7 +53,7 @@ Text goes in and comes out as UTF-8. `start` and `end` are **bytes**. The JavaSc
 
 The C++ functions throw `kirimoji::Error`, with a `code()`. The C functions return `NULL` and put the reason in `*error`. A model may be used from several threads at once.
 
-C++の関数は`kirimoji::Error`を投げます。`code()`で理由がわかります。Cの関数は`NULL`を返し、理由を`*error`に入れます。1つのモデルを複数のスレッドから同時に使えます。
+C++の関数は`kirimoji::Error`を投げます。`code()`で理由がわかります。Cの関数は失敗すると`NULL`を返し、理由を`*error`に入れます。1つのモデルを複数のスレッドから同時に使えます。
 
 ## Licence / ライセンス
 
