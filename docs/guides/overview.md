@@ -37,4 +37,4 @@ better](comparison.md#where-others-are-better).
 
 Each one does a different job.
 
-- [Ludishtein Match](https://johnmorrisdotca.github.io/ludishtein-match/): finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are.
+- [Ludishtein](https://johnmorrisdotca.github.io/ludishtein/): finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are.

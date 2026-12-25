@@ -233,7 +233,7 @@ Each one does a different job.
 
 | Package / パッケージ | What it does | できること |
 | --- | --- | --- |
-| [Ludishtein Match](https://github.com/johnmorrisdotca/ludishtein-match) | Finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are. | 長いリストから、いちばん近い単語を探します（「もしかして」機能）。よく似た項目を見つけたり、二つの文字列がどれだけ似ているかを調べたりもできます。 |
+| [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) | Finds the closest word in a long list (“did you mean?”), near-duplicates, and how similar two strings are. | 長いリストから、いちばん近い単語を探します（「もしかして」機能）。よく似た項目を見つけたり、二つの文字列がどれだけ似ているかを調べたりもできます。 |
 
 ## Guides / ガイド
 

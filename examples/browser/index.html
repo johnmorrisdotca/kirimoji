@@ -4,8 +4,8 @@
 <title>Kirimoji from a CDN</title>
 <p id="out"></p>
 <script type="module">
-  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.0/dist/index.js";
-  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.0/dist/models/m.js";
+  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.1/dist/index.js";
+  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.1/dist/models/m.js";
 
   const model = await openModel(data);
   document.querySelector("#out").innerHTML = rubyHtml(model, "東京へ行く");

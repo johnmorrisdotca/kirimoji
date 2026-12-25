@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
+Better readings in news text. / ニュースの文章の読みがよくなりました。
+
 - The README starts with a table of size, memory and accuracy in the place of a picture. / READMEの最初の画像を、サイズ、メモリ、正確さの表に替えました。
 - Clearer Japanese in the guides to moving from other packages. / 移行ガイドの日本語をわかりやすくしました。
 - 米 is read べい where it means America (米政府, 米・カナダ) and こめ where it means rice, by the words beside it and near it. / アメリカを表す米は「べい」（米政府、米・カナダ）、お米を表す米は「こめ」と、前後の言葉を見て読み分けます。
@@ -9,6 +13,8 @@
 - Short names of countries: 韓 かん, 英仏 えいふつ, 日ロ にちろ, 米印両政府 べいいん. / 国を表す一字の読みを直しました（韓「かん」、英仏「えいふつ」、日ロ「にちろ」、米印両政府「べいいん」）。
 - Usual readings: 百花 ひゃっか, 行革 ぎょうかく, 采女 うねめ, 浅草寺 せんそうじ, 嵯峨嵐山 さがあらしやま, 上京区 かみぎょうく. / いつもの読みに直しました（百花「ひゃっか」、行革「ぎょうかく」、采女「うねめ」、浅草寺「せんそうじ」、嵯峨嵐山「さがあらしやま」、上京区「かみぎょうく」）。
 - The models are made anew: a name costs more than a word or place spelled the same, and a noun whose kanji would not give its reading is kept more readily. / モデルを作り直しました。同じ書き方の言葉や地名があるときは、名前より優先します。漢字一字ずつでは正しく読めない名詞は、モデルに残りやすくしました。
+- Ludishtein Match is linked by its new name, Ludishtein. / Ludishtein Matchへのリンクを、新しい名前の「ルーディシュタイン（Ludishtein）」にしました。
+- kuromoji, kuroshiro and japanese-tokenizer are added to the package's keywords. / パッケージのキーワードに、kuromoji、kuroshiro、japanese-tokenizerを加えました。
 
 ## [0.1.0] - 2026-12-25
 
