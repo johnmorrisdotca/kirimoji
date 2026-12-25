@@ -11,7 +11,7 @@ speech, plus furigana and Latin letters. A <!--f:download.m.short-->1.5 MB<!--/f
 
 | Package / パッケージ | Download / ダウンロード | Memory, MB / メモリ（MB） | Word segmentation (F1), % / 単語の区切り（F1、％） | Sentences read without a mistake, % / 読みがすべて正しい文（％） |
 | --- | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | **1.51 MB** | **63** | **92.0** | **95.1** |
+| **kirimoji (m)** | **1.51 MB** | **63** | **92.0** | **95.3** |
 | lindera (IPADIC) | 11.39 MB | 55 | 88.2 | 88.8 |
 | lindera (UniDic) | 47.23 MB | 152 | 90.4 | 78.3 |
 | kuromoji | 17.86 MB | 323 | 87.8 | 87.3 |
@@ -77,7 +77,7 @@ All packages side by side, then an overall ranking, then each measure where anot
 
 | Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download | Memory, MB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.3 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
 | lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 55 |
 | lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 152 |
 | kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 323 |
@@ -94,7 +94,7 @@ All packages side by side, then an overall ranking, then each measure where anot
 
 | パッケージ | 順位 | 単語の区切り | 読み | 文全体 | 辞書形 | 長い文章（文字/秒） | 初回の分割（ミリ秒） | ダウンロード | メモリ（MB） |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.3 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
 | lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 55 |
 | lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 152 |
 | kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 323 |
@@ -109,12 +109,12 @@ All packages side by side, then an overall ranking, then each measure where anot
 
 <!-- bench:ranking -->
 
-Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence. If only private memory is counted, kirimoji (m) comes first by the main score (0.60; lindera (IPADIC) 0.56), lindera (IPADIC) comes first under the most random weights (57.4%), and lindera (IPADIC) is first under the second scoring.
+Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence. If only private memory is counted, kirimoji (m) comes first by the main score (0.60; lindera (IPADIC) 0.56), lindera (IPADIC) comes first under the most random weights (57.0%), and lindera (IPADIC) is first under the second scoring.
 
 | Place | Package | Score | First under random weights, % | Place, second scoring |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.84 | 72.7 | 1 |
-| 2 | lindera (IPADIC) | 0.56 | 26.1 | 2 |
+| **1** | kirimoji (m) | 0.84 | 73.0 | 1 |
+| 2 | lindera (IPADIC) | 0.56 | 25.7 | 2 |
 | 3 | lindera (UniDic) | 0.42 | 1.2 | 3 |
 | 4 | kuromoji | 0.33 | 0.0 | 4 |
 | 5 | sudachi (mode C) | 0.18 | 0.0 | 5 |
@@ -123,12 +123,12 @@ Only the packages that give readings are ranked. For each measure in the summary
 
 <!-- bench:ranking:ja -->
 
-順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリは、専有メモリとファイルのページの合計です。辞書の読み込み方がどうであっても、パッケージのためにコンピューターが使うメモリは、この合計だからです。採点のしかたと重みは、ダウンロードと同じです。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。専有メモリだけを数えた場合、基本の採点ではkirimoji (m)が1位です（0.60。lindera (IPADIC)は0.56）。ランダムな重みでは、lindera (IPADIC)が1位になる割合がいちばん高くなります（57.4％）。別の採点では、lindera (IPADIC)が1位です。
+順位を付けるのは、読みを出すパッケージだけです。まとめの表の項目ごとに、その中でいちばん良いパッケージを1点とし、ほかは1より小さくします。正確さは「いちばん低い誤り率（100から値を引いたもの）÷そのパッケージの誤り率」です。速さは「そのパッケージの速さ÷いちばん速い値」、初回の分割、ダウンロード、メモリは「いちばん小さい値÷そのパッケージの値」です。スコアは、これらの重み付き幾何平均です。重みは、単語の区切り3、読み3、文全体2、辞書形2、ダウンロード2、メモリ2、長い文章1、初回の分割1です。メモリは、専有メモリとファイルのページの合計です。辞書の読み込み方がどうであっても、パッケージのためにコンピューターが使うメモリは、この合計だからです。採点のしかたと重みは、ダウンロードと同じです。重みはこのプロジェクトが決めたので、二つの列でその選び方を確かめます。一つは、ランダムに選んだ1万通りの重み（どの配分も同じ確率）で1位になった割合です。もう一つは、正確さを「そのパッケージの値÷いちばん良い値」で採点した場合の順位です。こちらは、速さとダウンロードの影響がずっと大きくなります。専有メモリだけを数えた場合、基本の採点ではkirimoji (m)が1位です（0.60。lindera (IPADIC)は0.56）。ランダムな重みでは、lindera (IPADIC)が1位になる割合がいちばん高くなります（57.0％）。別の採点では、lindera (IPADIC)が1位です。
 
 | 順位 | パッケージ | スコア | ランダムな重みで1位（％） | 別の採点での順位 |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.84 | 72.7 | 1 |
-| 2 | lindera (IPADIC) | 0.56 | 26.1 | 2 |
+| **1** | kirimoji (m) | 0.84 | 73.0 | 1 |
+| 2 | lindera (IPADIC) | 0.56 | 25.7 | 2 |
 | 3 | lindera (UniDic) | 0.42 | 1.2 | 3 |
 | 4 | kuromoji | 0.33 | 0.0 | 4 |
 | 5 | sudachi（モードC） | 0.18 | 0.0 | 5 |
@@ -159,7 +159,7 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | First split (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
 | Memory (MB, lower is better) | tiny-segmenter | 15 | 63 | 4 |
 | Private memory (MB, lower is better) | lindera (IPADIC) | 3 | 54 | 5 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,507,583 | 2 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,511,223 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -185,7 +185,7 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | 初回の分割（ミリ秒、小さいほど良い） | tiny-segmenter | 1 | 29 | 4 |
 | メモリ（MB、小さいほど良い） | tiny-segmenter | 15 | 63 | 4 |
 | 専有メモリ（MB、小さいほど良い） | lindera (IPADIC) | 3 | 54 | 5 |
-| ダウンロード（バイト、小さいほど良い） | tiny-segmenter | 8,897 | 1,507,583 | 2 |
+| ダウンロード（バイト、小さいほど良い） | tiny-segmenter | 8,897 | 1,511,223 | 2 |
 
 <!-- /bench:ahead:ja -->
 
@@ -201,7 +201,7 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 | Package | Rank | Test, without digits | Test, all | Development, without digits | Development, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| **kirimoji (m)** | 1 | 95.6 | 95.3 | 95.7 | 95.4 |
 | lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
 | lindera (UniDic) | 3 | 80.7 | 78.3 | — | — |
 | kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
@@ -215,7 +215,7 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 | パッケージ | 順位 | テスト用（数字なし） | テスト用（すべて） | 開発用（数字なし） | 開発用（すべて） |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| **kirimoji (m)** | 1 | 95.6 | 95.3 | 95.7 | 95.4 |
 | lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
 | lindera (UniDic) | 3 | 80.7 | 78.3 | — | — |
 | kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |

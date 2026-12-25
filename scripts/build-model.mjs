@@ -338,6 +338,8 @@ const unguessable = (e) =>
   e.pos.startsWith("名詞-普通名詞") &&
   /^\p{sc=Han}{2,}$/u.test(e.surface) &&
   [...e.surface].map((c) => single.get(c)?.reading ?? "").join("") !== e.reading;
+// Of one word's two ways of being said, the one its characters give is no reason to keep the other: 角行.
+const guessed = new Set(entries.filter((e) => !unguessable(e)).map((e) => `${e.surface}\t${e.id}`));
 // Kept whatever the rank: a word no rule above reaches, which the counts never saw.
 const wanted = new Set(["采女", "繚乱"]);
 const rank = (lambda, words) =>
@@ -349,7 +351,7 @@ const rank = (lambda, words) =>
       const seen = lambda * Math.log(frequency(entry) + 0.01);
       const kana = length >= 3 && entry.pos.startsWith("名詞-普通名詞") && /^\p{sc=Hiragana}+$/u.test(entry.surface) ? kanaBoost : 0;
       const verb = commonVerb(entry) ? formBoost : 0;
-      const read = unguessable(entry) ? readingBoost : 0;
+      const read = words >= keepFrom && !guessed.has(`${entry.surface}\t${entry.id}`) ? readingBoost : 0;
       const kept = closed || ((entry.kept || wanted.has(entry.surface)) && words >= keepFrom);
       return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - verb - read - (kept ? 20000 : 0) };
     })
