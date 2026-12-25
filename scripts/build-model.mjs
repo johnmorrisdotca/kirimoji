@@ -52,6 +52,13 @@ const unknown = readFileSync(`${source}/unk.def`, "utf8")
 // are kept whatever their rank, in place of UniDic's entries for the same surname or given name.
 const [givenWanted, surnamesWanted] = (process.env.NAMES ?? "12000,8000").split(",").map(Number);
 const nameCost = Number(process.env.NAMECOST ?? 8000);
+// A listed name spelled as a word or a place costs more than it, so that 百花 alone is no one's name.
+const nameAbove = Number(process.env.NAMEABOVE ?? 1500);
+const taken = new Map();
+for (const e of entries) {
+  if (e.role || !/^名詞-(普通|固有)名詞$/.test(e.pos)) continue;
+  taken.set(e.surface, Math.min(taken.get(e.surface) ?? Infinity, e.cost));
+}
 async function nameList(files) {
   const bySpelling = new Map();
   for (const file of files) {
@@ -96,7 +103,8 @@ for (const [role, files, wanted] of [
   const usual = [...idCount].sort((a, b) => b[1] - a[1])[0][0];
   const added = new Map();
   for (const name of (await nameList(files)).slice(0, wanted)) {
-    const cost = mine.get(name.surface) ?? Math.round(nameCost - 400 * Math.log(name.total));
+    const listed = Math.round(nameCost - 400 * Math.log(name.total));
+    const cost = mine.get(name.surface) ?? Math.max(listed, (taken.get(name.surface) ?? -Infinity) + nameAbove);
     added.set(name.surface, {
       role,
       kept: true,
@@ -318,6 +326,20 @@ const frequency = (entry) => {
 const kanaBoost = Number(process.env.KANA ?? 5000);
 // A model with fewer words than this has no room to keep every name whatever its rank.
 const keepFrom = Number(process.env.KEEPFROM ?? 100000);
+// A noun of kanji whose reading its characters do not give, each as it is read alone, is lost with the word:
+// 行革 would be ギョウカワ.
+const single = new Map();
+for (const e of entries) {
+  if (!e.reading || !/^\p{sc=Han}$/u.test(e.surface)) continue;
+  if (!single.has(e.surface) || e.cost < single.get(e.surface).cost) single.set(e.surface, e);
+}
+const readingBoost = Number(process.env.READING ?? 300);
+const unguessable = (e) =>
+  e.pos.startsWith("名詞-普通名詞") &&
+  /^\p{sc=Han}{2,}$/u.test(e.surface) &&
+  [...e.surface].map((c) => single.get(c)?.reading ?? "").join("") !== e.reading;
+// Kept whatever the rank: a word no rule above reaches, which the counts never saw.
+const wanted = new Set(["采女"]);
 const rank = (lambda, words) =>
   entries
     .map((entry) => {
@@ -327,7 +349,9 @@ const rank = (lambda, words) =>
       const seen = lambda * Math.log(frequency(entry) + 0.01);
       const kana = length >= 3 && entry.pos.startsWith("名詞-普通名詞") && /^\p{sc=Hiragana}+$/u.test(entry.surface) ? kanaBoost : 0;
       const verb = commonVerb(entry) ? formBoost : 0;
-      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - verb - (closed || (entry.kept && words >= keepFrom) ? 20000 : 0) };
+      const read = unguessable(entry) ? readingBoost : 0;
+      const kept = closed || ((entry.kept || wanted.has(entry.surface)) && words >= keepFrom);
+      return { entry, rank: entry.cost + 0.5 * reach[entry.id] - seen - kana - verb - read - (kept ? 20000 : 0) };
     })
     .sort((a, b) => a.rank - b.rank || (a.entry.surface < b.entry.surface ? -1 : 1));
 

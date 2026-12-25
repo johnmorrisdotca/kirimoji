@@ -7,6 +7,8 @@
 - 米 is read べい where it means America (米政府, 米・カナダ) and こめ where it means rice, by the words beside it and near it. / アメリカを表す米は「べい」（米政府、米・カナダ）、お米を表す米は「こめ」と、前後の言葉を見て読み分けます。
 - A number before more counters changes its sound as said: 一周 いっしゅう, 十周年 じゅっしゅうねん, 一社 いっしゃ, 一票 いっぴょう. / 数字の後の数え方が増え、音の変化どおりに読みます（一周「いっしゅう」、十周年「じゅっしゅうねん」、一社「いっしゃ」、一票「いっぴょう」）。
 - Short names of countries: 韓 かん, 英仏 えいふつ, 日ロ にちろ, 米印両政府 べいいん. / 国を表す一字の読みを直しました（韓「かん」、英仏「えいふつ」、日ロ「にちろ」、米印両政府「べいいん」）。
+- Usual readings: 百花 ひゃっか, 行革 ぎょうかく, 采女 うねめ, 浅草寺 せんそうじ, 嵯峨嵐山 さがあらしやま, 上京区 かみぎょうく. / いつもの読みに直しました（百花「ひゃっか」、行革「ぎょうかく」、采女「うねめ」、浅草寺「せんそうじ」、嵯峨嵐山「さがあらしやま」、上京区「かみぎょうく」）。
+- The models are made anew: a name costs more than a word or place spelled the same, and a noun whose kanji would not give its reading is kept more readily. / モデルを作り直しました。同じ書き方の言葉や地名があるときは、名前より優先します。漢字一字ずつでは正しく読めない名詞は、モデルに残りやすくしました。
 
 ## [0.1.0] - 2026-12-25
 

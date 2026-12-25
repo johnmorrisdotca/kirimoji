@@ -123,6 +123,10 @@ const countries = `英政府:えいせいふ 仏政府:ふつせいふ 独首相
 英仏:えいふつ 英独仏:えいどくふつ 日米韓:にちべいかん 日ロ関係:にちろかんけい 米印両政府:べいいんりょうせいふ 米台関係:べいたいかんけい
 米印を付ける:こめじるしをつける 印を付ける:しるしをつける`;
 
+// Words whose usual reading was lost, and others spelled with the same kanji.
+const usual = `百花:ひゃっか 百花繚乱:ひゃっかりょうらん 行革:ぎょうかく 采女:うねめ 浅草寺:せんそうじ 嵯峨嵐山:さがあらしやま 上京区:かみぎょうく
+中京区:なかぎょうく 下京区:しもぎょうく 上京する:じょうきょうする 浅草の寺:あさくさのてら 嵐と山:あらしとやま`;
+
 describe.skipIf(!existsSync(file))("readings in news", () => {
   let model: ReturnType<typeof readModel>;
   beforeAll(() => {
@@ -154,6 +158,8 @@ describe.skipIf(!existsSync(file))("readings in news", () => {
   };
 
   it("reads the short names of countries", () => check(countries));
+
+  it("gives words their usual reading", () => check(usual));
 
   it("changes the sound of a number before its counter", () => check(counted));
 
