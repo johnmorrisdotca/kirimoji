@@ -1,0 +1,11 @@
+# The installed package as another program finds it: cmake -S cpp/test/package -B build -DCMAKE_PREFIX_PATH=<prefix>
+cmake_minimum_required(VERSION 3.21)
+project(uses_kirimoji CXX)
+find_package(kirimoji 0.1 REQUIRED)
+add_executable(uses_kirimoji ../../example/example.cpp)
+target_link_libraries(uses_kirimoji PRIVATE kirimoji::kirimoji)
+if(MSVC)
+    target_compile_options(uses_kirimoji PRIVATE /utf-8)
+endif()
+enable_testing()
+add_test(NAME uses_kirimoji COMMAND uses_kirimoji)

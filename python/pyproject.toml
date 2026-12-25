@@ -1,0 +1,66 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "kirimoji"
+dynamic = ["version"]
+description = "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small download, no dependencies."
+readme = "README.md"
+license = "MIT AND BSD-3-Clause"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "John Morris" }]
+requires-python = ">=3.10"
+keywords = [
+    "japanese", "nihongo", "tokenizer", "word-segmentation", "segmentation", "morphological-analysis",
+    "morphological-analyzer", "wakachigaki", "furigana", "ruby", "reading", "kana", "hiragana", "katakana", "romaji",
+    "hepburn", "kanji-reading", "dictionary-form", "lemmatization", "part-of-speech", "unidic", "viterbi",
+    "japanese-tokenizer", "japanese-text", "nlp", "日本語", "形態素解析", "分かち書き", "ふりがな", "読み仮名", "ローマ字",
+    "単語分割", "品詞", "辞書", "漢字",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Japanese",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://johnmorrisdotca.github.io/kirimoji/"
+Source = "https://github.com/johnmorrisdotca/kirimoji"
+Documentation = "https://github.com/johnmorrisdotca/kirimoji/tree/main/python#readme"
+Changelog = "https://github.com/johnmorrisdotca/kirimoji/blob/main/python/CHANGELOG.md"
+Issues = "https://github.com/johnmorrisdotca/kirimoji/issues"
+
+[tool.maturin]
+python-source = "python"
+module-name = "kirimoji._kirimoji"
+strip = true
+exclude = [{ path = "benchmark/**/*", format = "sdist" }]
+
+# One wheel per platform serves every Python from 3.10. It is built from the source package and tested as built.
+[tool.cibuildwheel]
+build = "cp310-*"
+test-command = "python -m unittest discover -s {project}/python/tests"
+
+# The Linux build images have no Rust.
+[tool.cibuildwheel.linux]
+before-all = "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+environment = { PATH = "$HOME/.cargo/bin:$PATH" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

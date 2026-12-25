@@ -1,0 +1,8 @@
+sudachipy==0.7.0
+sudachidict_core==20261015
+fugashi==1.5.2
+unidic-lite==1.0.8
+janome==0.5.3
+vaporetto==0.3.3
+vibrato==0.2.3
+lindera==7.4.3
