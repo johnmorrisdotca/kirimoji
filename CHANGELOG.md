@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A very long run of years or numbers takes time in proportion to its length. / 年や数がとても長く続く文章でも、かかる時間は長さに比例するだけになりました。
+
 ## [0.1.1] - 2026-12-25
 
 Better readings in news text. / ニュースの文章の読みがよくなりました。
