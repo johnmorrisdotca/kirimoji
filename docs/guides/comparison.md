@@ -17,7 +17,7 @@ Versions: `kuromoji` 0.1.2 and `@sglkc/kuromoji` 1.1.0 (both IPADIC); `kuroshiro
 
 | Package | Rank | Word segmentation | Readings | Whole sentences | Dictionary forms | Long text, characters/s | First split, ms | Download | Memory, MB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 92.0 ★ | 90.5 ★ | 95.1 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
+| **kirimoji (m)** | 1 | 92.0 ★ | 90.7 ★ | 95.3 ★ | 80.7 ▾ | 1,080,518 ▾ | 29 ▾ | 1.51 MB ▾ | 63 ▾ |
 | lindera (IPADIC) | 2 | 88.2 | 84.0 | 88.8 | 72.9 | 1,626,829 | 4 | 11.39 MB | 55 |
 | lindera (UniDic) | 3 | 90.4 | 88.9 | 78.3 | 81.8 ★ | 726,522 | 4 | 47.23 MB | 152 |
 | kuromoji | 4 | 87.8 | 84.0 | 87.3 | 72.9 | 875,708 | 76 | 17.86 MB | 323 |
@@ -32,12 +32,12 @@ Versions: `kuromoji` 0.1.2 and `@sglkc/kuromoji` 1.1.0 (both IPADIC); `kuroshiro
 
 <!-- bench:ranking -->
 
-Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence. If only private memory is counted, kirimoji (m) comes first by the main score (0.60; lindera (IPADIC) 0.56), lindera (IPADIC) comes first under the most random weights (57.4%), and lindera (IPADIC) is first under the second scoring.
+Only the packages that give readings are ranked. For each measure in the summary, the best of them scores 1 and the others less: for accuracy, the lowest error rate (100 minus the figure) divided by the package's own; for speed, its speed divided by the highest; for first split, download and memory, the smallest divided by its own. The overall score is the weighted geometric mean, with weights: word segmentation 3, readings 3, whole sentences 2, dictionary forms 2, download 2, memory 2, long text 1, first split 1. Memory is the total, private memory and file pages together, as that is all the memory a package makes the computer use, however it loads its dictionary; it is scored by the same rule as download size, with the same weight. This project chose the weights, so two more columns test that choice: the percentage of 10,000 random sets of weights (every mix equally likely) under which the package comes first, and its place when accuracy is scored as the package's figure divided by the best figure, which gives speed and download much more influence. If only private memory is counted, kirimoji (m) comes first by the main score (0.60; lindera (IPADIC) 0.56), lindera (IPADIC) comes first under the most random weights (56.7%), and lindera (IPADIC) is first under the second scoring.
 
 | Place | Package | Score | First under random weights, % | Place, second scoring |
 | ---: | --- | ---: | ---: | ---: |
-| **1** | kirimoji (m) | 0.84 | 72.7 | 1 |
-| 2 | lindera (IPADIC) | 0.56 | 26.1 | 2 |
+| **1** | kirimoji (m) | 0.84 | 73.3 | 1 |
+| 2 | lindera (IPADIC) | 0.56 | 25.5 | 2 |
 | 3 | lindera (UniDic) | 0.42 | 1.2 | 3 |
 | 4 | kuromoji | 0.33 | 0.0 | 4 |
 | 5 | sudachi (mode C) | 0.18 | 0.0 | 5 |
@@ -53,7 +53,6 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | Measure | Best other package | Its figure | kirimoji (m) | Packages ahead |
 | --- | --- | ---: | ---: | ---: |
 | Word segmentation, numbers joined, GSD (%) | sudachi (mode C) | 99.0 | 98.4 | 2 |
-| Readings, GSD (%) | sudachi (mode C) | 96.4 | 96.3 | 1 |
 | Dictionary forms, GSD (%) | sudachi (mode C) | 99.1 | 97.5 | 2 |
 | Names, GSD (%) | sudachi (mode C) | 94.2 | 93.9 | 1 |
 | Words not in UniDic, GSD (%) | lindera (IPADIC) | 77.2 | 75.0 | 2 |
@@ -68,7 +67,7 @@ Every measure where another package does better than the 1.5 MB model, picked au
 | First split (ms, lower is better) | tiny-segmenter | 1 | 29 | 4 |
 | Memory (MB, lower is better) | tiny-segmenter | 15 | 63 | 4 |
 | Private memory (MB, lower is better) | lindera (IPADIC) | 3 | 54 | 5 |
-| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,507,583 | 2 |
+| Download (bytes, lower is better) | tiny-segmenter | 8,897 | 1,513,615 | 2 |
 
 <!-- /bench:ahead -->
 
@@ -89,9 +88,9 @@ Word segmentation F1, in percent. A word is correct only when it starts and ends
 | lindera (UniDic) | 3 | 47.23 MB | 96.9 | 98.5 | 96.2 | 98.5 | 78.2 |
 | kuromoji | 4 | 17.86 MB | 92.2 | 92.1 | 93.2 | 93.1 | 78.0 |
 | sudachi (mode C) | 5 | 69.58 MB | 97.3 | 99.0 | 96.5 | 98.8 | 78.9 |
-| **kirimoji (m1)** | — | 1.14 MB | 97.2 | 97.2 | 98.5 | 98.5 | 77.7 |
-| **kirimoji (s)** | — | 241 kB | 90.1 | 90.1 | 94.4 | 94.4 | 72.7 |
-| **kirimoji (xs)** | — | 99 kB | 59.9 | 59.9 | 65.7 | 65.7 | 51.1 |
+| **kirimoji (m1)** | — | 1.14 MB | 97.2 | 97.2 | 98.4 | 98.4 | 77.7 |
+| **kirimoji (s)** | — | 245 kB | 90.1 | 90.1 | 94.4 | 94.4 | 72.7 |
+| **kirimoji (xs)** | — | 103 kB | 59.9 | 59.9 | 65.7 | 65.7 | 51.1 |
 | budoux | — | 11 kB | 4.9 | 4.9 | 4.4 | 4.4 | 11.2 |
 | tiny-segmenter | — | 9 kB | 87.2 | 88.8 | 89.2 | 91.4 | 71.4 |
 | Intl.Segmenter | — | 0 | 80.4 | 80.4 | 83.3 | 83.3 | 72.6 |
@@ -106,14 +105,14 @@ Readings: the share of the corpus's words containing kanji that the package both
 
 | Package | Rank | Readings, GSD | Readings, PUD | Readings, KNBC | Forms, GSD | Forms, PUD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 96.3 | 98.0 | 77.1 | 97.5 | 98.6 |
+| **kirimoji (m)** | 1 | 96.5 | 98.2 | 77.3 | 97.5 | 98.6 |
 | lindera (IPADIC) | 2 | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 |
 | lindera (UniDic) | 3 | 95.8 | 96.6 | 74.2 | 99.1 | 99.5 |
 | kuromoji | 4 | 87.6 | 89.0 | 75.4 | 86.9 | 88.8 |
 | sudachi (mode C) | 5 | 96.4 | 96.9 | 74.9 | 99.1 | 99.5 |
-| **kirimoji (m1)** | — | 94.5 | 97.2 | 76.4 | 95.7 | 97.5 |
-| **kirimoji (s)** | — | 82.1 | 89.4 | 68.2 | 89.8 | 93.2 |
-| **kirimoji (xs)** | — | 24.9 | 28.3 | 23.9 | 56.8 | 62.5 |
+| **kirimoji (m1)** | — | 94.7 | 97.4 | 76.5 | 95.7 | 97.4 |
+| **kirimoji (s)** | — | 82.3 | 89.5 | 68.4 | 89.8 | 93.2 |
+| **kirimoji (xs)** | — | 25.1 | 28.4 | 24.1 | 56.8 | 62.5 |
 
 <!-- /bench:readings -->
 
@@ -127,7 +126,7 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 | Package | Rank | Test, without digits | Test, all | Development, without digits | Development, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 95.5 | 95.1 | 95.6 | 95.3 |
+| **kirimoji (m)** | 1 | 95.6 | 95.3 | 95.7 | 95.4 |
 | lindera (IPADIC) | 2 | 92.0 | 88.8 | — | — |
 | lindera (UniDic) | 3 | 80.7 | 78.3 | — | — |
 | kuroshiro | 4 | 92.0 | 87.3 | 91.2 | 87.0 |
@@ -143,7 +142,7 @@ A sentence counts only when its whole reading in hiragana matches; punctuation, 
 
 | Package | Rank | Segmented correctly | Segmented and read correctly |
 | --- | ---: | ---: | ---: |
-| **kirimoji (m)** | 1 | 94.8 | 91.8 |
+| **kirimoji (m)** | 1 | 94.8 | 91.9 |
 | lindera (IPADIC) | 2 | 92.2 | 70.9 |
 | kuromoji | 4 | 92.3 | 70.9 |
 
@@ -238,7 +237,7 @@ The share of `kuromoji`'s words that Kirimoji segments the same way (same start 
 | Sentences | Short | Long |
 | --- | ---: | ---: |
 | News (GSD test and PUD) | <!--f:units.news.short-->94.0%<!--/f--> | <!--f:units.news.long-->89.8%<!--/f--> |
-| Everyday (Tatoeba) | <!--f:units.everyday.short-->94.4%<!--/f--> | <!--f:units.everyday.long-->93.1%<!--/f--> |
+| Everyday (Tatoeba) | <!--f:units.everyday.short-->94.4%<!--/f--> | <!--f:units.everyday.long-->93.0%<!--/f--> |
 
 ## Limits of these tests
 

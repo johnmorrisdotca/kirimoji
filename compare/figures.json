@@ -186,7 +186,7 @@
    "gsd-test": {
     "words": 59.9,
     "joined": 59.9,
-    "reading": 24.9,
+    "reading": 25.1,
     "base": 56.8,
     "names": 49.2,
     "unknown": 73.5
@@ -194,7 +194,7 @@
    "pud": {
     "words": 65.7,
     "joined": 65.7,
-    "reading": 28.3,
+    "reading": 28.4,
     "base": 62.5,
     "names": 88,
     "unknown": 89.2
@@ -202,7 +202,7 @@
    "knbc": {
     "words": 51.1,
     "joined": 51.1,
-    "reading": 23.9,
+    "reading": 24.1,
     "base": 13.6,
     "names": null,
     "unknown": 3.9
@@ -212,7 +212,7 @@
    "gsd-test": {
     "words": 90.1,
     "joined": 90.1,
-    "reading": 82.1,
+    "reading": 82.3,
     "base": 89.8,
     "names": 68.4,
     "unknown": 73.5
@@ -220,7 +220,7 @@
    "pud": {
     "words": 94.4,
     "joined": 94.4,
-    "reading": 89.4,
+    "reading": 89.5,
     "base": 93.2,
     "names": 94.6,
     "unknown": 87.6
@@ -228,7 +228,7 @@
    "knbc": {
     "words": 72.7,
     "joined": 72.7,
-    "reading": 68.2,
+    "reading": 68.4,
     "base": 38.7,
     "names": null,
     "unknown": 3.2
@@ -238,23 +238,23 @@
    "gsd-test": {
     "words": 97.2,
     "joined": 97.2,
-    "reading": 94.5,
+    "reading": 94.7,
     "base": 95.7,
     "names": 90.1,
     "unknown": 75
    },
    "pud": {
-    "words": 98.5,
-    "joined": 98.5,
-    "reading": 97.2,
-    "base": 97.5,
+    "words": 98.4,
+    "joined": 98.4,
+    "reading": 97.4,
+    "base": 97.4,
     "names": 96.7,
     "unknown": 86.2
    },
    "knbc": {
     "words": 77.7,
     "joined": 77.7,
-    "reading": 76.4,
+    "reading": 76.5,
     "base": 44.4,
     "names": null,
     "unknown": 3.2
@@ -264,7 +264,7 @@
    "gsd-test": {
     "words": 98.4,
     "joined": 98.4,
-    "reading": 96.3,
+    "reading": 96.5,
     "base": 97.5,
     "names": 93.9,
     "unknown": 75
@@ -272,7 +272,7 @@
    "pud": {
     "words": 99,
     "joined": 99,
-    "reading": 98,
+    "reading": 98.2,
     "base": 98.6,
     "names": 96.9,
     "unknown": 85.8
@@ -280,7 +280,7 @@
    "knbc": {
     "words": 78.5,
     "joined": 78.5,
-    "reading": 77.1,
+    "reading": 77.3,
     "base": 46.1,
     "names": null,
     "unknown": 3.2
@@ -320,10 +320,10 @@
   "lindera (IPADIC)": 11389523,
   "lindera (UniDic)": 47229604,
   "sudachi (mode C)": 69575936,
-  "kirimoji xs": 99435,
-  "kirimoji s": 241118,
-  "kirimoji m1": 1135344,
-  "kirimoji m": 1507583,
+  "kirimoji xs": 103455,
+  "kirimoji s": 245137,
+  "kirimoji m1": 1139960,
+  "kirimoji m": 1513615,
   "@sglkc/kuromoji": 17859288
  },
  "memory": {
@@ -485,9 +485,9 @@
     "plain": 6408
    },
    "kirimoji m": {
-    "all": 6426,
+    "all": 6442,
     "of": 6757,
-    "without": 6117,
+    "without": 6127,
     "plain": 6408
    },
    "lindera (IPADIC)": {
@@ -517,9 +517,9 @@
     "plain": 6466
    },
    "kirimoji m": {
-    "all": 6463,
+    "all": 6469,
     "of": 6779,
-    "without": 6182,
+    "without": 6189,
     "plain": 6466
    }
   }
@@ -539,25 +539,25 @@
    "kirimoji m": {
     "n": 729,
     "cut": 691,
-    "read": 669
+    "read": 670
    }
   }
  },
  "units": {
   "news short": {
-   "same": 21308,
+   "same": 21310,
    "all": 22677
   },
   "news long": {
-   "same": 20372,
+   "same": 20365,
    "all": 22677
   },
   "everyday short": {
-   "same": 9362,
+   "same": 9361,
    "all": 9921
   },
   "everyday long": {
-   "same": 9233,
+   "same": 9231,
    "all": 9921
   }
  },

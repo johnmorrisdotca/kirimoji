@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/kirimoji",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small download, no dependencies.",
   "keywords": [
     "japanese",
@@ -27,6 +27,9 @@
     "unidic",
     "viterbi",
     "kuromoji-alternative",
+    "kuromoji",
+    "kuroshiro",
+    "japanese-tokenizer",
     "browser",
     "typescript",
     "esm",
