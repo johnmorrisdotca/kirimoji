@@ -9,7 +9,10 @@ fn within(table: &[(u32, u32)], c: char) -> bool {
 }
 
 pub(crate) fn is_mark(c: char) -> bool {
-    c >= '\u{300}' && within(MARK, c)
+    // Nearly every character of a Japanese text is in one of these stretches, which hold no mark, and every text is
+    // looked through: they are answered without the table.
+    let plain = matches!(c, '\u{3030}'..='\u{3098}' | '\u{309b}'..='\u{9fff}' | '\u{3000}'..='\u{3029}' | '\u{ff00}'..='\u{ffef}');
+    c >= '\u{300}' && !plain && within(MARK, c)
 }
 pub(crate) fn is_han(c: char) -> bool {
     within(HAN, c)
@@ -151,6 +154,13 @@ pub(crate) fn nfkc(text: &str) -> std::borrow::Cow<'_, str> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn marks_as_the_table_has_them() {
+        for c in '\0'..=char::MAX {
+            assert_eq!(super::is_mark(c), super::within(crate::tables::MARK, c), "{:x}", c as u32);
+        }
+    }
+
     use super::*;
 
     /// `KIRIMOJI_FORMS` names a file of lines "text TAB nfc TAB nfkc", each as hexadecimal code points, made by

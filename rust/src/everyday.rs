@@ -738,7 +738,7 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
     }
     for (first, after_it, goes_on, plain, sounded) in VOICED {
         let fits = if goes_on { surface.starts_with(after_it) } else { surface == after_it };
-        if before.is_some() && listed(first, last) && fits {
+        if fits && before.is_some() && listed(first, last) {
             if let Some(rest) = reading.strip_prefix(plain) {
                 say(&mut words[i], format!("{sounded}{rest}"));
             }

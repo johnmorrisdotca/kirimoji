@@ -6,7 +6,8 @@ use crate::word::Word;
 
 /// Whether a text is one of the words of a list set apart by spaces.
 pub(crate) fn listed(list: &str, text: &str) -> bool {
-    !text.is_empty() && list.split(' ').any(|one| one == text)
+    // By bytes, which is quicker than by characters and finds the same spaces.
+    !text.is_empty() && list.as_bytes().split(|&b| b == b' ').any(|one| one == text.as_bytes())
 }
 
 /// Whether a text is one of the characters of a list.
