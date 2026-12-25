@@ -7,13 +7,13 @@ description: "CDNからのscriptタグ、バンドラー、長い文章のため
 
 ## scriptタグで使う
 
-ビルドは要りません。ブラウザーがCDNからパッケージを読み込みます。0.1.1は、使うバージョンに置き換えてください。
+ビルドは要りません。ブラウザーがCDNからパッケージを読み込みます。0.1.2は、使うバージョンに置き換えてください。
 
 ```html
 <p id="out"></p>
 <script type="module">
-  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.1/dist/index.js";
-  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.1/dist/models/m.js";
+  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.2/dist/index.js";
+  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.2/dist/models/m.js";
 
   const model = await openModel(data);
   document.querySelector("#out").innerHTML = rubyHtml(model, "東京へ行く");
