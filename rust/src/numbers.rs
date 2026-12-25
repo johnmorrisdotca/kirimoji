@@ -17,7 +17,9 @@ fn is_figure(c: char) -> bool {
 
 /// Digits, perhaps with a comma or a point between two of them.
 pub(crate) fn is_digits(text: &str) -> bool {
-    !text.is_empty() && text.split([',', '.', '，', '．']).all(|part| !part.is_empty() && part.chars().all(is_figure))
+    // Nearly every word fails at its first character.
+    text.chars().next().is_some_and(is_figure)
+        && text.split([',', '.', '，', '．']).all(|part| !part.is_empty() && part.chars().all(is_figure))
 }
 
 fn is_kanji_number(text: &str) -> bool {

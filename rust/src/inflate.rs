@@ -180,16 +180,32 @@ fn inflate(bits: &mut Bits, out: &mut Vec<u8>) -> Option<()> {
     }
 }
 
+/// The CRC-32 of RFC 1952, eight bytes at a time (Kounavis and Berry, 2005).
 fn crc32(data: &[u8]) -> u32 {
-    let mut table = [0u32; 256];
-    for (n, entry) in table.iter_mut().enumerate() {
+    let mut tables = [[0u32; 256]; 8];
+    for (n, entry) in tables[0].iter_mut().enumerate() {
         let mut c = n as u32;
         for _ in 0..8 {
             c = if c & 1 == 1 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
         }
         *entry = c;
     }
-    !data.iter().fold(!0u32, |c, &byte| table[((c ^ u32::from(byte)) & 0xff) as usize] ^ (c >> 8))
+    for k in 1..8 {
+        for n in 0..256 {
+            let c = tables[k - 1][n];
+            tables[k][n] = tables[0][(c & 0xff) as usize] ^ (c >> 8);
+        }
+    }
+    let at = |k: usize, value: u32| tables[k][(value & 0xff) as usize];
+    let mut blocks = data.chunks_exact(8);
+    let mut c = !0u32;
+    for block in &mut blocks {
+        let low = c ^ u32::from_le_bytes([block[0], block[1], block[2], block[3]]);
+        let high = u32::from_le_bytes([block[4], block[5], block[6], block[7]]);
+        c = at(7, low) ^ at(6, low >> 8) ^ at(5, low >> 16) ^ at(4, low >> 24);
+        c ^= at(3, high) ^ at(2, high >> 8) ^ at(1, high >> 16) ^ at(0, high >> 24);
+    }
+    !blocks.remainder().iter().fold(c, |c, &byte| at(0, c ^ u32::from(byte)) ^ (c >> 8))
 }
 
 /// The contents of a gzip file of one member, or nothing when it is cut short or damaged.
