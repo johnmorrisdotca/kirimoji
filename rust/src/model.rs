@@ -8,7 +8,7 @@ use crate::inflate::gunzip;
 use crate::json::{self, Json};
 use crate::kana::katakana;
 
-const COST_STEP: i32 = 64;
+pub(crate) const COST_STEP: i32 = 64;
 const FORMAT: f64 = 2.0;
 const SECTION_COUNT: usize = 13;
 
@@ -63,6 +63,28 @@ impl Pool {
     }
 }
 
+/// How many rows of one kind stand before a row: a count every 32 rows, and the rest looked at when asked.
+struct Ranks(Vec<u32>);
+
+impl Ranks {
+    fn new(kinds: &[u8], wanted: u8) -> Self {
+        let mut before = 0;
+        Self(
+            kinds
+                .chunks(32)
+                .map(|block| {
+                    let at = before;
+                    before += block.iter().filter(|&&k| k == wanted).count() as u32;
+                    at
+                })
+                .collect(),
+        )
+    }
+    fn of(&self, kinds: &[u8], wanted: u8, row: usize) -> usize {
+        self.0[row / 32] as usize + kinds[row & !31..row].iter().filter(|&&k| k == wanted).count()
+    }
+}
+
 /// The dictionary and the connection costs, ready to split with.
 ///
 /// ```
@@ -74,22 +96,26 @@ impl Pool {
 /// ```
 pub struct Model {
     words: usize,
-    /// `costs[previous * next_count + next]`: the cost of one class of word after another.
-    pub(crate) costs: Vec<i32>,
+    /// `costs[next * previous_count + previous]`, in steps of `COST_STEP`: the cost of one class of word after another.
+    /// What may stand before one class lies together, which is how the splitting reads it.
+    pub(crate) costs: Vec<i16>,
+    pub(crate) previous_count: usize,
     pub(crate) next_count: usize,
     pub(crate) pos: Vec<String>,
     /// By the name of the kind of character, in the order of the file.
     pub(crate) unknown: Vec<(String, Vec<UnknownWord>)>,
     pub(crate) previous: Vec<u16>,
     pub(crate) next: Vec<u16>,
-    pub(crate) cost: Vec<i32>,
+    cost: Vec<i16>,
     pub(crate) kind: Vec<u8>,
     pub(crate) trie: Trie,
+    /// The part of speech of a name, which the splitting treats apart.
+    pub(crate) proper: Option<usize>,
     reading_kind: Vec<u8>,
-    reading_at: Vec<u32>,
+    reading_at: Ranks,
     readings: Pool,
     base_kind: Vec<u8>,
-    base_at: Vec<u32>,
+    base_at: Ranks,
     base_cut: Vec<u8>,
     bases: Pool,
 }
@@ -195,10 +221,9 @@ impl Model {
         {
             return None;
         }
-        let costs: Vec<i32> = joined(matrix).map(|c| i32::from(c) * COST_STEP).collect();
         let previous: Vec<u16> = joined(previous_bytes).map(|c| c as u16).collect();
         let next: Vec<u16> = joined(next_bytes).map(|c| c as u16).collect();
-        let cost: Vec<i32> = joined(cost_bytes).map(|c| i32::from(c) * COST_STEP).collect();
+        let cost: Vec<i16> = joined(cost_bytes).collect();
         if kind.iter().any(|&k| usize::from(k) >= pos.len()) {
             return None;
         }
@@ -225,29 +250,24 @@ impl Model {
         let before =
             previous.iter().map(|&c| usize::from(c)).chain(unknown.iter().flat_map(|u| u.1.iter().map(|w| w.previous)));
         let after = next.iter().map(|&c| usize::from(c)).chain(unknown.iter().flat_map(|u| u.1.iter().map(|w| w.next)));
-        let top_before = before.max().unwrap_or(0);
-        let top_after = after.max().unwrap_or(0);
-        if top_after >= next_count.max(1) || top_before.checked_mul(next_count)?.checked_add(top_after)? >= costs.len()
-        {
+        let cells = matrix.len() / 2;
+        if next_count == 0 || cells == 0 || cells % next_count != 0 {
             return None;
+        }
+        let previous_count = cells / next_count;
+        if after.max().unwrap_or(0) >= next_count || before.max().unwrap_or(0) >= previous_count {
+            return None;
+        }
+        let mut costs = vec![0i16; cells];
+        for (at, cost) in joined(matrix).enumerate() {
+            costs[at % next_count * previous_count + at / next_count] = cost;
         }
 
         let readings = Pool::new(std::str::from_utf8(reading_bytes).ok()?);
         let bases = Pool::new(std::str::from_utf8(base_bytes).ok()?);
-        let mut reading_at = vec![0u32; words];
-        let mut base_at = vec![0u32; words];
-        let (mut r, mut b) = (0u32, 0u32);
-        for i in 0..words {
-            if reading_kind[i] == 2 {
-                reading_at[i] = r;
-                r += 1;
-            }
-            if base_kind[i] == 1 {
-                base_at[i] = b;
-                b += 1;
-            }
-        }
-        if r as usize > readings.ends.len() || b as usize > bases.ends.len() || b as usize > base_cut.len() {
+        let r = reading_kind.iter().filter(|&&k| k == 2).count();
+        let b = base_kind.iter().filter(|&&k| k == 1).count();
+        if r > readings.ends.len() || b > bases.ends.len() || b > base_cut.len() {
             return None;
         }
 
@@ -255,7 +275,9 @@ impl Model {
         Some(Self {
             words,
             costs,
+            previous_count,
             next_count,
+            proper: pos.iter().position(|p| p == "名詞-固有名詞"),
             pos,
             unknown,
             previous,
@@ -264,13 +286,18 @@ impl Model {
             kind: kind.to_vec(),
             trie,
             reading_kind: reading_kind.to_vec(),
-            reading_at,
+            reading_at: Ranks::new(reading_kind, 2),
             readings,
             base_kind: base_kind.to_vec(),
-            base_at,
+            base_at: Ranks::new(base_kind, 1),
             base_cut: base_cut.to_vec(),
             bases,
         })
+    }
+
+    /// A word's own cost.
+    pub(crate) fn cost(&self, word: usize) -> i32 {
+        i32::from(self.cost[word]) * COST_STEP
     }
 
     /// The guesses for one kind of character.
@@ -282,7 +309,7 @@ impl Model {
     pub(crate) fn reading(&self, word: usize, surface: &str) -> String {
         match self.reading_kind[word] {
             0 => String::new(),
-            2 => self.readings.get(self.reading_at[word] as usize).into(),
+            2 => self.readings.get(self.reading_at.of(&self.reading_kind, 2, word)).into(),
             _ => katakana(surface),
         }
     }
@@ -292,7 +319,7 @@ impl Model {
         if self.base_kind[word] == 0 {
             return surface.into();
         }
-        let at = self.base_at[word] as usize;
+        let at = self.base_at.of(&self.base_kind, 1, word);
         let mut drop = usize::from(self.base_cut[at]);
         let mut end = surface.len();
         for c in surface.chars().rev() {
@@ -308,56 +335,40 @@ impl Model {
     }
 }
 
-/// The rows come sorted by surface, so one pass gives the nodes in preorder; a second lays out the children.
+/// The rows come sorted by surface, so their nodes come in preorder, and breadth first is level after level in that same
+/// order: one pass counts the nodes of each level, and a second puts each node in its place.
 fn build_trie(shared: &[u8], added: &[u8], surfaces: &str) -> Option<Trie> {
-    const NONE: u32 = u32::MAX;
-    let surfaces: Vec<u16> = surfaces.encode_utf16().collect();
-    let limit = surfaces.len() + 1;
-    if limit >= NONE as usize {
+    let surfaces_length = surfaces.encode_utf16().count();
+    if surfaces_length >= (u32::MAX - 1) as usize {
         return None;
     }
-    let mut code = vec![0u16; limit];
-    let mut first_word = vec![0u32; limit];
-    let mut word_count = vec![0u8; limit];
-    let mut child = vec![NONE; limit];
-    let mut last_child = vec![NONE; limit];
-    let mut sibling = vec![NONE; limit];
-    let mut path: Vec<usize> = vec![0];
+    let mut level: Vec<usize> = Vec::new();
+    let mut depth = 0;
     let mut nodes = 1;
-    let mut at = 0;
-    for (row, (&keep, &more)) in shared.iter().zip(added).enumerate() {
-        if usize::from(keep) >= path.len() {
+    for (&keep, &more) in shared.iter().zip(added) {
+        let (keep, more) = (usize::from(keep), usize::from(more));
+        if keep > depth {
             return None;
         }
-        path.truncate(usize::from(keep) + 1);
-        for _ in 0..more {
-            let parent = path[path.len() - 1];
-            let node = nodes;
-            nodes += 1;
-            code[node] = *surfaces.get(at)?;
-            at += 1;
-            let last = last_child[parent];
-            if last == NONE {
-                child[parent] = node as u32;
-            } else {
-                // A search among the children takes them to be in order.
-                if code[last as usize] >= code[node] {
-                    return None;
-                }
-                sibling[last as usize] = node as u32;
-            }
-            last_child[parent] = node as u32;
-            path.push(node);
+        depth = keep + more;
+        if level.len() < depth {
+            level.resize(depth, 0);
         }
-        let end = path[path.len() - 1];
-        if word_count[end] == 0 {
-            first_word[end] = row as u32;
-        } else if first_word[end] as usize + usize::from(word_count[end]) != row && word_count[end] < 255 {
-            return None;
+        for count in &mut level[keep..depth] {
+            *count += 1;
         }
-        word_count[end] = word_count[end].saturating_add(1);
+        nodes += more;
     }
-
+    if nodes > surfaces_length + 1 {
+        return None;
+    }
+    // Where the next node of each level goes.
+    let mut next = 1;
+    for count in &mut level {
+        let size = *count;
+        *count = next;
+        next += size;
+    }
     let mut out = Trie {
         code: vec![0; nodes],
         first_child: vec![0; nodes],
@@ -366,21 +377,32 @@ fn build_trie(shared: &[u8], added: &[u8], surfaces: &str) -> Option<Trie> {
         word_count: vec![0; nodes],
         start: vec![0; 65536],
     };
-    let mut queue = vec![0u32; nodes];
-    let mut tail = 1;
-    for head in 0..nodes {
-        let node = queue[head] as usize;
-        out.code[head] = code[node];
-        out.first_word[head] = first_word[node];
-        out.word_count[head] = word_count[node];
-        out.first_child[head] = tail as u32;
-        let mut c = child[node];
-        while c != NONE {
-            queue[tail] = c;
-            tail += 1;
-            c = sibling[c as usize];
+    let mut units = surfaces.encode_utf16();
+    let mut path: Vec<usize> = vec![0];
+    for (row, (&keep, &more)) in shared.iter().zip(added).enumerate() {
+        path.truncate(usize::from(keep) + 1);
+        for _ in 0..more {
+            let parent = path[path.len() - 1];
+            let place = &mut level[path.len() - 1];
+            let node = *place;
+            *place += 1;
+            out.code[node] = units.next()?;
+            if out.child_count[parent] == 0 {
+                out.first_child[parent] = node as u32;
+            } else if out.code[node - 1] >= out.code[node] {
+                // A search among the children takes them to be in order.
+                return None;
+            }
+            out.child_count[parent] = out.child_count[parent].checked_add(1)?;
+            path.push(node);
         }
-        out.child_count[head] = u16::try_from(tail - out.first_child[head] as usize).ok()?;
+        let end = path[path.len() - 1];
+        if out.word_count[end] == 0 {
+            out.first_word[end] = row as u32;
+        } else if out.first_word[end] as usize + usize::from(out.word_count[end]) != row && out.word_count[end] < 255 {
+            return None;
+        }
+        out.word_count[end] = out.word_count[end].saturating_add(1);
     }
     for i in 1..=usize::from(out.child_count[0]) {
         out.start[usize::from(out.code[i])] = i as u32;

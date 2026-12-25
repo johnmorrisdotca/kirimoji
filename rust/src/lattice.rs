@@ -45,7 +45,7 @@ pub(crate) fn words_at(model: &Model, text: &str, start: usize) -> Vec<Candidate
         let row = trie.first_word[node] as usize;
         for word in row..row + usize::from(trie.word_count[node]) {
             let reading = model.reading(word, &spelled).replace('\'', "");
-            let cost = model.cost[word];
+            let cost = model.cost(word);
             match found.iter_mut().find(|c| c.surface == surface && c.reading == reading) {
                 Some(known) => known.cost = known.cost.min(cost),
                 None => found.push(Candidate { surface: surface.into(), reading, cost }),

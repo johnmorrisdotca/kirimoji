@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use crate::long::{listed, one_of};
 use crate::split::byte_offsets;
 use crate::unicode::{is_han, is_katakana};
-use crate::word::Word;
+use crate::word::{Held, Word};
 
 // A word, the reading the dictionary chose, and the one people say.
 const SPOKEN: &[(&str, &str, &str)] = &[
@@ -312,8 +312,14 @@ impl<'a> Clues<'a> {
         let (places, next) = self.found[clue as usize].get_or_insert_with(|| {
             let mut places = Vec::new();
             let (mut byte, mut unit) = (0, 0);
+            // One bit for each first character a clue may have: most places are passed without comparing any text.
+            let bit = |c: char| 1u64 << ((c as u32).wrapping_mul(0x9e37_79b1) >> 26);
+            let mut starts = clue.texts().iter().filter_map(|one| one.chars().next()).fold(0, |all, c| all | bit(c));
+            if matches!(clue, Clue::Rice) {
+                starts |= "0123456789０１２３４５６７８９一二三四五".chars().fold(0, |all, c| all | bit(c));
+            }
             while let Some(c) = input[byte..].chars().next() {
-                let size = clue.at(&input[byte..]).unwrap_or(0);
+                let size = if starts & bit(c) == 0 { 0 } else { clue.at(&input[byte..]).unwrap_or(0) };
                 if size == 0 {
                     byte += c.len_utf8();
                     unit += c.len_utf16();
@@ -520,19 +526,19 @@ fn rules(words: &mut [Word], i: usize, clues: &mut Clues) {
     let before = i.checked_sub(1).filter(|&n| words[n].end == start);
     let after = Some(i + 1).filter(|&n| n < words.len() && words[n].start == words[i].end);
     let second = Some(i + 2).filter(|&n| n < words.len());
-    let surface = words[i].surface.clone();
-    let surface = surface.as_str();
+    let surface = Held::new(&words[i].surface);
+    let surface = &*surface;
     // The reading as the rules found it: what a rule says is not read again by those that ask for this.
-    let reading = words[i].reading.clone();
-    let reading = reading.as_str();
-    let next = surface_of(words, after).to_string();
-    let next = next.as_str();
-    let last = surface_of(words, before).to_string();
-    let last = last.as_str();
-    let far = surface_of(words, i.checked_sub(2)).to_string();
-    let far = far.as_str();
-    let then = surface_of(words, second).to_string();
-    let then = then.as_str();
+    let reading = Held::new(&words[i].reading);
+    let reading = &*reading;
+    let next = Held::new(surface_of(words, after));
+    let next = &*next;
+    let last = Held::new(surface_of(words, before));
+    let last = &*last;
+    let far = Held::new(surface_of(words, i.checked_sub(2)));
+    let far = &*far;
+    let then = Held::new(surface_of(words, second));
+    let then = &*then;
     let before_pos = before.map(|n| words[n].pos);
     let after_pos = after.map(|n| words[n].pos);
     let before_is = |list: &[&str]| before_pos.is_some_and(|pos| begins_any(pos, list));

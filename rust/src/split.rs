@@ -4,7 +4,7 @@
 use crate::everyday::everyday;
 use crate::kana::{all_kana, katakana};
 use crate::long::join_long;
-use crate::model::{Model, UnknownWord};
+use crate::model::{Model, UnknownWord, COST_STEP};
 use crate::normalize::{compose, normalize};
 use crate::numbers::read_numbers;
 use crate::stems::read_stems;
@@ -21,6 +21,19 @@ pub enum Units {
     Long,
 }
 
+/// The kinds of character, by which the dictionary guesses at a word it does not have.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Class {
+    Space,
+    Kanji,
+    Hiragana,
+    Katakana,
+    Numeric,
+    Alpha,
+    Symbol,
+    Default,
+}
+
 /// How a run of one kind of character may make a word the dictionary does not have.
 struct Kind {
     name: &'static str,
@@ -35,31 +48,34 @@ struct Kind {
 const fn kind(name: &'static str, always: bool, run: bool, up_to: usize) -> Kind {
     Kind { name, always, run, up_to }
 }
-static SPACE: Kind = kind("SPACE", false, true, 0);
-static KANJI: Kind = kind("KANJI", false, false, 2);
-static HIRAGANA: Kind = kind("HIRAGANA", false, true, 2);
-static KATAKANA: Kind = kind("KATAKANA", true, true, 2);
-static NUMERIC: Kind = kind("NUMERIC", true, true, 0);
-static ALPHA: Kind = kind("ALPHA", true, true, 0);
-static SYMBOL: Kind = kind("SYMBOL", true, true, 0);
-static DEFAULT: Kind = kind("DEFAULT", false, true, 0);
+/// In the order of `Class`.
+static KINDS: [Kind; 8] = [
+    kind("SPACE", false, true, 0),
+    kind("KANJI", false, false, 2),
+    kind("HIRAGANA", false, true, 2),
+    kind("KATAKANA", true, true, 2),
+    kind("NUMERIC", true, true, 0),
+    kind("ALPHA", true, true, 0),
+    kind("SYMBOL", true, true, 0),
+    kind("DEFAULT", false, true, 0),
+];
 
-fn kind_of(code: u16) -> &'static Kind {
+fn class_of(code: u16) -> Class {
     match code {
         0x09..=0x0d | 0x20 | 0xa0 | 0x1680 | 0x2000..=0x200a | 0x2028 | 0x2029 | 0x202f | 0x205f | 0x3000 | 0xfeff => {
-            &SPACE
+            Class::Space
         }
-        0x3041..=0x309f => &HIRAGANA,
-        0x30fb => &SYMBOL,
-        0x30a1..=0x30ff | 0x31f0 => &KATAKANA,
-        0x4e00..=0x9fff | 0x3400..=0x4dbf | 0x3005 | 0xf900..=0xfaff => &KANJI,
-        0xff10..=0xff19 => &NUMERIC,
-        0xff21..=0xff3a | 0xff41..=0xff5a => &ALPHA,
-        0xd7 | 0xf7 => &SYMBOL,
+        0x3041..=0x309f => Class::Hiragana,
+        0x30fb => Class::Symbol,
+        0x30a1..=0x30ff | 0x31f0 => Class::Katakana,
+        0x4e00..=0x9fff | 0x3400..=0x4dbf | 0x3005 | 0xf900..=0xfaff => Class::Kanji,
+        0xff10..=0xff19 => Class::Numeric,
+        0xff21..=0xff3a | 0xff41..=0xff5a => Class::Alpha,
+        0xd7 | 0xf7 => Class::Symbol,
         // Letters with marks, as in Günter.
-        0xc0..=0x24f => &ALPHA,
-        0xd800..=0xdfff => &DEFAULT,
-        _ => &SYMBOL,
+        0xc0..=0x24f => Class::Alpha,
+        0xd800..=0xdfff => Class::Default,
+        _ => Class::Symbol,
     }
 }
 
@@ -70,14 +86,25 @@ const SHORT_PIECE: i64 = 5000;
 const WHOLES: &str = "日年界晩昨";
 const MIDDLE: u16 = '中' as u16;
 const SUN: u16 = '日' as u16;
-const HONORIFICS: [&str; 10] = ["さん", "君", "くん", "ちゃん", "様", "氏", "先生", "選手", "監督", ""];
 const LAST_BEFORE: u16 = '昨' as u16;
+// さん 君 くん ちゃん 様 氏 先生 選手 監督, in UTF-16 units.
+const HONORIFICS: [&[u16]; 9] = [
+    &[0x3055, 0x3093],
+    &[0x541b],
+    &[0x304f, 0x3093],
+    &[0x3061, 0x3083, 0x3093],
+    &[0x69d8],
+    &[0x6c0f],
+    &[0x5148, 0x751f],
+    &[0x9078, 0x624b],
+    &[0x76e3, 0x7763],
+];
 
 fn is_honorific(text: &[u16]) -> bool {
-    !text.is_empty() && text.len() <= 3 && HONORIFICS.iter().any(|h| h.encode_utf16().eq(text.iter().copied()))
+    HONORIFICS.contains(&text)
 }
 fn starts_honorific(c: u16) -> bool {
-    HONORIFICS.iter().any(|h| h.encode_utf16().next() == Some(c))
+    matches!(c, 0x3055 | 0x541b | 0x304f | 0x3061 | 0x69d8 | 0x6c0f | 0x5148 | 0x9078 | 0x76e3)
 }
 
 /// The code point that starts at a place in UTF-16 text.
@@ -145,17 +172,151 @@ fn emoji_at(text: &[u16], at: usize) -> Option<usize> {
     Some(end - at)
 }
 
+/// The row of a node that is a guess.
+const GUESS: u32 = u32::MAX;
+
+/// What the looking back reads of a node, kept apart and close together.
+struct Link {
+    total: i64,
+    /// The next node that ends where this one does.
+    same_end: i32,
+    previous: u16,
+}
+
 struct Node {
     from: u32,
     to: u32,
-    /// The row of the word, or -1 for a guess.
-    row: i64,
+    /// The row of the word, or `GUESS`.
+    row: u32,
     guess: u32,
-    previous: u32,
-    total: i64,
     back: i32,
-    /// The next node that ends where this one does.
-    same_end: i32,
+}
+
+/// A node that ends where the words being looked at start, with what the cheapest way on from it needs.
+#[derive(Clone, Copy)]
+struct Before {
+    total: i64,
+    previous: u32,
+    node: i32,
+}
+
+struct Lattice<'a> {
+    model: &'a Model,
+    text: &'a [u16],
+    nodes: Vec<Node>,
+    links: Vec<Link>,
+    /// The nodes that end at each offset, as linked lists.
+    ends: Vec<i32>,
+    classes: &'a [Class],
+    /// The offsets that stand between two Latin letters.
+    in_word: Vec<bool>,
+    /// The offsets inside an emoji of several code points; empty where there is none.
+    in_emoji: Vec<bool>,
+    /// The nodes of the boundary being looked at, oldest first.
+    before: Vec<Before>,
+    /// For each class of word after: the offset it was answered for (plus one), the cheapest way and its last node.
+    answers: Vec<(usize, i64, i32)>,
+}
+
+impl Lattice<'_> {
+    fn gather(&mut self, boundary: usize) {
+        self.before.clear();
+        let mut node = self.ends[boundary];
+        while node >= 0 {
+            let here = &self.links[node as usize];
+            self.before.push(Before { total: here.total, previous: u32::from(here.previous), node });
+            node = here.same_end;
+        }
+        self.before.reverse();
+    }
+
+    /// The cheapest way to a word of class `next`; `more` is what one node before it costs beside.
+    fn cheapest(&self, next: usize, more: impl Fn(&Node) -> i64) -> (i64, i32) {
+        let rows = self.model.previous_count;
+        let costs = &self.model.costs[next * rows..(next + 1) * rows];
+        let (mut best, mut best_node) = (i64::MAX, -1);
+        // The nodes are oldest first, and among equal costs the earlier one wins.
+        for before in &self.before {
+            let step = i64::from(costs[before.previous as usize]) * i64::from(COST_STEP);
+            let reached = before.total + step + more(&self.nodes[before.node as usize]);
+            if reached < best {
+                best = reached;
+                best_node = before.node;
+            }
+        }
+        (best, best_node)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn add(
+        &mut self,
+        boundary: usize,
+        start: usize,
+        end: usize,
+        row: u32,
+        guess: u32,
+        next: usize,
+        previous: u16,
+        cost: i32,
+    ) {
+        // A run of Latin letters is never cut: the dictionary has each letter as a word, so SMBC would come out as four.
+        if self.in_word[end] && end - start < 64 {
+            return;
+        }
+        if self.in_emoji.get(end).copied().unwrap_or(false) {
+            return;
+        }
+        let text = self.text;
+        let model = self.model;
+        let is_proper = |row: u32| row != GUESS && Some(usize::from(model.kind[row as usize])) == model.proper;
+        let first = text[start];
+        let honorific = starts_honorific(first) && is_honorific(&text[start..end]);
+        // 一日中本を is 一日中 and 本, not a person called 中本; 昨日本を is 昨日 and 本, not 昨 and 日本.
+        let inside = (first == MIDDLE || first == SUN)
+            && end - start > 1
+            && is_proper(row)
+            && (first == MIDDLE || (start > 0 && text[start - 1] == LAST_BEFORE));
+        let (best, best_node) = if honorific || inside {
+            self.cheapest(next, |here| {
+                let mut more = 0;
+                // A name is likelier before さん than a word spelled the same way.
+                if honorific && is_proper(here.row) {
+                    more -= NAMED_BEFORE;
+                }
+                if inside && here.to > 0 && WHOLES.encode_utf16().any(|u| u == text[here.to as usize - 1]) {
+                    more += 2 * NAMED_BEFORE;
+                }
+                more
+            })
+        } else {
+            // The cheapest way here depends only on the word's class as the word after, so one answer serves them all.
+            let known = self.answers[next];
+            if known.0 == boundary + 1 {
+                (known.1, known.2)
+            } else {
+                let found = self.cheapest(next, |_| 0);
+                self.answers[next] = (boundary + 1, found.0, found.1);
+                found
+            }
+        };
+        // Nothing ends at the boundary: there is no way here.
+        if best_node < 0 {
+            return;
+        }
+        // A piece of one or two characters cut out of a longer run of katakana is likelier part of a word we lack.
+        let classes = self.classes;
+        let in_katakana = |at: usize| {
+            at > 0 && at < classes.len() && classes[at - 1] == Class::Katakana && classes[at] == Class::Katakana
+        };
+        let piece = end - start <= 2 && (in_katakana(start) || in_katakana(end));
+        self.links.push(Link {
+            total: best + i64::from(cost) + if piece { SHORT_PIECE } else { 0 },
+            same_end: self.ends[end],
+            previous,
+        });
+        self.nodes.push(Node { from: start as u32, to: end as u32, row, guess, back: best_node });
+        self.ends[end] = self.nodes.len() as i32 - 1;
+    }
 }
 
 /// The byte offset of each UTF-16 unit of a text, and of its end.
@@ -218,25 +379,23 @@ fn short_words<'m>(model: &'m Model, input: &str) -> Vec<Word<'m>> {
     let trie = &model.trie;
 
     // A node is a word over [from, to) with the cheapest way to reach it.
-    let mut nodes: Vec<Node> = Vec::with_capacity(16 * length + 64);
-    nodes.push(Node { from: 0, to: 0, row: -1, guess: 0, previous: 0, total: 0, back: -1, same_end: -1 });
+    let mut nodes: Vec<Node> = Vec::with_capacity(4 * length + 64);
+    nodes.push(Node { from: 0, to: 0, row: GUESS, guess: 0, back: -1 });
+    let mut links: Vec<Link> = Vec::with_capacity(4 * length + 64);
+    links.push(Link { total: 0, same_end: -1, previous: 0 });
     let mut guesses: Vec<UnknownWord> = Vec::new();
-    // The nodes that end at each offset, as linked lists.
     let mut ends = vec![-1i32; length + 1];
     ends[0] = 0;
     // A model without rules for a kind of character still gives a word for it.
     let any_guess: &[UnknownWord] = model.unknown.first().map_or(&[], |(_, list)| list);
+    let fallback = model.guesses("DEFAULT");
+    let rules_of: [&[UnknownWord]; 8] =
+        std::array::from_fn(|at| model.guesses(KINDS[at].name).or(fallback).unwrap_or(any_guess));
 
-    let proper = model.pos.iter().position(|p| p == "名詞-固有名詞");
-    let is_proper = |row: i64| row >= 0 && Some(usize::from(model.kind[row as usize])) == proper;
-    let in_katakana = |at: usize| {
-        at > 0 && at < length && kind_of(text[at - 1]).name == "KATAKANA" && kind_of(text[at]).name == "KATAKANA"
-    };
-
-    // The offsets that stand between two Latin letters.
+    let classes: Vec<Class> = text.iter().map(|&unit| class_of(unit)).collect();
     let mut in_word = vec![false; length + 1];
     for at in 1..length {
-        in_word[at] = kind_of(text[at - 1]).name == "ALPHA" && kind_of(text[at]).name == "ALPHA";
+        in_word[at] = classes[at - 1] == Class::Alpha && classes[at] == Class::Alpha;
     }
 
     // The length of the emoji that starts at each offset; no word starts or ends inside one.
@@ -259,124 +418,55 @@ fn short_words<'m>(model: &'m Model, input: &str) -> Vec<Word<'m>> {
     }
     let emoji_starts = |at: usize| emoji.get(at).copied().unwrap_or(0);
 
-    let next_count = model.next_count;
-    let costs = &model.costs;
-
-    // The cheapest way here depends only on the word's class as the word after, so the last answer often serves.
-    let mut known: Option<(usize, usize, i64, i32)> = None;
-
-    let mut add = |ends: &mut [i32],
-                   nodes: &mut Vec<Node>,
-                   boundary: usize,
-                   start: usize,
-                   end: usize,
-                   row: i64,
-                   guess: u32,
-                   previous: usize,
-                   next: usize,
-                   cost: i32| {
-        // A run of Latin letters is never cut: the dictionary has each letter as a word, so SMBC would come out as four.
-        if in_word[end] && end - start < 64 {
-            return;
-        }
-        if in_emoji.get(end).copied().unwrap_or(false) {
-            return;
-        }
-        let mut best = i64::MAX;
-        let mut best_node = -1i32;
-        let honorific = starts_honorific(text[start]) && is_honorific(&text[start..end]);
-        // 一日中本を is 一日中 and 本, not a person called 中本; 昨日本を is 昨日 and 本, not 昨 and 日本.
-        let first = text[start];
-        let inside = (first == MIDDLE || first == SUN)
-            && end - start > 1
-            && is_proper(row)
-            && (first == MIDDLE || (start > 0 && text[start - 1] == LAST_BEFORE));
-        match known {
-            Some((next_seen, boundary_seen, seen, node))
-                if !honorific && !inside && next == next_seen && boundary == boundary_seen =>
-            {
-                best = seen;
-                best_node = node;
-            }
-            _ => {
-                let mut node = ends[boundary];
-                while node >= 0 {
-                    let here = &nodes[node as usize];
-                    let mut reached = here.total + i64::from(costs[here.previous as usize * next_count + next]);
-                    // A name is likelier before さん than a word spelled the same way.
-                    if honorific && is_proper(here.row) {
-                        reached -= NAMED_BEFORE;
-                    }
-                    if inside && here.to > 0 && WHOLES.encode_utf16().any(|u| u == text[here.to as usize - 1]) {
-                        reached += 2 * NAMED_BEFORE;
-                    }
-                    // Among equal costs the earlier node wins, so the answer does not depend on the order of the lists.
-                    if reached < best || (reached == best && node < best_node) {
-                        best = reached;
-                        best_node = node;
-                    }
-                    node = here.same_end;
-                }
-                if !honorific && !inside {
-                    known = Some((next, boundary, best, best_node));
-                }
-            }
-        }
-        // Nothing ends at the boundary: there is no way here.
-        if best_node < 0 {
-            return;
-        }
-        // A piece of one or two characters cut out of a longer run of katakana is likelier part of a word we lack.
-        let piece = end - start <= 2 && (in_katakana(start) || in_katakana(end));
-        nodes.push(Node {
-            from: start as u32,
-            to: end as u32,
-            row,
-            guess,
-            previous: previous as u32,
-            total: best + i64::from(cost) + if piece { SHORT_PIECE } else { 0 },
-            back: best_node,
-            same_end: ends[end],
-        });
-        ends[end] = nodes.len() as i32 - 1;
+    let mut lattice = Lattice {
+        model,
+        text,
+        nodes,
+        links,
+        ends,
+        classes: &classes,
+        in_word,
+        in_emoji,
+        before: Vec::new(),
+        answers: vec![(0, 0, -1); model.next_count],
     };
 
     let mut position = 0;
     while position < length {
         // Nothing ends here: no word starts here either.
-        if position > 0 && ends[position] < 0 {
+        if position > 0 && lattice.ends[position] < 0 {
             position += 1;
             continue;
         }
         let code = text[position];
-        let kind = kind_of(code);
+        let class = classes[position];
+        let kind = &KINDS[class as usize];
         // White space is stepped over: the word after it connects to the word before it.
-        if kind.name == "SPACE" {
+        if class == Class::Space {
             let mut end = position + 1;
-            while end < length && kind_of(text[end]).name == "SPACE" {
+            while end < length && classes[end] == Class::Space {
                 end += 1;
             }
-            ends[end] = ends[position];
+            lattice.ends[end] = lattice.ends[position];
             position = end;
             continue;
         }
         let boundary = position;
+        lattice.gather(boundary);
 
         let picture = emoji_starts(position);
         if picture > 0 {
             let as_kind = if code_point(text, position) > 0xffff { "DEFAULT" } else { "SYMBOL" };
             for &unknown in model.guesses(as_kind).unwrap_or(any_guess) {
                 guesses.push(unknown);
-                add(
-                    &mut ends,
-                    &mut nodes,
+                lattice.add(
                     boundary,
                     position,
                     position + picture,
-                    -1,
+                    GUESS,
                     guesses.len() as u32 - 1,
-                    unknown.previous,
                     unknown.next,
+                    unknown.previous as u16,
                     unknown.cost,
                 );
             }
@@ -391,17 +481,15 @@ fn short_words<'m>(model: &'m Model, input: &str) -> Vec<Word<'m>> {
             let first = trie.first_word[node] as usize;
             for word in first..first + usize::from(trie.word_count[node]) {
                 found = true;
-                add(
-                    &mut ends,
-                    &mut nodes,
+                lattice.add(
                     boundary,
                     position,
                     end,
-                    word as i64,
+                    word as u32,
                     0,
-                    usize::from(model.previous[word]),
                     usize::from(model.next[word]),
-                    model.cost[word],
+                    model.previous[word],
+                    model.cost(word),
                 );
             }
             if end >= length {
@@ -422,36 +510,36 @@ fn short_words<'m>(model: &'m Model, input: &str) -> Vec<Word<'m>> {
             && run_end - position < 64
             && step == 1
             && emoji_starts(run_end) == 0
-            && kind_of(text[run_end]).name == kind.name
+            && classes[run_end] == class
         {
             run_end += 1;
         }
-        let rules = model.guesses(kind.name).or_else(|| model.guesses("DEFAULT")).unwrap_or(any_guess);
-        for &unknown in rules {
+        for &unknown in rules_of[class as usize] {
             guesses.push(unknown);
             let guess = guesses.len() as u32 - 1;
-            let (previous, next, cost) = (unknown.previous, unknown.next, unknown.cost);
+            let (previous, next, cost) = (unknown.previous as u16, unknown.next, unknown.cost);
             if kind.run {
-                add(&mut ends, &mut nodes, boundary, position, run_end, -1, guess, previous, next, cost);
+                lattice.add(boundary, position, run_end, GUESS, guess, next, previous, cost);
             }
             let mut size = step;
             while size <= kind.up_to.max(step) && position + size <= run_end {
                 if !(kind.run && position + size == run_end) && (!kind.run || kind.up_to > 0) {
-                    add(&mut ends, &mut nodes, boundary, position, position + size, -1, guess, previous, next, cost);
+                    lattice.add(boundary, position, position + size, GUESS, guess, next, previous, cost);
                 }
                 size += 1;
             }
         }
         position += 1;
     }
+    let Lattice { nodes, links, ends, .. } = lattice;
 
     // The end of the text is class 0.
     let mut last = -1i32;
     let mut best = i64::MAX;
     let mut node = ends[length];
     while node >= 0 {
-        let here = &nodes[node as usize];
-        let reached = here.total + i64::from(costs[here.previous as usize * next_count]);
+        let here = &links[node as usize];
+        let reached = here.total + i64::from(model.costs[usize::from(here.previous)]) * i64::from(COST_STEP);
         if reached < best || (reached == best && node < last) {
             best = reached;
             last = node;
@@ -461,14 +549,17 @@ fn short_words<'m>(model: &'m Model, input: &str) -> Vec<Word<'m>> {
 
     let typed = byte_offsets(input);
     let mut words = Vec::new();
+    let mut written = String::new();
     let mut node = last;
     while node > 0 {
         let here = &nodes[node as usize];
         let start = typed[normalized.at[here.from as usize] as usize];
         let end = typed[normalized.at[here.to as usize] as usize];
         let surface = &input[start..end];
-        let written = String::from_utf16_lossy(&text[here.from as usize..here.to as usize]);
-        let word = if here.row < 0 {
+        written.clear();
+        let units = text[here.from as usize..here.to as usize].iter().copied();
+        written.extend(char::decode_utf16(units).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)));
+        let word = if here.row == GUESS {
             let pos = model.pos[guesses[here.guess as usize].kind].as_str();
             Word {
                 surface: surface.into(),

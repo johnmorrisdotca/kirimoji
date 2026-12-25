@@ -20,3 +20,33 @@ pub struct Word<'m> {
     /// True for a counter whose number stands before it.
     pub(crate) counted: bool,
 }
+
+/// A copy of a short text that asks for no memory, for the rules that look at the words around one they change.
+pub(crate) enum Held {
+    Here([u8; 30], u8),
+    Apart(String),
+}
+
+impl Held {
+    pub(crate) fn new(text: &str) -> Self {
+        let mut here = [0; 30];
+        match here.get_mut(..text.len()) {
+            Some(start) => {
+                start.copy_from_slice(text.as_bytes());
+                Self::Here(here, text.len() as u8)
+            }
+            None => Self::Apart(text.into()),
+        }
+    }
+}
+
+impl std::ops::Deref for Held {
+    type Target = str;
+    fn deref(&self) -> &str {
+        match self {
+            // Whole texts are copied, so what is here is UTF-8.
+            Self::Here(here, length) => std::str::from_utf8(&here[..usize::from(*length)]).unwrap_or_default(),
+            Self::Apart(text) => text,
+        }
+    }
+}

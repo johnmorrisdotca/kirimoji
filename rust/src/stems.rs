@@ -49,7 +49,7 @@ impl Search<'_> {
                 row.encode_utf16().any(|u| u == self.ending[0]) && row.encode_utf16().any(|u| u == self.after[0])
             });
             let score = 2 * shared + usize::from(same_row);
-            let cost = self.model.cost[word];
+            let cost = self.model.cost(word);
             if score == 0 || score < self.best || (score == self.best && cost >= self.cheapest) {
                 continue;
             }
