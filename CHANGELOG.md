@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Kirimoji is now available for Rust, Python and C++, with the same results from the same models. / Rust、Python、C++でも使えるようになりました。同じモデルを使い、結果も同じです。
+
 ## [0.1.2] - 2026-12-25
 
 - A very long run of years or numbers takes time in proportion to its length. / 年や数がとても長く続く文章でも、かかる時間は長さに比例するだけになりました。

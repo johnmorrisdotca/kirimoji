@@ -1,0 +1,33 @@
+[package]
+name = "kirimoji"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.80"
+description = "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small dictionary inside, no dependencies, no unsafe code."
+license = "MIT AND BSD-3-Clause"
+authors = ["John Morris"]
+repository = "https://github.com/johnmorrisdotca/kirimoji"
+homepage = "https://johnmorrisdotca.github.io/kirimoji/"
+readme = "README.md"
+keywords = ["japanese", "tokenizer", "furigana", "morphological", "romaji"]
+categories = ["text-processing", "localization"]
+include = ["src/**/*.rs", "models/*.bin.gz", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md"]
+
+[features]
+default = ["model"]
+# The model of 1.5 MB inside the program: `Model::bundled()` and the functions that need no model.
+model = []
+# The models of about 1 MB and 200 kB as well.
+model-m1 = []
+model-s = []
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1

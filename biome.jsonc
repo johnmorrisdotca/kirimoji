@@ -1,5 +1,5 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 120 },
-  "files": { "includes": ["**", "!data", "!models", "!dist", "!compare/results", "!site", "!scripts/check-standard.mjs", "!.usage", "!.docs-examples", "!**/package-lock.json", "!**/*.md"] }
+  "files": { "includes": ["**", "!data", "!models", "!dist", "!compare/results", "!site", "!scripts/check-standard.mjs", "!.usage", "!.docs-examples", "!**/package-lock.json", "!**/*.md", "!**/target"] }
 }

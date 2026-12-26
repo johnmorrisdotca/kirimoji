@@ -1,0 +1,22 @@
+[package]
+name = "kirimoji-python"
+version = "0.1.1"
+edition = "2021"
+publish = false
+license = "MIT AND BSD-3-Clause"
+description = "The Python binding of the kirimoji crate."
+
+[lib]
+name = "_kirimoji"
+crate-type = ["cdylib"]
+
+[dependencies]
+kirimoji = { path = "../rust", features = ["model-m1", "model-s"] }
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[workspace]

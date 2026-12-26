@@ -13,3 +13,10 @@ examples/*/node_modules/
 .docs-examples/
 .usage/
 counts/aozora.json.gz
+rust/target/
+rust/models/
+python/target/
+cpp/target/
+cpp/build/
+__pycache__/
+*.so

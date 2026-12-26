@@ -57,6 +57,23 @@ the words of a text, give `read` or `furigana` the text and the words instead of
 
 単語には `surface`（表記）、`start` と `end`（位置）、`reading`（読み）、`base`（辞書形）、`pos`（品詞）、`known`（辞書にあるか）があります。文章を分けた結果がすでにあるときは、`read` や `furigana` には、モデルと文章ではなく、文章と単語を渡します。
 
+## Rust, Python and C++ / Rust、Python、C++
+
+The same words, readings and furigana from the same models. [What each language has](docs/guides/other-languages.md).
+
+同じモデルを使い、単語、読み、ふりがなは同じ結果になります。[言語ごとにできること](docs/guides/ja/other-languages.md)。
+
+| Language / 言語 | Install / インストール |
+| --- | --- |
+| [Rust](rust/README.md) | `cargo add kirimoji` |
+| [Python](python/README.md) | `pip install kirimoji` |
+| [C++ / C](cpp/README.md) | CMake |
+
+```python
+import kirimoji
+kirimoji.read("東京へ行きました。")  # 'とうきょうへいきました。'
+```
+
 ## Short and long words / 短い単語と長い単語
 
 The dictionary's words are short: 図書館 is 図書 and 館. Ask for long words for a search, a word count or a look-up.
