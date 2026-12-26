@@ -61,6 +61,11 @@ test-command = "python -m unittest discover -s {project}/python/tests"
 before-all = "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
 environment = { PATH = "$HOME/.cargo/bin:$PATH" }
 
+# Rust builds for macOS 10.12 and later on Intel, and the tool starts from 10.9.
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_x86_64"
+environment = { MACOSX_DEPLOYMENT_TARGET = "10.12" }
+
 [tool.ruff]
 line-length = 120
 target-version = "py310"
