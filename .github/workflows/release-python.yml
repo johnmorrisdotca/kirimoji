@@ -112,11 +112,11 @@ jobs:
           path: dist
           merge-multiple: true
       - run: ls -l dist
-      # One wheel for every Python from 3.10: manylinux and musllinux on two processors, macOS on two and Windows on one.
+      # One wheel for every Python from 3.10: manylinux and musllinux on two processors, macOS on two and Windows on two.
       - name: Every wheel is here
         run: |
           COUNT="$(find dist -name '*.whl' | wc -l)"
-          [ "$COUNT" -eq 7 ] || { echo "::error::There are $COUNT wheels, not 7"; exit 1; }
+          [ "$COUNT" -eq 8 ] || { echo "::error::There are $COUNT wheels, not 8"; exit 1; }
       - run: python -m pip install twine==7.0.0
       - run: python -m twine check --strict dist/*
       - uses: actions/upload-artifact@v7
