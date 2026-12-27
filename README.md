@@ -57,6 +57,19 @@ the words of a text, give `read` or `furigana` the text and the words instead of
 
 単語には `surface`（表記）、`start` と `end`（位置）、`reading`（読み）、`base`（辞書形）、`pos`（品詞）、`known`（辞書にあるか）があります。文章を分けた結果がすでにあるときは、`read` や `furigana` には、モデルと文章ではなく、文章と単語を渡します。
 
+## Command line / コマンドライン
+
+The `kirimoji` command splits the lines of files, or of standard input, and writes the words with a space between them. With `--json`, each line is a JSON array of words.
+
+`kirimoji` コマンドは、ファイルや標準入力の文章を一行ずつ単語に分けて、単語の間に空白を入れて出力します。`--json` を付けると、一行ごとに単語のJSON配列を出力します。
+
+```sh
+$ echo "東京に行った" | npx @johnmorrisdotca/kirimoji
+東京 に 行っ た
+$ echo "本を読む" | npx @johnmorrisdotca/kirimoji --json
+["本","を","読む"]
+```
+
 ## Rust, Python and C++ / Rust、Python、C++
 
 The same words, readings and furigana from the same models. [What each language has](docs/guides/other-languages.md).
