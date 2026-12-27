@@ -12,8 +12,8 @@ No build step: the browser loads the package from a CDN. Replace 0.1.2 with the 
 ```html
 <p id="out"></p>
 <script type="module">
-  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.2/dist/index.js";
-  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.1.2/dist/models/m.js";
+  import { openModel, rubyHtml } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.2.0/dist/index.js";
+  import data from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kirimoji@0.2.0/dist/models/m.js";
 
   const model = await openModel(data);
   document.querySelector("#out").innerHTML = rubyHtml(model, "東京へ行く");

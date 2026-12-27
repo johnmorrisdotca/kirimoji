@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+- A `kirimoji` command splits files or standard input into words, with `--json` for JSON output. / `kirimoji` コマンドで、ファイルや標準入力の文章を単語に分けられるようになりました。`--json` を付けるとJSONで出力します。
 - Kirimoji is now available for Rust, Python and C++, with the same results from the same models. / Rust、Python、C++でも使えるようになりました。同じモデルを使い、結果も同じです。
 
 ## [0.1.2] - 2026-12-25
