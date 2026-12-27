@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/kirimoji",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Kirimoji 切り文字 — Japanese words: splits Japanese text into words with readings, furigana and dictionary forms. Small download, no dependencies.",
   "keywords": [
     "japanese",
