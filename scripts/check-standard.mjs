@@ -8,7 +8,7 @@
 //
 //   "family": { "notApplicable": { "angular": "a data package with no element", "embed": "no view to frame" } }
 //
-// The items: demo, family-version, family-header, family-tabs, family-footer, readme-family, pages, homepage, embed, embed-panel, page-frame, language-picker, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
+// The items: demo, family-version, family-header, family-tabs, family-footer, family-buttons, readme-family, pages, homepage, embed, embed-panel, page-frame, language-picker, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
 // esm, bundlers, react, vue, svelte, angular, iframe and typescript.
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -55,6 +55,7 @@ export const ITEMS = {
   "family-header": "the front page's header is kazoku-ui's familyHeader, not one of its own",
   "family-tabs": "the front page is in its kind's tabs, written by kazoku-ui's withFamilyTabs or familyTabs, which stop the build when a tab has nothing in it",
   "family-footer": "the demo page has the family footer: kazoku-ui's familyFooter, or the page frame's <kazoku-page-footer>",
+  "family-buttons": "the demo's buttons are kazoku-ui's (.fam-button, .fam-chip, .fam-seg, .fam-tabs or its elements): no CSS in demo/ gives a button its own background or border. A button that is part of the drawing or the game (a card, a tile, a key) goes in package.json's family.ownButtons, as { \"the selector\": \"what it is\" }",
   "readme-family": "the README lists the family between the family:start and family:end comments, written by kazoku-family-readme",
   pages: "a GitHub Pages workflow, .github/workflows/pages.yml, that deploys it",
   homepage: `package.json's homepage is the demo (https://${OWNER}.github.io/<package>/) and the README links to it`,
@@ -77,6 +78,29 @@ export const ITEMS = {
 
 const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 const at = (root, ...parts) => join(root, ...parts);
+
+/** A selector that ends in a button: the element, or a class named for one. */
+const BUTTON = /(?:^|[\s>+~(,])button(?![\w-])[^\s>+~]*$|\.(?:btn|button|pill|chip)(?![\w-])[^\s>+~]*$|\[role="?button"?\][^\s>+~]*$/;
+/** A background or a border that draws something. */
+const DRAWN = /(?:^|;)\s*(?:background(?:-color)?|border(?:-color)?)\s*:\s*(?!(?:none|0|transparent|inherit|initial|unset)\s*(?:!important\s*)?(?:;|$))\S/;
+
+/** The selectors in demo/ that give a button a look of their own: [{ file, selector }]. */
+export function ownButtons(root = ".") {
+  const demo = at(root, "demo");
+  if (!existsSync(demo)) return [];
+  return readdirSync(demo, { recursive: true, withFileTypes: true })
+    .filter((one) => one.isFile() && /\.(?:css|html)$/.test(one.name) && one.name !== "family.css")
+    .flatMap((one) => {
+      const text = read(join(one.parentPath, one.name));
+      const css = (one.name.endsWith(".css") ? text : [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((style) => style[1]).join("\n")).replace(/\/\*[\s\S]*?\*\//g, "");
+      return [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+        .filter((rule) => DRAWN.test(rule[2]))
+        .flatMap((rule) => rule[1].split(/,(?![^(]*\))/))
+        .map((selector) => selector.trim().replace(/\s+/g, " "))
+        .filter((selector) => BUTTON.test(selector) && !/\.fam-/.test(selector))
+        .map((selector) => ({ file: join(one.parentPath, one.name).slice(at(root).length + 1), selector }));
+    });
+}
 
 /** The guides (English), as their files. */
 const guidesOf = (root) => (existsSync(at(root, "docs", "guides")) ? readdirSync(at(root, "docs", "guides")).filter((name) => name.endsWith(".md")) : []);
@@ -145,6 +169,14 @@ export function standardOf(root = ".") {
   need("family-header", inDemo(/<!--\s*family:header\s*-->/) || writes("familyHeader"), "take the header of demo/index.html from familyHeader({ id }) (@johnmorrisdotca/kazoku-ui/family-template)");
   need("family-tabs", inDemo(/<!--\s*family:tabs\s*-->/) || writes("withFamilyTabs|familyTabs"), "put the content of demo/index.html between <!--family:tabs--> and <!--/family:tabs-->, one <!--tab:id--> line for each tab, and build it with withFamilyTabs");
   need("family-footer", !existsSync(index) || /<kazoku-page-footer\b|<!--\s*(family|frame):foot(er)?\s*-->/.test(read(index)) || writes("familyFooter|pageFooterHtml"), "put the family footer on demo/index.html: familyFooter({ id }) from @johnmorrisdotca/kazoku-ui/family-template, or the page frame's <kazoku-page-footer>");
+  const kept = pkg.family?.ownButtons ?? {};
+  const own = ownButtons(root);
+  const strange = [...new Set(own.filter(({ selector }) => String(kept[selector] ?? "").trim().length < 4).map(({ file, selector }) => `${selector} (${file})`))];
+  const gone = Object.keys(kept).filter((selector) => !own.some((one) => one.selector === selector));
+  need("family-buttons", strange.length === 0 && gone.length === 0, [
+    ...(strange.length ? [`use kazoku-ui's buttons in place of these, or say in package.json's family.ownButtons what each one is: ${strange.join("; ")}`] : []),
+    ...(gone.length ? [`take these out of package.json's family.ownButtons, because no CSS in demo/ has them: ${gone.join("; ")}`] : []),
+  ].join("; "));
   const pages = at(root, ".github", "workflows", "pages.yml");
   need("pages", existsSync(pages) && /deploy-pages/.test(read(pages)), "add .github/workflows/pages.yml (copy kazoku-ui's) and turn on GitHub Pages: gh api -X POST repos/" + OWNER + "/" + id + "/pages -f build_type=workflow");
   const readme = existsSync(at(root, "README.md")) ? read(at(root, "README.md")) : "";
