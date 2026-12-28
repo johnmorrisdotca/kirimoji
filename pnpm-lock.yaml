@@ -12,8 +12,8 @@ importers:
         specifier: 2.6.10
         version: 2.6.10
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^1.21.0
-        version: 1.21.0(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)
+        specifier: ^2.0.0
+        version: 2.0.0(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)
       '@johnmorrisdotca/nanori':
         specifier: 0.4.0
         version: 0.4.0
@@ -276,8 +276,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@johnmorrisdotca/kazoku-ui@1.21.0':
-    resolution: {integrity: sha512-qYQjxtNfSx2PgsfoEEcRYaa7lXF2IjAqEY1gsoMBSUrnx92Ap+ghShnH4C/5vgX0AImNm6OOOU8uq5sKy2tm0w==}
+  '@johnmorrisdotca/kazoku-ui@2.0.0':
+    resolution: {integrity: sha512-vIiR+NqGsUe6gJd/YLtqQOM1pM54vnVb+vEtYxuIkI3KWyufnao9Ig0zXCSajHwPAFkkES7TCVdPpydeMcG1PA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -297,6 +297,11 @@ packages:
         optional: true
       typescript:
         optional: true
+
+  '@johnmorrisdotca/ludishtein@1.1.0':
+    resolution: {integrity: sha512-04gMenfg+TUe57aZ/xSxdxA72fAz2/khF0RYcoI18vtWjK4oLMp4WyaG06zDQXsfyz1Huap2FJoHQe/BG7YHVA==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@johnmorrisdotca/nanori@0.4.0':
     resolution: {integrity: sha512-uPLqT5VuBOUaJrE/gkFlkMU4SMJcgw3NrgutQDSZjcWezDYXWfbtjJBFEHetUCFTyuZ+ti3pBsm7IlhADVXbqA==}
@@ -911,12 +916,16 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@johnmorrisdotca/kazoku-ui@1.21.0(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@2.0.0(esbuild@0.28.2)(marked@18.4.2)(pagefind@1.6.0)(typescript@5.9.3)':
+    dependencies:
+      '@johnmorrisdotca/ludishtein': 1.1.0
     optionalDependencies:
       esbuild: 0.28.2
       marked: 18.4.2
       pagefind: 1.6.0
       typescript: 5.9.3
+
+  '@johnmorrisdotca/ludishtein@1.1.0': {}
 
   '@johnmorrisdotca/nanori@0.4.0': {}
 

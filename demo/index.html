@@ -12,33 +12,13 @@
 </head>
 <body>
 <main>
-  <header>
-    <div class="intro">
-      <h1>Kirimoji<span lang="ja">切り文字</span></h1>
-      <p data-say="pitch">Words, readings and furigana for Japanese text.</p>
-      <p class="name"><span data-say="name">The name is “cut letters”: a text is cut into its words.</span> <a href="https://github.com/johnmorrisdotca/kirimoji#the-name--名前" data-say="nameLink">About the name</a></p>
-    </div>
-    <nav aria-label="Site">
-      <a data-docs href="docs/" data-say="docs">Docs</a>
-      <a href="api.html">API</a>
-      <kazoku-language-picker languages="en ja" address storage="kirimoji.lang"></kazoku-language-picker>
-      <kazoku-menu which="menu" class="fam-menu">
-        <div class="fam-menu-row"><span class="fam-menu-label" data-say="theme">Theme</span><kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch></div>
-        <div class="fam-menu-row fam-menu-links"><a href="https://github.com/johnmorrisdotca/kirimoji">GitHub</a><a href="https://www.npmjs.com/package/@johnmorrisdotca/kirimoji">npm</a></div>
-      </kazoku-menu>
-    </nav>
-  </header>
+  <!--family:header-->
 
   <noscript><p>This page needs JavaScript. The guides can be read in <a href="docs/">the documentation</a>.</p></noscript>
 
-  <div class="fam-panels">
-    <div class="fam-tabs" role="tablist">
-      <button type="button" role="tab" id="tab-try" aria-controls="try" data-say="try">Try it</button>
-      <button type="button" role="tab" id="tab-how" aria-controls="how" data-say="how">How it splits</button>
-      <button type="button" role="tab" id="tab-compare" aria-controls="compare" data-say="compare">Compare</button>
-    </div>
-
-    <section class="fam-panel" id="try" role="tabpanel" aria-labelledby="tab-try">
+  <!--family:tabs-->
+  <!--tab:try-->
+  <div class="fam-panel">
       <div class="two">
         <div class="side">
           <label class="fam-label" for="text" data-say="text">Japanese text</label>
@@ -64,16 +44,17 @@
           <div id="details" class="details" aria-live="polite"></div>
         </div>
       </div>
-    </section>
-
-    <section class="fam-panel" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
+      </div>
+  <!--tab:works-->
+  <span id="how"></span>
+  <div class="fam-panel">
       <p data-say="howIntro"></p>
       <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
       <section id="lattice" class="lattice" tabindex="0" data-say-label="lattice" aria-label="Dictionary words"></section>
       <p data-say="howAfter"></p>
-    </section>
-
-    <section class="fam-panel" id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      </div>
+  <!--tab:compare-->
+  <div class="fam-panel">
       <fieldset class="fam-seg" id="tables" data-say-label="compare" aria-label="Compare"></fieldset>
       <label class="pick"><span class="fam-label" data-say="table">Table</span><select id="which" class="fam-field"></select></label>
       <h2 id="table-title">Comparison</h2>
@@ -81,12 +62,28 @@
       <div id="graph"></div>
       <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
       <section id="table" class="table" tabindex="0" aria-labelledby="table-title"></section>
-    </section>
-  </div>
+      </div>
+  <!--tab:use-->
+  <h2 data-text-en="Split and read a sentence" data-text-ja="文を単語に分けて読む">Split and read a sentence</h2>
+  <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
+  <pre tabindex="0"><code>import { openModel, read, rubyHtml, split } from "@johnmorrisdotca/kirimoji";
+import data from "@johnmorrisdotca/kirimoji/models/m";
 
+const model = await openModel(data);
+
+split(model, "東京に行った").map((word) =&gt; word.surface); // ["東京", "に", "行っ", "た"]
+read(model, "東京へ行きました。"); // とうきょうへいきました。
+rubyHtml(model, "食べる"); // &lt;ruby&gt;食&lt;rp&gt;(&lt;/rp&gt;&lt;rt&gt;た&lt;/rt&gt;&lt;rp&gt;)&lt;/rp&gt;&lt;/ruby&gt;べる</code></pre>
+  <h2 data-text-en="On the command line, and in Rust and Python" data-text-ja="コマンドラインやRust、Pythonで使う">On the command line, and in Rust and Python</h2>
+  <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls must be reachable by keyboard -->
+  <pre tabindex="0"><code>echo "東京に行った" | npx @johnmorrisdotca/kirimoji
+cargo add kirimoji
+pip install kirimoji</code></pre>
+  <!--/family:tabs-->
+  <!--family:unreviewed-->
   <!--family:footer-->
-  <kazoku-page-credits credits="Dictionary: UniDic-mecab 2.1.2 (BSD)." credits-ja="辞書：UniDic-mecab 2.1.2（BSD）。" href="licences.txt"></kazoku-page-credits>
 </main>
+<!--family:script-->
 <script type="module" src="demo.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ describe("the family's standard", () => {
 
   it("uses kazoku-ui's check unchanged", () => {
     const hash = createHash("sha256").update(read("scripts/check-standard.mjs")).digest("hex");
-    expect(hash).toBe("f27d1ab174c0f1a7dc392af75ff21e7f82b2b0256fe6b78b6af66ade83280931");
+    expect(hash).toBe("0c000f8200fc36528fa6859fe245828c7e1535f5fddae7ee9b56aa69e1ca14ee");
   });
 
   it("gives CITATION.cff the keywords of package.json", () => {

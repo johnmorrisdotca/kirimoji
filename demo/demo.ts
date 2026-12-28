@@ -1,6 +1,5 @@
 import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/menu/define";
-import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import figures from "../compare/figures.json" with { type: "json" };
 import { furigana, type Model, openModel, posName, read, split, type Word, wordsAt } from "../src/index.js";
@@ -8,13 +7,13 @@ import { type Cell, graph, type Tables } from "./graph.js";
 import { EXAMPLE_NAMES, EXAMPLES, WORDS } from "./words.js";
 
 type Key = keyof typeof WORDS.en;
+declare const familyLanguage: (page: { id: string; words: object; onChange: () => void }) => void;
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const language = (): "en" | "ja" => (document.documentElement.lang.startsWith("ja") ? "ja" : "en");
 const megabytes = (bytes: number, digits: number) => `${(bytes / 1e6).toFixed(digits)} MB`;
 const say = (key: Key) =>
   WORDS[language()][key]
-    .replace("{size}", megabytes(figures.sizes["kirimoji m"], 1))
-    .replace("{their_size}", megabytes(figures.sizes.kuromoji, 1));
+    .replace("{size}", megabytes(figures.sizes["kirimoji m"], 1));
 const element = <K extends keyof HTMLElementTagNameMap>(name: K, ...children: (Node | string)[]) => {
   const node = document.createElement(name);
   node.append(...children);
@@ -293,31 +292,9 @@ function drawTable(): void {
 
 // ---- Tabs and language ----
 
-const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-function show(tab: HTMLButtonElement): void {
-  for (const one of tabs) {
-    one.setAttribute("aria-selected", String(one === tab));
-    one.tabIndex = one === tab ? 0 : -1;
-    $(one.getAttribute("aria-controls") as string).hidden = one !== tab;
-  }
-  if (tab.id === "tab-how") drawLattice();
-}
-for (const [at, tab] of tabs.entries()) {
-  tab.addEventListener("click", () => {
-    show(tab);
-    history.replaceState(history.state, "", `#${tab.getAttribute("aria-controls")}`);
-  });
-  tab.addEventListener("keydown", (event) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    const next = tabs[(at + step + tabs.length) % tabs.length] as HTMLButtonElement;
-    next.focus();
-    next.click();
-  });
-}
-const fromAddress = () =>
-  show(tabs.find((tab) => `#${tab.getAttribute("aria-controls")}` === location.hash) ?? (tabs[0] as HTMLButtonElement));
-addEventListener("hashchange", fromAddress);
+document.addEventListener("family-tab", (event) => {
+  if ((event as CustomEvent<{ tab: string }>).detail.tab === "works") drawLattice();
+});
 
 $("which").addEventListener("change", (event) => {
   chosenTable = (event.target as HTMLSelectElement).value;
@@ -325,21 +302,6 @@ $("which").addEventListener("change", (event) => {
 });
 
 function speak(): void {
-  for (const node of document.querySelectorAll<HTMLElement>("[data-say]"))
-    node.textContent = say(node.dataset.say as Key);
-  for (const node of document.querySelectorAll<HTMLElement>("[data-en]"))
-    node.textContent = (language() === "ja" ? node.dataset.ja : node.dataset.en) ?? "";
-  for (const node of document.querySelectorAll<HTMLElement>("[data-say-label]"))
-    node.setAttribute("aria-label", say(node.dataset.sayLabel as Key));
-  const folder = language() === "ja" ? "ja/" : "";
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-docs]")) link.href = `docs/${folder}`;
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-guide]"))
-    link.href = `docs/${folder}guides/${link.dataset.guide}.html`;
-  const percent = (one: { all: number; of: number }) => ((100 * one.all) / one.of).toFixed(1);
-  const { unseen } = figures.whole;
-  (document.querySelector('[data-say="pitch"]') as HTMLElement).textContent = say("pitch")
-    .replace("{ours}", percent(unseen["kirimoji m"]))
-    .replace("{theirs}", percent(unseen.kuroshiro));
   document.title =
     language() === "ja" ? "Kirimoji 切り文字：日本語の単語と読み" : "Kirimoji: Japanese words and readings";
   $("examples").replaceChildren(
@@ -359,7 +321,13 @@ function speak(): void {
   drawLattice();
   drawTable();
 }
-new MutationObserver(speak).observe(document.documentElement, { attributeFilter: ["lang"] });
+const { unseen } = figures.whole;
+const percent = ((100 * unseen["kirimoji m"].all) / unseen["kirimoji m"].of).toFixed(1);
+const words = (lang: "en" | "ja") => ({
+  ...WORDS[lang],
+  pitch: WORDS[lang].pitch.replace("{size}", megabytes(figures.sizes["kirimoji m"], 1)).replace("{ours}", percent),
+});
+familyLanguage({ id: "kirimoji", words: { en: words("en"), ja: words("ja") }, onChange: speak });
 
 text.addEventListener("input", drawResult);
 for (const [group, apply] of [
@@ -375,7 +343,6 @@ for (const [group, apply] of [
   });
 }
 
-fromAddress();
 speak();
 
 void fetch("tables.json")
