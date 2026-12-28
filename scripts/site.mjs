@@ -1,24 +1,45 @@
 // Builds the demo into ./site: the page, its script, the comparison tables and the licence texts. Run after the library
 // and its model are built (pnpm run build, pnpm run model).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { FAMILY_WORDS, familyFooter } from "@johnmorrisdotca/kazoku-ui/family-template";
+import process from "node:process";
+import {
+  FAMILY_SCRIPT,
+  familyFooter,
+  familyHeader,
+  familyUnreviewed,
+  withFamilyTabs,
+} from "@johnmorrisdotca/kazoku-ui/family-template";
 import { build } from "esbuild";
 import { inLanguage, pictures, tables } from "./data.mjs";
 
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site");
-// The family's footer, with its words in both languages for the page to choose from.
-const footer = familyFooter({ id: "kirimoji" })
-  .replace('<span data-say="foot"></span>', "")
-  .replace(/data-say="(\w+)">[^<]*/g, (_, key) => {
-    const [english, japanese] = [FAMILY_WORDS.en[key], FAMILY_WORDS.ja[key]].map((text) =>
-      text.replaceAll("&", "&amp;"),
-    );
-    return `data-en="${english}" data-ja="${japanese}">${english}`;
-  });
+const id = "kirimoji";
+const cards = process.env.FAMILY_CARDS;
+const parts = {
+  header: familyHeader({
+    id,
+    links: [
+      { href: "docs/", say: "docs" },
+      { href: "api.html", say: "api" },
+    ],
+  }),
+  unreviewed: familyUnreviewed({ id }),
+  footer: familyFooter({
+    id,
+    credits: "Dictionary: UniDic-mecab 2.1.2 (BSD).",
+    creditsJa: "辞書：UniDic-mecab 2.1.2（BSD）。",
+    creditsHref: "licences.txt",
+    cards,
+  }),
+  script: `<script>${FAMILY_SCRIPT}</script>`,
+};
 writeFileSync(
   "site/index.html",
-  readFileSync("demo/index.html", "utf8").replace("<!--family:footer-->", () => footer),
+  withFamilyTabs(
+    readFileSync("demo/index.html", "utf8").replace(/<!--family:([a-z]+)-->/g, (whole, key) => parts[key] ?? whole),
+    { id, docs: "docs/", api: "api.html", cards },
+  ),
 );
 cpSync("demo/demo.css", "site/demo.css");
 cpSync("demo/graph.css", "site/graph.css");
